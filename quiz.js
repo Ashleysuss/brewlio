@@ -959,7 +959,7 @@ function renderMatches(result) {
 
 // Every match button leads to the email form; clicks show which picks people want most.
 matchesList.addEventListener('click', (e) => {
-  const cta = e.target.closest('.match__cta');
+  const cta = e.target.closest('.match__cta[data-match]');
   if (!cta) return;
   e.preventDefault();
   const i = Number(cta.dataset.match);
@@ -983,33 +983,77 @@ const pgArrayLiteral = (items) => `{${items.map(s => `"${s.replace(/["\\]/g, '\\
 
 const escapeHtml = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+// Only http(s) links: a stray "javascript:" URL in the table must never become a button.
+function safeHttpUrl(raw) {
+  try {
+    const url = new URL(raw);
+    return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : null;
+  } catch (err) {
+    return null;
+  }
+}
+
 async function queryBeans(narrow) {
   const { data, error } = await narrow(sb.from('beans').select(BEAN_FIELDS).eq('in_stock', true))
     .order('last_checked_at', { ascending: false })
     .limit(LIVE_MATCH_LIMIT);
-  return error || !Array.isArray(data) ? [] : data;
+  if (error || !Array.isArray(data)) return [];
+  return data.filter(b => b.name && b.roasters?.name && safeHttpUrl(b.product_url));
 }
 
 async function loadLiveMatches(result) {
   liveBeans = [];
   if (!sb) return;
+  let tier = 'style';
   let beans = await queryBeans(q => q.contains('styles', pgArrayLiteral([result.styleLabel])));
-  if (!beans.length) beans = await queryBeans(q => q.eq('roast_level', result.roast));
-  if (beans.length) renderLiveMatches(beans);
+  if (!beans.length) {
+    tier = 'roast';
+    beans = await queryBeans(q => q.eq('roast_level', result.roast));
+  }
+  if (beans.length) renderLiveMatches(beans, tier);
 }
 
-function renderLiveMatches(beans) {
+const EXTERNAL_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v6H4V6h6"/></svg>';
+const LIVE_TIER_TAGS = { style: 'MATCHES YOUR STYLE', roast: 'MATCHES YOUR ROAST' };
+
+function formatPrice(cents) {
+  return Number.isFinite(cents) && cents > 0 ? `$${(cents / 100).toFixed(2)}` : null;
+}
+
+function formatCheckedDate(iso) {
+  const date = new Date(iso);
+  if (!iso || Number.isNaN(date.getTime())) return null;
+  return date.toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+function renderLiveMatches(beans, tier) {
   liveBeans = beans;
-  matchesList.innerHTML = beans.map((b, i) => `
-    <article class="match" aria-labelledby="bean-title-${i}">
+  matchesList.innerHTML = beans.map((b, i) => {
+    const roaster = escapeHtml(b.roasters.name);
+    const price = formatPrice(b.price_per_250g_cents);
+    const checked = formatCheckedDate(b.last_checked_at);
+    const spec = [
+      ['ORIGIN', b.origin || '—'],
+      ['PROCESS', b.process || '—'],
+      ['ROAST', ROAST_SHORT[b.roast_level] || b.roast_level || '—']
+    ];
+    if (price) spec.push(['PER 250G', price]);
+    return `
+    <article class="match match--live" aria-labelledby="bean-title-${i}">
       <div class="match__top">
         <div class="match__img">${BAG_ICON}</div>
         <div class="match__head">
-          <p class="mono match__source">${escapeHtml(b.roasters.name)}</p>
+          <p class="mono match__tag">${LIVE_TIER_TAGS[tier]}</p>
+          <p class="mono match__source">${roaster}</p>
           <h3 class="match__title" id="bean-title-${i}">${escapeHtml(b.name)}</h3>
         </div>
       </div>
-    </article>`).join('');
+      <dl class="match__spec${spec.length === 4 ? ' match__spec--2col' : ''}">${spec.map(([k, v]) => `<div><dt>${k}</dt><dd>${escapeHtml(v)}</dd></div>`).join('')}</dl>
+      ${b.summary ? `<p class="match__why">${TICK_ICON}<span>${escapeHtml(b.summary)}</span></p>` : ''}
+      ${checked ? `<p class="mono match__checked">Last checked ${checked}</p>` : ''}
+      <a class="match__cta" href="${escapeHtml(safeHttpUrl(b.product_url))}" target="_blank" rel="nofollow noopener" data-bean="${i}">View at ${roaster}<span class="visually-hidden"> (opens in a new tab)</span>${EXTERNAL_ICON}</a>
+    </article>`;
+  }).join('');
 }
 
 function finishQuiz() {

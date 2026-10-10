@@ -606,6 +606,15 @@ h1, h2, h3, p, ol, ul, dl, dd { margin: 0; }
   .match:not(.match--best) .match__cta:hover { background: var(--paper); }
 }
 
+/* Live matches: real beans from roasters */
+.match--live .match__spec dd { overflow-wrap: anywhere; }
+.match__spec--2col { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.match__spec--2col > div:nth-child(odd) { border-left: 0; padding-left: 16px; }
+.match__spec--2col > div:nth-child(n+3) { border-top: var(--hair); }
+.match__checked { padding: 0 16px 12px; font-size: 10px; color: var(--muted); }
+.match__spec + .match__checked { padding-top: 12px; border-top: var(--hair); }
+.match--live > .match__cta { margin-top: auto; }
+
 @media (min-width: 960px) {
   .matches-head { flex-direction: row; align-items: flex-end; justify-content: space-between; gap: 32px; }
   .matches-head__note { text-align: right; max-width: 30em; font-size: 15px; }
