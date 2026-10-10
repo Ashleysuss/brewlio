@@ -1001,8 +1001,14 @@ async function queryBeans(narrow) {
   return data.filter(b => b.name && b.roasters?.name && safeHttpUrl(b.product_url));
 }
 
+// Both versions of the header note and email copy live in quiz.html; show one set.
+function setLiveCopy(live) {
+  document.querySelectorAll('[data-copy]').forEach(el => { el.hidden = (el.dataset.copy === 'live') !== live; });
+}
+
 async function loadLiveMatches(result) {
   liveBeans = [];
+  setLiveCopy(false);
   if (!sb) return;
   let tier = 'style';
   let beans = await queryBeans(q => q.contains('styles', pgArrayLiteral([result.styleLabel])));
@@ -1054,6 +1060,7 @@ function renderLiveMatches(beans, tier) {
       <a class="match__cta" href="${escapeHtml(safeHttpUrl(b.product_url))}" target="_blank" rel="nofollow noopener" data-bean="${i}">View at ${roaster}<span class="visually-hidden"> (opens in a new tab)</span>${EXTERNAL_ICON}</a>
     </article>`;
   }).join('');
+  setLiveCopy(true);
 }
 
 function finishQuiz() {

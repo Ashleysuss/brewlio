@@ -143,9 +143,11 @@
       <div class="section-head matches-head">
         <div class="matches-head__title">
           <h2 class="display display--md" id="matches-title">Your matches</h2>
-          <p class="mono tag">ROASTERS COMING SOON</p>
+          <p class="mono tag" data-copy="generic">ROASTERS COMING SOON</p>
+          <p class="mono matches-head__pick" data-copy="live" hidden>Hand-picked by Brewlio. Prices and stock change, so check the roaster's site.</p>
         </div>
-        <p class="matches-head__note">What we'd pour for your setup and taste. We're lining up Australian roasters for each one, and no one can pay to rank higher.</p>
+        <p class="matches-head__note" data-copy="generic">What we'd pour for your setup and taste. We're lining up Australian roasters for each one, and no one can pay to rank higher.</p>
+        <p class="matches-head__note" data-copy="live" hidden>Real coffees for your setup and taste, and no one can pay to rank higher.</p>
       </div>
       <div class="matches" id="matchesList"></div>
     </section>
@@ -160,9 +162,11 @@
 
     <section class="notify" id="notify" aria-labelledby="notify-title">
       <div class="notify__copy">
-        <p class="mono notify__label">COMING SOON</p>
-        <h2 class="display display--sm" id="notify-title">Your roaster matches are nearly ready</h2>
-        <p class="notify__text">We're onboarding Australian roasters that fit this style. Get one email when your matches go live.</p>
+        <p class="mono notify__label" data-copy="generic">COMING SOON</p>
+        <p class="mono notify__label" data-copy="live" hidden>NEW MATCHES</p>
+        <h2 class="display display--sm" id="notify-title"><span data-copy="generic">Your roaster matches are nearly ready</span><span data-copy="live" hidden>Get new matches by email</span></h2>
+        <p class="notify__text" data-copy="generic">We're onboarding Australian roasters that fit this style. Get one email when your matches go live.</p>
+        <p class="notify__text" data-copy="live" hidden>We'll email you when new coffees that fit this style are added.</p>
       </div>
       <form class="notify__form" id="notifyForm">
         <div class="notify__field">
