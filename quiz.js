@@ -986,7 +986,7 @@ matchesList.addEventListener('auxclick', (e) => {
 
 const LIVE_MATCH_LIMIT = 3;
 const LIVE_MATCH_TIMEOUT_MS = 5000;  // later than this, keep the generic picks rather than swap mid-read
-const BEAN_FIELDS = 'id, roaster_id, name, product_url, origin, process, roast_level, summary, price_per_250g_cents, last_checked_at, roasters!inner(name)';
+const BEAN_FIELDS = 'id, roaster_id, name, product_url, origin, process, roast_level, summary, price_per_250g_cents, roasters!inner(name)';
 
 let liveBeans = [];
 let liveMatchRequest = 0;
@@ -1051,18 +1051,11 @@ function formatPrice(cents) {
   return Number.isFinite(cents) && cents > 0 ? `$${(cents / 100).toFixed(2)}` : null;
 }
 
-function formatCheckedDate(iso) {
-  const date = new Date(iso);
-  if (!iso || Number.isNaN(date.getTime())) return null;
-  return date.toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' });
-}
-
 function renderLiveMatches(beans, tier) {
   liveBeans = beans;
   matchesList.innerHTML = beans.map((b, i) => {
     const roaster = escapeHtml(b.roasters.name);
     const price = formatPrice(b.price_per_250g_cents);
-    const checked = formatCheckedDate(b.last_checked_at);
     const spec = [
       ['ORIGIN', b.origin || '—'],
       ['PROCESS', b.process || '—'],
@@ -1081,7 +1074,6 @@ function renderLiveMatches(beans, tier) {
       </div>
       <dl class="match__spec${spec.length === 4 ? ' match__spec--2col' : ''}">${spec.map(([k, v]) => `<div><dt>${k}</dt><dd>${escapeHtml(v)}</dd></div>`).join('')}</dl>
       ${b.summary ? `<p class="match__why">${TICK_ICON}<span>${escapeHtml(b.summary)}</span></p>` : ''}
-      ${checked ? `<p class="mono match__checked">Last checked ${checked}</p>` : ''}
       <a class="match__cta" href="${escapeHtml(safeHttpUrl(b.product_url))}" target="_blank" rel="nofollow noopener" data-bean="${i}">View at ${roaster}<span class="visually-hidden"> (opens in a new tab)</span>${EXTERNAL_ICON}</a>
     </article>`;
   }).join('');
