@@ -985,9 +985,11 @@ matchesList.addEventListener('auxclick', (e) => {
 // roast. With none (or no backend), the generic picks above stay exactly as they are.
 
 const LIVE_MATCH_LIMIT = 3;
+const LIVE_MATCH_TIMEOUT_MS = 5000;  // later than this, keep the generic picks rather than swap mid-read
 const BEAN_FIELDS = 'id, roaster_id, name, product_url, origin, process, roast_level, summary, price_per_250g_cents, last_checked_at, roasters!inner(name)';
 
 let liveBeans = [];
+let liveMatchRequest = 0;
 
 // supabase-js doesn't quote array items and style labels contain commas
 // ("choc, nut & caramel"), so build the Postgres array literal here.
@@ -1005,10 +1007,11 @@ function safeHttpUrl(raw) {
   }
 }
 
-async function queryBeans(narrow) {
+async function queryBeans(narrow, signal) {
   const { data, error } = await narrow(sb.from('beans').select(BEAN_FIELDS).eq('in_stock', true))
     .order('last_checked_at', { ascending: false })
-    .limit(LIVE_MATCH_LIMIT);
+    .limit(LIVE_MATCH_LIMIT)
+    .abortSignal(signal);
   if (error || !Array.isArray(data)) return [];
   return data.filter(b => b.name && b.roasters?.name && safeHttpUrl(b.product_url));
 }
@@ -1018,17 +1021,27 @@ function setLiveCopy(live) {
   document.querySelectorAll('[data-copy]').forEach(el => { el.hidden = (el.dataset.copy === 'live') !== live; });
 }
 
+// Any failure (offline, timeout, bad data) quietly leaves the generic picks in place.
 async function loadLiveMatches(result) {
+  const request = ++liveMatchRequest;  // a retake makes older replies stale
   liveBeans = [];
   setLiveCopy(false);
   if (!sb) return;
-  let tier = 'style';
-  let beans = await queryBeans(q => q.contains('styles', pgArrayLiteral([result.styleLabel])));
-  if (!beans.length) {
-    tier = 'roast';
-    beans = await queryBeans(q => q.eq('roast_level', result.roast));
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), LIVE_MATCH_TIMEOUT_MS);
+  try {
+    let tier = 'style';
+    let beans = await queryBeans(q => q.contains('styles', pgArrayLiteral([result.styleLabel])), controller.signal);
+    if (!beans.length && request === liveMatchRequest) {
+      tier = 'roast';
+      beans = await queryBeans(q => q.eq('roast_level', result.roast), controller.signal);
+    }
+    if (beans.length && request === liveMatchRequest && !controller.signal.aborted) renderLiveMatches(beans, tier);
+  } catch (err) {
+    // Keep the generic picks; nothing to tell the visitor.
+  } finally {
+    clearTimeout(timer);
   }
-  if (beans.length) renderLiveMatches(beans, tier);
 }
 
 const EXTERNAL_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v6H4V6h6"/></svg>';
