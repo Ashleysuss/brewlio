@@ -968,6 +968,50 @@ matchesList.addEventListener('click', (e) => {
   notifyInput.focus({ preventScroll: true });
 });
 
+/* ---------- Live matches: real beans from Supabase ---------- */
+// Up to three in-stock beans tagged with the result's style; failing that, the same
+// roast. With none (or no backend), the generic picks above stay exactly as they are.
+
+const LIVE_MATCH_LIMIT = 3;
+const BEAN_FIELDS = 'id, roaster_id, name, product_url, origin, process, roast_level, summary, price_per_250g_cents, last_checked_at, roasters!inner(name)';
+
+let liveBeans = [];
+
+// supabase-js doesn't quote array items and style labels contain commas
+// ("choc, nut & caramel"), so build the Postgres array literal here.
+const pgArrayLiteral = (items) => `{${items.map(s => `"${s.replace(/["\\]/g, '\\$&')}"`).join(',')}}`;
+
+const escapeHtml = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+async function queryBeans(narrow) {
+  const { data, error } = await narrow(sb.from('beans').select(BEAN_FIELDS).eq('in_stock', true))
+    .order('last_checked_at', { ascending: false })
+    .limit(LIVE_MATCH_LIMIT);
+  return error || !Array.isArray(data) ? [] : data;
+}
+
+async function loadLiveMatches(result) {
+  liveBeans = [];
+  if (!sb) return;
+  let beans = await queryBeans(q => q.contains('styles', pgArrayLiteral([result.styleLabel])));
+  if (!beans.length) beans = await queryBeans(q => q.eq('roast_level', result.roast));
+  if (beans.length) renderLiveMatches(beans);
+}
+
+function renderLiveMatches(beans) {
+  liveBeans = beans;
+  matchesList.innerHTML = beans.map((b, i) => `
+    <article class="match" aria-labelledby="bean-title-${i}">
+      <div class="match__top">
+        <div class="match__img">${BAG_ICON}</div>
+        <div class="match__head">
+          <p class="mono match__source">${escapeHtml(b.roasters.name)}</p>
+          <h3 class="match__title" id="bean-title-${i}">${escapeHtml(b.name)}</h3>
+        </div>
+      </div>
+    </article>`).join('');
+}
+
 function finishQuiz() {
   const result = buildResult();
   lastResult = result;
@@ -991,6 +1035,7 @@ function finishQuiz() {
 
   renderConflicts(result.conflicts);
   renderMatches(result);
+  loadLiveMatches(result);
 
   notifyStyleField.value = styleSlug;
   notifyStatus.textContent = 'NO SPAM. UNSUBSCRIBE ANYTIME.';
