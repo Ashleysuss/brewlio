@@ -957,8 +957,14 @@ function renderMatches(result) {
     </article>`).join('');
 }
 
-// Every match button leads to the email form; clicks show which picks people want most.
+// Every generic match button leads to the email form; clicks show which picks people
+// want most. Live bean links open the roaster's page as normal and are logged.
 matchesList.addEventListener('click', (e) => {
+  const beanLink = e.target.closest('a[data-bean]');
+  if (beanLink) {
+    logBeanClick(Number(beanLink.dataset.bean));
+    return;
+  }
   const cta = e.target.closest('.match__cta[data-match]');
   if (!cta) return;
   e.preventDefault();
@@ -966,6 +972,12 @@ matchesList.addEventListener('click', (e) => {
   logFunnelEvent('match_click', { match_index: i, match_title: matchesList.querySelectorAll('.match__title')[i].textContent });
   notifyInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
   notifyInput.focus({ preventScroll: true });
+});
+
+// A middle-click opens a new tab without firing "click".
+matchesList.addEventListener('auxclick', (e) => {
+  const beanLink = e.button === 1 && e.target.closest('a[data-bean]');
+  if (beanLink) logBeanClick(Number(beanLink.dataset.bean));
 });
 
 /* ---------- Live matches: real beans from Supabase ---------- */
@@ -1061,6 +1073,17 @@ function renderLiveMatches(beans, tier) {
     </article>`;
   }).join('');
   setLiveCopy(true);
+}
+
+// Fire-and-forget: nothing here is awaited, so the roaster's page opens straight away.
+function logBeanClick(i) {
+  const bean = liveBeans[i];
+  if (!bean) return;
+  logFunnelEvent('bean_click', { bean_id: bean.id, roaster_id: bean.roaster_id, match_index: i, bean_name: bean.name, roaster: bean.roasters.name });
+  if (!sb) return;
+  sb.from('bean_clicks')
+    .insert({ bean_id: bean.id, roaster_id: bean.roaster_id, session_id: sessionId, source_page: location.pathname })
+    .then(() => {}, () => {});
 }
 
 function finishQuiz() {

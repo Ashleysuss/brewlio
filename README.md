@@ -20,10 +20,17 @@ Answers and session IDs are kept in `localStorage`/`sessionStorage`, so a refres
 
 ## Data
 
-`quiz.js` talks to Supabase (the JS client loads from jsDelivr) using the public anon key. It only inserts rows:
+`quiz.js` talks to Supabase (the JS client loads from jsDelivr) using the public anon key.
 
-- `quiz_events`: funnel events (start, view_question, answer, nav_next/prev, complete, match_click, share, email_*) along with the answers and match details.
+It reads:
+
+- `beans` joined with `roasters`: up to 3 in-stock beans whose `styles` include the result's style (falling back to the same `roast_level`), shown as live matches. With none, the generic picks and "coming soon" copy stay.
+
+It inserts:
+
+- `quiz_events`: funnel events (start, view_question, answer, nav_next/prev, complete, match_click, bean_click, share, email_*) along with the answers and match details.
 - `email_signups`: emails from the result-screen signup form, with session/submission IDs and the matched style.
+- `bean_clicks`: one row per "View at <roaster>" click (bean, roaster, session, page).
 
 ## Analytics
 
