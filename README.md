@@ -4,17 +4,22 @@ Brewlio matches people to a coffee style that suits their gear and taste. It's a
 
 ## Pages
 
-- `index.html`: landing page. The first quiz question (how do you brew?) is shown as tiles that link to `quiz.html?brew=…` so the answer carries over.
+- `index.html`: landing page. The first quiz question (how do you brew?) is shown as a list of links to `quiz.html?brew=…` so the answer carries over.
 - `quiz.html` + `quiz.js`: the quiz and the result screen.
+- `coffees.js`: the coffees we can recommend. Edit this when a bag changes.
+- `match.js`: the matching rules and grinder list.
+- `cheat-sheet.html`: 20 grinders and 12 espresso machines. The grinder list must match `match.js`.
 - `privacy.html`: privacy policy.
 
 All pages share `brewlio.css`. `Assets/heroimage.jpg` is the Open Graph/Twitter image.
 
 ## Quiz flow
 
-1. One question per screen: brew method, grinder, machine (espresso only), milk, flavour. That's 5 questions for espresso and 4 for everyone else.
-2. Roast preference and skill level aren't asked. They're inferred from the answers and fed into the matching logic.
-3. The result screen shows the coffee style, why it fits, the matches, any trade-offs, a share option and an email signup.
+1. Six questions, one per screen: brew method, grinder type, milk, flavour, tang and what's wrong with their coffee now.
+2. For espresso with an electric or hand grinder, it also asks which model, because some can't grind fine enough. If theirs can't, it says so and offers a filter coffee or espresso beans ground by the roaster.
+3. The result is one coffee, with two alternatives folded away.
+
+We aren't affiliated with any roaster. Prices and stock can change.
 
 Answers and session IDs are kept in `localStorage`/`sessionStorage`, so a refresh doesn't lose progress.
 
@@ -22,7 +27,7 @@ Answers and session IDs are kept in `localStorage`/`sessionStorage`, so a refres
 
 `quiz.js` talks to Supabase (the JS client loads from jsDelivr) using the public anon key. It only inserts rows:
 
-- `quiz_events`: funnel events (start, view_question, answer, nav_next/prev, complete, match_click, share, email_*) along with the answers and match details.
+- `quiz_events`: funnel events (start, view_question, answer, nav_next/prev, complete, roaster_click, share, email_*) along with the answers and match details.
 - `email_signups`: emails from the result-screen signup form, with session/submission IDs and the matched style.
 
 ## Analytics

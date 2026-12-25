@@ -1,7 +1,5 @@
-// Brewlio quiz — data-driven, one question per screen.
-// Asks brew, grinder, machine (espresso only), milk and flavour — 5 questions for
-// espresso, 4 for everyone else. Roast preference and skill are no longer asked;
-// they're inferred from flavour and setup and fed into the original matching logic.
+// Brewlio quiz: six questions, one per screen, then one coffee and two alternatives.
+// The matching rules are in match.js and the coffees are in coffees.js.
 
 const SUPABASE_URL = "https://opledkjivawysybvbqxe.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_FxH-YkKnC8mZD8R0hSgXEg_mgrR20K_";
@@ -43,6 +41,11 @@ if (!quizStartMs || Number.isNaN(quizStartMs)) {
   sessionStorage.setItem(startKey, String(quizStartMs));
 }
 
+// The database columns keep their original values, so old and new results can be compared.
+// The new detail (grinder type and model, tang) goes in the answers and derived JSON.
+const LEGACY_GRINDER = { ground: 'pre-ground', blade: 'blade', builtin: 'burr-entry', electric: 'burr-good', hand: 'burr-good' };
+const LEGACY_ROAST = ['light', 'light', 'medium', 'medium-dark', 'dark'];
+
 async function logFunnelEvent(eventType, data, overrides) {
   data = data || {};
   overrides = overrides || {};
@@ -53,16 +56,16 @@ async function logFunnelEvent(eventType, data, overrides) {
       submission_id: runId,
       session_id: sessionId,
       page: location.pathname,
-      quiz_version: "v3.0-redesign",
+      quiz_version: "v5.1-six-questions",
       duration_ms: duration,
       brew: answers.brew || null,
-      grinder: answers.grinder || null,
-      machine: answers.brew === 'espresso' ? (answers.machine || null) : null,
+      grinder: LEGACY_GRINDER[answers.grinder] || null,
+      machine: null,
       milk: answers.milk || null,
       flavour: answers.flavour || null,
-      roast_pref: answers.roast || null,
-      skill: answers.skill || null,
-      pain: answers.pain || null,
+      roast_pref: null,
+      skill: null,
+      pain: null,
       match_roast: overrides.match_roast || null,
       match_style: overrides.match_style || null,
       match_origins: overrides.match_origins || null,
@@ -106,99 +109,118 @@ const ICONS = {
   chocolate: svgIcon('<rect x="5" y="3" width="14" height="18"/><path d="M5 9h14"/><path d="M5 15h14"/><path d="M12 3v18"/>'),
   balanced: svgIcon('<path d="M12 4v16"/><path d="M7 20h10"/><path d="M4 7h16"/><path d="M6 7l-3 6h6z"/><path d="M18 7l-3 6h6z"/>'),
   bold: svgIcon('<path d="M12 3c-3.5 5-6 8.5-6 11.5a6 6 0 0 0 12 0C18 11.5 15.5 8 12 3z" fill="currentColor"/>'),
+  builtin: svgIcon('<rect x="4" y="3" width="16" height="18"/><path d="M8 3v4h8V3"/><path d="M4 11h16"/><path d="M12 11v4"/>'),
+  electric: svgIcon('<path d="M8 3h8l-1 6H9z"/><rect x="7" y="9" width="10" height="12"/><path d="M12 13v.01" stroke-width="2.6" stroke-linecap="round"/>'),
+  hand: svgIcon('<rect x="8" y="7" width="8" height="14"/><path d="M12 7V4h7"/><path d="M19 4v2"/><path d="M8 14h8"/>'),
+  bag: svgIcon('<path d="M7 3h10l1.5 4v14h-13V7z"/><path d="M5.5 7h13"/><rect x="9" y="11" width="6" height="5"/>'),
+  blade: svgIcon('<path d="M7 3h10v10H7z"/><path d="M5 21v-5l2-3h10l2 3v5z"/><path d="M9 10l6-2"/>'),
   notSure: svgIcon('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7"/><path d="M12 17h.01" stroke-width="2.6" stroke-linecap="round"/>')
 };
 
-/* ---------- Question data (values match the live scoring exactly) ---------- */
+/* ---------- Question data ---------- */
+// sub: a follow-up that shares its parent's number. It's only asked when it changes the answer.
 
 const QUESTIONS = [
   {
     id: 'brew',
-    legend: 'How do you mostly brew your coffee?',
-    help: 'Pick the one you do most often.',
+    legend: 'How do you mostly brew?',
+    help: "Pods and automatic machines aren't covered yet.",
     options: [
-      { value: 'espresso', title: 'Espresso machine', sub: 'Breville, Gaggia and similar', icon: ICONS.espresso },
-      { value: 'manual', title: 'Manual filter', sub: 'V60, AeroPress, pour-over', icon: ICONS.manual },
-      { value: 'batch', title: 'Batch filter', sub: 'Moccamaster-style brewers', icon: ICONS.batch },
-      { value: 'body', title: 'Immersion or stovetop', sub: 'French press, moka pot', icon: ICONS.body },
-      { value: 'other', title: 'Other or instant', sub: 'No judgement here', icon: ICONS.other }
+      { value: 'espresso', title: 'Espresso machine', sub: 'You put the ground coffee in yourself', icon: ICONS.espresso },
+      { value: 'manual', title: 'Pour-over or AeroPress', sub: 'V60, Chemex and similar', icon: ICONS.manual },
+      { value: 'batch', title: 'Filter machine', sub: 'Moccamaster and similar', icon: ICONS.batch },
+      { value: 'body', title: 'Plunger or moka pot', sub: 'The ones in every share house', icon: ICONS.body }
     ]
   },
   {
     id: 'grinder',
-    legend: 'What are you grinding with?',
-    help: (a) => a.brew === 'espresso'
-      ? 'Hand grinders count — great for filter; espresso is a workout.'
-      : 'Hand grinders count — coarser brews are their happy place.',
-    options: [
-      { value: 'pre-ground', title: 'Pre-ground', sub: 'Or no grinder at all', icon: tierIcon(1, 5) },
-      { value: 'blade', title: 'Blade grinder', sub: 'Inconsistent, but common', icon: tierIcon(2, 5) },
-      { value: 'burr-entry', title: 'Entry-level burr', sub: 'Smart Grinder Pro, Encore', icon: tierIcon(3, 5) },
-      { value: 'burr-good', title: 'Good burr grinder', sub: 'DF64, Niche and similar', icon: tierIcon(4, 5) },
-      { value: 'pro', title: 'High-end or commercial', sub: '078s, EK43', icon: tierIcon(5, 5) }
-    ]
+    legend: 'What type of grinder?',
+    help: '',
+    options: (a) => [
+      { value: 'ground', title: 'None, I buy it ground', sub: 'Plenty of people do', icon: ICONS.bag },
+      a.brew === 'espresso' && { value: 'builtin', title: 'Built into my machine', sub: 'Like the Barista Express', icon: ICONS.builtin },
+      { value: 'electric', title: 'Electric grinder', sub: 'It sits on the bench', icon: ICONS.electric },
+      { value: 'hand', title: 'Hand grinder', sub: 'You do the work', icon: ICONS.hand },
+      { value: 'blade', title: 'Blade grinder', sub: 'Looks like a tiny blender', icon: ICONS.blade }
+    ].filter(Boolean)
   },
   {
-    id: 'machine',
-    conditional: 'espresso',
-    legend: 'Which espresso machine is closest to yours?',
-    help: 'Steadier machines are more forgiving with lighter roasts.',
-    skipValue: 'not-sure',
+    id: 'model',
+    sub: true,
+    when: (a) => a.brew === 'espresso' && (a.grinder === 'electric' || a.grinder === 'hand'),
+    legend: 'Which one is it?',
+    help: "Some can't go fine enough for espresso.",
+    skipValue: 'unsure',
+    options: (a) => GRINDERS.filter(g => g.type === a.grinder).map(g => ({ value: g.id, title: g.name }))
+      .concat({ value: 'other', title: "Another, it's made for espresso" }, { value: 'unsure', title: "Another, I'm not sure" })
+  },
+  {
+    id: 'mismatch',
+    sub: true,
+    when: isMismatch,
+    legend: 'That one is for filter',
+    help: (a) => `The ${findGrinder(a.model).name} won't go fine enough for espresso. What would you like?`,
+    skipValue: 'ground',
     options: [
-      { value: 'entry', title: 'Entry-level', sub: 'Bambino, basic single boiler', icon: tierIcon(1, 4) },
-      { value: 'capable', title: 'Capable', sub: 'Gaggia, Silvia', icon: tierIcon(2, 4) },
-      { value: 'advanced', title: 'Advanced', sub: 'Dual boiler or HX', icon: tierIcon(3, 4) },
-      { value: 'elite', title: 'Prosumer or high-end', sub: 'Linea Mini, E61', icon: tierIcon(4, 4) },
-      { value: 'not-sure', title: 'Not sure', sub: 'Totally fine', icon: ICONS.notSure }
+      { value: 'filter', title: 'A filter coffee for it', sub: 'Play to its strengths', icon: ICONS.manual },
+      { value: 'ground', title: 'Espresso beans, ground for me', sub: 'The roaster does it for you', icon: ICONS.espresso }
     ]
   },
   {
     id: 'milk',
-    legend: 'How do you take your coffee?',
-    help: "Milk softens acidity and adds sweetness, so it shifts what we'd suggest.",
+    legend: 'How do you take it?',
+    help: '',
     options: [
       { value: 'black', title: 'Always black', sub: 'No milk', icon: ICONS.black },
-      { value: 'sometimes', title: 'Sometimes with milk', sub: 'Depends on the mood', icon: ICONS.sometimes },
-      { value: 'always', title: 'Always with milk', sub: 'Flat white energy', icon: ICONS.always }
+      { value: 'sometimes', title: 'Sometimes with milk', sub: 'Depends on the morning', icon: ICONS.sometimes },
+      { value: 'always', title: 'Always with milk', sub: 'Flat white, every time', icon: ICONS.always }
     ]
   },
   {
     id: 'flavour',
-    legend: 'What flavours do you enjoy most?',
-    help: "This one matters most. Pick what you'd happily order again.",
+    legend: 'What do you want to taste?',
+    help: '',
     options: [
-      { value: 'fruity', title: 'Juicy fruit', sub: 'Berries, citrus, bright cups', icon: ICONS.fruity },
-      { value: 'clean', title: 'Clean & tea-like', sub: 'Light, delicate, crisp', icon: ICONS.clean },
-      { value: 'chocolate', title: 'Chocolatey & nutty', sub: 'Caramel, cocoa, comfort', icon: ICONS.chocolate },
+      { value: 'chocolate', title: 'Chocolate & nuts', sub: 'Caramel, cocoa, comfort', icon: ICONS.chocolate },
+      { value: 'fruity', title: 'Juicy fruit', sub: 'Berries, peach, citrus', icon: ICONS.fruity },
+      { value: 'clean', title: 'Clean & tea-like', sub: 'Light, floral, delicate', icon: ICONS.clean },
       { value: 'balanced', title: 'Balanced', sub: 'Nothing too loud', icon: ICONS.balanced },
-      { value: 'bold', title: 'Rich & heavy', sub: 'Big body, low acidity', icon: ICONS.bold }
+      { value: 'bold', title: 'Rich & heavy', sub: 'Dark chocolate, big body', icon: ICONS.bold }
+    ]
+  },
+  {
+    id: 'tang',
+    legend: 'Do you like tangy coffee?',
+    help: 'Tang is a ripe orange. Sour is a shot gone wrong.',
+    skipValue: 'unsure',
+    options: [
+      { value: 'love', title: 'Love it', sub: 'The brighter the better', icon: tierIcon(3, 3) },
+      { value: 'little', title: 'A little', sub: 'Enough to keep it lively', icon: tierIcon(2, 3) },
+      { value: 'no', title: 'Not for me', sub: 'Smooth and mellow, thanks', icon: tierIcon(1, 3) },
+      { value: 'unsure', title: 'Not sure', sub: "We'll play it safe", icon: ICONS.notSure }
+    ]
+  },
+  {
+    id: 'problem',
+    legend: "What's wrong with yours now?",
+    help: 'Be honest. It changes what we pick, and how we tell you to brew it.',
+    options: [
+      { value: 'sour', title: 'Too sour', sub: 'It makes you wince', icon: ICONS.fruity },
+      { value: 'bitter', title: 'Too bitter', sub: 'Like burnt toast', icon: ICONS.bold },
+      { value: 'weak', title: 'Too weak', sub: 'Barely there', icon: ICONS.sometimes },
+      { value: 'different', title: 'Never the same twice', sub: 'Great on Monday, grim on Tuesday', icon: ICONS.balanced },
+      { value: 'bored', title: 'Nothing, I want something new', sub: 'Good reason', icon: ICONS.clean }
     ]
   }
 ];
 
-function labelForGrinder(v) {
-  const map = { 'pre-ground': 'Pre-ground', 'blade': 'Blade grinder', 'burr-entry': 'Entry burr', 'burr-good': 'Good burr', 'pro': 'High-end / commercial' };
-  return map[v] || (v ? v.replace(/-/g, ' ') : '—');
-}
-function labelForBrew(v) {
-  const map = { espresso: 'Espresso', manual: 'Manual filter', batch: 'Batch filter', body: 'Immersion / stovetop', other: 'Other / instant' };
-  return map[v] || (v || '—');
-}
-function labelForMachine(v) {
-  const map = { entry: 'Entry-level', capable: 'Capable', advanced: 'Advanced', elite: 'Prosumer / high-end', 'not-sure': 'Not sure' };
-  return map[v] || '—';
-}
-function labelForMilk(v) {
-  const map = { black: 'Black', sometimes: 'Sometimes milk', always: 'Milk' };
-  return map[v] || '—';
-}
-function labelForMilkSpec(v) {
-  const map = { black: 'Black', sometimes: 'Sometimes', always: 'Always' };
-  return map[v] || '—';
-}
-function labelForFlavour(v) {
-  const map = { fruity: 'Juicy fruit', clean: 'Clean & tea-like', chocolate: 'Chocolatey & nutty', balanced: 'Balanced', bold: 'Rich & heavy' };
-  return map[v] || '—';
+const optionsFor = (q) => typeof q.options === 'function' ? q.options(answers) : q.options;
+
+// A short label for an answer, for the chips and the summary card.
+function labelFor(id, value) {
+  const q = QUESTIONS.find(x => x.id === id);
+  const opt = q && optionsFor(q).find(o => o.value === value);
+  return opt ? opt.title : '';
 }
 
 /* ---------- State ---------- */
@@ -218,11 +240,10 @@ function persistAnswers() {
   sessionStorage.setItem(answersKey, JSON.stringify(answers));
 }
 
-const VALID_BREW_VALUES = QUESTIONS[0].options.map(o => o.value);
-const params = new URLSearchParams(location.search);
-const brewParam = params.get('brew');
-if (brewParam && VALID_BREW_VALUES.includes(brewParam)) {
-  answers = { brew: brewParam };
+// The homepage and cheat sheet link here with ?brew= already answered.
+const linkedBrew = new URLSearchParams(location.search).get('brew');
+if (QUESTIONS[0].options.some(o => o.value === linkedBrew)) {
+  answers = { brew: linkedBrew };
   persistAnswers();
   history.replaceState(null, '', location.pathname);
 }
@@ -232,7 +253,7 @@ let currentIndex = 0;
 let hasRenderedOnce = false;
 
 function rebuildActiveQuestions() {
-  activeQuestions = QUESTIONS.filter(q => !q.conditional || q.conditional === answers.brew);
+  activeQuestions = QUESTIONS.filter(q => !q.when || q.when(answers));
 }
 
 function firstUnansweredIndex() {
@@ -241,6 +262,10 @@ function firstUnansweredIndex() {
   }
   return activeQuestions.length - 1;
 }
+
+// Follow-ups share their parent's number.
+const stepTotal = () => activeQuestions.filter(q => !q.sub).length;
+const stepNumber = (idx) => activeQuestions.slice(0, idx + 1).filter(q => !q.sub).length;
 
 /* ---------- DOM refs ---------- */
 
@@ -269,19 +294,19 @@ const buildTaste = document.getElementById('buildTaste');
 /* ---------- Rendering the active question ---------- */
 
 function renderProgress() {
-  const total = activeQuestions.length;
+  const total = stepTotal();
+  const step = stepNumber(currentIndex);
   quizProgress.style.setProperty('--steps', total);
-  quizProgress.setAttribute('aria-label', `Question ${currentIndex + 1} of ${total}`);
+  quizProgress.setAttribute('aria-label', `Question ${step} of ${total}`);
   // Keep the segments between renders so the fill can animate.
   if (quizProgress.children.length !== total) {
     quizProgress.innerHTML = '<li class="progress__seg"></li>'.repeat(total);
   }
-  Array.from(quizProgress.children).forEach((seg, i) => seg.classList.toggle('is-done', i <= currentIndex));
+  Array.from(quizProgress.children).forEach((seg, i) => seg.classList.toggle('is-done', i < step));
 }
 
-function nudgeFor(idx, total) {
-  if (total > 2 && idx === total - 1) return 'LAST ONE. YOUR STYLE IS NEXT.';
-  if (idx === Math.floor(total / 2)) return "HALFWAY. YOUR STYLE'S TAKING SHAPE.";
+function nudgeFor(step, total) {
+  if (step === total) return 'LAST ONE';
   return '';
 }
 
@@ -300,16 +325,16 @@ function setBuildValue(el, value) {
 
 // The "your style so far" card beside the question; fills in as answers come in.
 function renderBuild() {
+  const grinder = findGrinder(answers.model);
   const setup = [
-    answers.brew && labelForBrew(answers.brew),
-    answers.grinder && labelForGrinder(answers.grinder),
-    answers.brew === 'espresso' && answers.machine && answers.machine !== 'not-sure' && `${labelForMachine(answers.machine)} machine`
+    answers.brew && labelFor('brew', answers.brew),
+    grinder ? grinder.name : (answers.grinder && labelFor('grinder', answers.grinder))
   ].filter(Boolean).join(' · ');
   setBuildValue(buildSetup, setup);
-  setBuildValue(buildMilk, answers.milk ? labelForMilkSpec(answers.milk) : '');
-  setBuildValue(buildTaste, answers.flavour ? labelForFlavour(answers.flavour) : '');
-  const answered = activeQuestions.filter(q => answers[q.id]).length;
-  buildStatus.textContent = `${answered} / ${activeQuestions.length}`;
+  setBuildValue(buildMilk, answers.milk ? labelFor('milk', answers.milk) : '');
+  setBuildValue(buildTaste, answers.flavour ? labelFor('flavour', answers.flavour) : '');
+  const answered = activeQuestions.filter(q => !q.sub && answers[q.id]).length;
+  buildStatus.textContent = `${answered} / ${stepTotal()}`;
 }
 
 /* ---------- Fitting to the screen (phones, including large-text settings) ---------- */
@@ -365,12 +390,8 @@ function renderChips() {
     const q = activeQuestions[i];
     const value = answers[q.id];
     if (!value) continue;
-    let label = value;
-    if (q.id === 'brew') label = labelForBrew(value);
-    else if (q.id === 'grinder') label = labelForGrinder(value);
-    else if (q.id === 'machine') label = labelForMachine(value);
-    else if (q.id === 'milk') label = labelForMilk(value);
-    else if (q.id === 'flavour') label = labelForFlavour(value);
+    if (value === 'other' || value === 'unsure') continue;
+    const label = labelFor(q.id, value);
     chips.push(`<p class="chip mono"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>${label.toUpperCase()}</p>`);
   }
   quizChips.innerHTML = chips.join('');
@@ -378,12 +399,13 @@ function renderChips() {
 
 function renderOptions(q) {
   quizOptions.setAttribute('role', 'radiogroup');
-  quizOptions.innerHTML = q.options.map((opt, i) => {
+  quizOptions.classList.toggle('options--short', q.id === 'model');
+  quizOptions.innerHTML = optionsFor(q).map((opt) => {
     const checked = answers[q.id] === opt.value;
     return `<label class="option">
       <input type="radio" name="${q.id}" value="${opt.value}"${checked ? ' checked' : ''}>
-      <span class="option__icon" aria-hidden="true">${opt.icon || ''}</span>
-      <span class="option__text"><span class="option__title">${opt.title}</span><span class="option__sub">${opt.sub}</span></span>
+      ${opt.icon ? `<span class="option__icon" aria-hidden="true">${opt.icon}</span>` : ''}
+      <span class="option__text"><span class="option__title">${opt.title}</span>${opt.sub ? `<span class="option__sub">${opt.sub}</span>` : ''}</span>
       <span class="option__box" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
     </label>`;
   }).join('');
@@ -394,8 +416,8 @@ function render(idx, opts) {
   currentIndex = idx;
   const q = activeQuestions[idx];
 
-  quizCount.textContent = `Q.${String(idx + 1).padStart(2, '0')} / ${String(activeQuestions.length).padStart(2, '0')}`;
-  quizNum.textContent = String(idx + 1).padStart(2, '0');
+  quizCount.textContent = `Q.${String(stepNumber(idx)).padStart(2, '0')} / ${String(stepTotal()).padStart(2, '0')}`;
+  quizNum.textContent = String(stepNumber(idx)).padStart(2, '0');
   renderProgress();
   renderChips();
   renderBuild();
@@ -403,7 +425,7 @@ function render(idx, opts) {
   const showPrev = idx > 0;
   prevLink.style.display = showPrev ? '' : 'none';
 
-  const nudge = nudgeFor(idx, activeQuestions.length);
+  const nudge = q.sub ? '' : nudgeFor(stepNumber(idx), stepTotal());
   quizNudge.textContent = nudge;
   quizNudge.hidden = !nudge;
 
@@ -473,7 +495,12 @@ quizOptions.addEventListener('change', (e) => {
   answers[q.id] = e.target.value;
   persistAnswers();
   logFunnelEvent('answer', { question: q.id, value: e.target.value, question_index: currentIndex, total_questions: activeQuestions.length });
-  if (q.id === 'brew') rebuildActiveQuestions();
+  // An earlier answer can make a later one meaningless, so clear what depended on it.
+  if (q.id === 'brew' && answers.brew !== 'espresso' && answers.grinder === 'builtin') delete answers.grinder;
+  if (q.id === 'brew' || q.id === 'grinder') delete answers.model;
+  if (q.id === 'brew' || q.id === 'grinder' || q.id === 'model') delete answers.mismatch;
+  persistAnswers();
+  rebuildActiveQuestions();
   renderBuild();
 });
 
@@ -490,315 +517,24 @@ skipBtn.addEventListener('click', () => {
   if (q.skipValue) {
     answers[q.id] = q.skipValue;
     persistAnswers();
+    rebuildActiveQuestions();
   }
   goNext();
 });
-
-/* ---------- Matching logic (carried over from the previous quiz.js) ---------- */
-
-function getOriginDetails(roast, flavour, brew, milk) {
-  const originData = {
-    light: {
-      ethiopia: { name: 'Ethiopia', reason: 'naturally high acidity and floral notes shine in lighter roasts' },
-      kenya: { name: 'Kenya', reason: 'bright berry notes and wine-like clarity when roasted light' },
-      costarica: { name: 'Costa Rica', reason: 'clean processing methods preserve delicate fruit notes' },
-      rwanda: { name: 'Rwanda', reason: 'sweet citrus and tea-like qualities at lighter roasts' }
-    },
-    mediumSweet: {
-      brazil: { name: 'Brazil', reason: 'naturally low acidity with chocolate and nut sweetness' },
-      colombia: { name: 'Colombia', reason: 'balanced body with caramel and mild fruit notes' },
-      guatemala: { name: 'Guatemala', reason: 'cocoa and stone fruit balance, good black or with milk' },
-      elsalvador: { name: 'El Salvador', reason: 'honey-like sweetness with good body' }
-    },
-    mediumClean: {
-      colombia: { name: 'Colombia', reason: 'clean processing creates bright, balanced cups' },
-      costarica: { name: 'Costa Rica', reason: 'clarity and sweetness without sharp acidity' },
-      kenya: { name: 'Kenya', reason: 'fruit-forward but sweet when medium roasted' },
-      guatemala: { name: 'Guatemala', reason: 'structured sweetness with floral notes' }
-    },
-    mediumDark: {
-      brazil: { name: 'Brazil', reason: 'chocolatey body stands up to darker roasting' },
-      colombia: { name: 'Colombia', reason: 'retains sweetness even when pushed darker' },
-      guatemala: { name: 'Guatemala', reason: 'caramel and dark chocolate notes develop well' },
-      sumatra: { name: 'Sumatra', reason: 'earthy, syrupy body with very low acidity' }
-    },
-    // Fruit lovers whose setup needs a darker roast: origins whose fruit survives it.
-    fruitDeep: {
-      ethiopia: { name: 'Ethiopia', reason: 'natural-process Ethiopians keep a jammy berry sweetness at a deeper roast' },
-      colombia: { name: 'Colombia', reason: 'red fruit and caramel that hold up well to a deeper roast' },
-      guatemala: { name: 'Guatemala', reason: 'stone fruit and cocoa that come together at a deeper roast' },
-      elsalvador: { name: 'El Salvador', reason: 'honeyed red fruit that stays sweet at a deeper roast' }
-    },
-    dark: {
-      brazil: { name: 'Brazil', reason: 'low acidity handles bold roasting without bitterness' },
-      sumatra: { name: 'Sumatra', reason: 'heavy body and earthy notes thrive in dark roasts' },
-      india: { name: 'India', reason: 'spice notes and full body hold up to roasting' }
-    }
-  };
-
-  let category = 'mediumSweet';
-  if (roast === 'light') category = 'light';
-  else if (roast === 'medium-dark') category = (flavour === 'fruity') ? 'fruitDeep' : 'mediumDark';
-  else if (roast === 'dark') category = 'dark';
-  else if (roast === 'medium') category = (flavour === 'chocolate' || flavour === 'bold') ? 'mediumSweet' : 'mediumClean';
-
-  if (brew === 'espresso' && milk === 'always' && roast !== 'dark') category = 'mediumSweet';
-
-  const pool = originData[category];
-  const keys = Object.keys(pool);
-  const shuffled = keys.sort(() => 0.5 - Math.random());
-  const origin1 = pool[shuffled[0]];
-  const origin2 = pool[shuffled[1]] || origin1;
-  return { origin1, origin2 };
-}
-
-function resultStyleLine(roast, flavour, brew, milk) {
-  const isMilk = (milk === 'always');
-  const isFilter = (brew === 'manual' || brew === 'batch');
-
-  if (roast === 'light') {
-    if (flavour === 'chocolate' || flavour === 'bold') return 'Lighter roasts with retained sweetness, not sour-for-fun.';
-    if (isMilk) return 'Light roasts with enough body and sweetness to work with milk.';
-    return 'Bright, clean cups with clarity and delicate fruit notes.';
-  }
-  if (roast === 'medium') {
-    if (flavour === 'fruity') return 'Sweet, fruit-forward cups without sharp acidity.';
-    if (flavour === 'clean') return 'Clean sweetness with clarity, balanced and approachable.';
-    if (flavour === 'bold') return 'Fuller-bodied sweetness with comfort flavours.';
-    if (isMilk) return 'Sweet, milk-friendly profiles with caramel and chocolate.';
-    return "Balanced sweetness that's easy to extract consistently.";
-  }
-  if (roast === 'medium-dark') {
-    if (isFilter) return 'Syrupy sweetness and body without harsh roast bitterness.';
-    if (isMilk) return 'Rich, milk-friendly profiles with chocolate and caramel depth.';
-    return 'Fuller body with sweet, comforting flavours.';
-  }
-  if (flavour === 'fruity' || flavour === 'clean') return 'Bold roast flavours with low acidity, no fruit notes.';
-  return 'Heavy body, roasty comfort flavours, very low acidity.';
-}
-
-function grinderFitText(grinder, roastLabel) {
-  if (grinder === 'pre-ground' || grinder === 'blade') return `${roastLabel} roasts are the most forgiving choice for pre-ground or blade grinding.`;
-  if (grinder === 'burr-entry') return `${roastLabel} roasts are easy to dial in on an entry-level burr.`;
-  if (grinder === 'burr-good') return `Your grinder is capable enough to bring out what's good in a ${roastLabel.toLowerCase()} roast.`;
-  return 'A high-end grinder means you can push into more delicate roasts without a fight.';
-}
-
-function milkFitText(milk) {
-  if (milk === 'always') return 'This style holds its flavour well once milk is added.';
-  if (milk === 'sometimes') return "Works black or with milk, so it won't let you down either way.";
-  return 'Built to taste good on its own, no milk required.';
-}
-
-function tasteFitText(flavour, adjusted) {
-  if (adjusted) {
-    return `You picked ${labelForFlavour(flavour).toLowerCase()}. We've adjusted it to suit your setup (see trade-offs below).`;
-  }
-  const map = {
-    fruity: 'You picked juicy fruit. This style leans right into it.',
-    clean: 'You picked clean and tea-like. This style keeps things light and clear.',
-    chocolate: 'You picked chocolatey and nutty. This style leans right into it.',
-    balanced: 'You picked balanced. This style keeps things easy-going, nothing too loud.',
-    bold: 'You picked rich and heavy. This style brings the body to match.'
-  };
-  return map[flavour] || map.balanced;
-}
-
-function styleDisplayName(styleLabel) {
-  const swapped = styleLabel.replace(/ \/ /g, ' & ');
-  return swapped.charAt(0).toUpperCase() + swapped.slice(1);
-}
-
-function slugify(str) {
-  return str.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-}
-
-// Roast preference is no longer asked: flavour stands in for it. A skipped flavour
-// behaves like the old "Not sure" roast answer.
-const ROAST_FROM_FLAVOUR = { fruity: 'light', clean: 'light', balanced: 'medium', chocolate: 'medium', bold: 'medium-dark' };
-
-// Skill is no longer asked: the grinder (and, for espresso, the machine) stands in for it.
-function inferSkill(grinder, machine) {
-  const map = { 'pre-ground': 'beginner', blade: 'beginner', 'burr-entry': 'basic', 'burr-good': 'intermediate', pro: 'advanced' };
-  const skill = map[grinder] || 'basic';
-  if (skill === 'intermediate' && (machine === 'advanced' || machine === 'elite')) return 'advanced';
-  return skill;
-}
-
-function buildResult() {
-  const a = answers;
-  const brew = a.brew || 'other';
-  const grinder = a.grinder || 'pre-ground';
-  const machine = a.machine || 'not-sure';
-  const milk = a.milk;
-  const flavour = a.flavour;
-  const skill = inferSkill(grinder, brew === 'espresso' ? machine : null);
-  const roastPref = ROAST_FROM_FLAVOUR[flavour] || 'any';
-
-  const roastPrefAny = (roastPref === 'any');
-  const requestedRoast = roastPrefAny ? null : roastPref;
-  let roast = requestedRoast || 'medium';
-
-  const hasWeakGrinder = ['pre-ground', 'blade', 'burr-entry'].includes(grinder);
-  const hasGoodGrinder = (grinder === 'burr-good' || grinder === 'pro');
-  const hasAdvancedSkill = (skill === 'advanced' || skill === 'nerd');
-
-  // Where the taste they want and the setup they have pull in different directions.
-  // Roast conflicts each name the roast their setup can handle; the darkest of those wins.
-  const conflicts = findConflicts({ brew, grinder, machine, milk, flavour, requestedRoast, hasWeakGrinder, hasGoodGrinder, hasAdvancedSkill });
-  conflicts.filter(c => c.target).forEach(c => {
-    if (ROAST_ORDER.indexOf(c.target) > ROAST_ORDER.indexOf(roast)) roast = c.target;
-  });
-
-  if (!requestedRoast || requestedRoast === 'medium') {
-    if (milk === 'always' && (flavour === 'bold' || flavour === 'chocolate') && (brew === 'espresso' || brew === 'body') && !hasAdvancedSkill) {
-      roast = 'medium-dark';
-    }
-  }
-
-  if (roastPrefAny) {
-    roast = 'medium';
-    if (hasGoodGrinder && hasAdvancedSkill && (flavour === 'fruity' || flavour === 'clean')) {
-      roast = 'light';
-    } else if ((brew === 'espresso' || brew === 'body') && milk === 'always') {
-      roast = 'medium-dark';
-    }
-  }
-
-  const recs = {
-    light: { title: 'Light Roast', why: 'More origin character, less roast taste. Bright when extracted well.' },
-    medium: { title: 'Medium Roast', why: 'Sweet, forgiving, and works on most setups without drama.' },
-    'medium-dark': { title: 'Medium-Dark Roast', why: 'Syrupy body, great with milk, and generally hard to mess up.' },
-    dark: { title: 'Dark Roast', why: 'Big roast taste, low acidity, very forgiving (if that is your vibe).' }
-  };
-  const pick = recs[roast] || recs.medium;
-
-  const originInfo = getOriginDetails(roast, flavour, brew, milk);
-  const displayStyle = resultStyleLine(roast, flavour, brew, milk);
-
-  const style = styleFor(flavour, roast);
-  conflicts.forEach(c => { if (typeof c.text === 'function') c.text = c.text(ROAST_SHORT[roast].toLowerCase()); });
-  const adjusted = conflicts.some(c => c.target);
-
-  return {
-    brew, grinder, machine, milk, flavour, skill, roastPref, roast, pick, originInfo, displayStyle,
-    styleLabel: style.label, styleNotes: style.notes, conflicts, adjusted
-  };
-}
-
-const ROAST_ORDER = ['light', 'medium', 'medium-dark', 'dark'];
-
-// The style is named after what their setup can actually brew, not only the flavour
-// they picked — a fruit lover moved to a medium-dark gets a jammy style, not "juicy fruit".
-function styleFor(flavour, roast) {
-  const darker = (roast === 'medium-dark' || roast === 'dark');
-  if (flavour === 'fruity') {
-    if (roast === 'light') return { label: 'juicy fruit', notes: 'Berries, stone fruit, citrus' };
-    if (darker) return { label: 'jammy & rich', notes: 'Berry jam, dark cherry, cocoa' };
-    return { label: 'sweet & fruity', notes: 'Red apple, stone fruit, caramel' };
-  }
-  if (flavour === 'clean') {
-    if (roast === 'light') return { label: 'clean & tea-like', notes: 'Florals, citrus, black tea' };
-    if (darker) return { label: 'smooth & sweet', notes: 'Caramel, cocoa, toasted nuts' };
-    return { label: 'clean & sweet', notes: 'Honey, citrus, milk chocolate' };
-  }
-  if (flavour === 'chocolate') return { label: 'choc, nut & caramel', notes: 'Milk chocolate, hazelnut, caramel' };
-  if (flavour === 'bold') return { label: 'rich & heavy', notes: 'Dark chocolate, molasses, spice' };
-  return { label: 'balanced & sweet', notes: 'Caramel, cocoa, gentle fruit' };
-}
-
-/* ---------- Conflicts: taste vs setup ---------- */
-// Each conflict names the two answers that clash (a, b), what we did about it (text),
-// and what would unlock the original preference (fix). `target` is set when the
-// conflict forces a darker roast; `text` then takes the final roast as an argument.
-
-function findConflicts(s) {
-  const out = [];
-  const likes = ['YOU LIKE', labelForFlavour(s.flavour)];
-  const grinderPair = ['YOUR GRINDER', labelForGrinder(s.grinder)];
-  const espresso = s.brew === 'espresso';
-
-  if (s.requestedRoast === 'light') {
-    if (s.hasWeakGrinder) {
-      const why = {
-        'pre-ground': "Pre-ground can't be dialled in",
-        blade: 'Blade grinders are too uneven',
-        'burr-entry': "Entry burrs aren't even enough"
-      }[s.grinder];
-      out.push({
-        id: 'light-weak-grinder', target: 'medium-dark', a: likes, b: grinderPair,
-        title: 'Light roasts need a better grinder',
-        text: (r) => `${why}, so we've gone ${r}${s.flavour === 'fruity' ? ' with a fruity natural' : ''}.`,
-        fix: 'A good burr grinder (DF64, Niche).'
-      });
-    }
-    if (s.milk === 'always' && !(s.hasGoodGrinder && s.hasAdvancedSkill)) {
-      out.push({
-        id: 'light-milk', target: 'medium-dark', a: likes, b: ['YOU DRINK', 'Always with milk'],
-        title: 'Milk drowns delicate coffee',
-        text: (r) => `We've gone ${r} so it cuts through.`,
-        fix: 'Keep a lighter bag for black cups.'
-      });
-    }
-    if (espresso && (s.machine === 'entry' || s.machine === 'not-sure') && !s.hasAdvancedSkill) {
-      const unsure = s.machine === 'not-sure';
-      out.push({
-        id: 'light-entry-machine', target: 'medium',
-        a: likes, b: ['YOUR MACHINE', unsure ? 'Not sure' : labelForMachine(s.machine)],
-        title: 'Light espresso needs a steadier machine',
-        text: (r) => `${unsure ? 'Many home' : 'Entry'} machines can't hold temperature, so we've gone ${r}.`,
-        fix: unsure ? 'Got PID temperature control? Try lighter.' : 'A machine with PID temperature control.'
-      });
-    }
-  }
-
-  // Setup conflicts: these don't change the roast, but they limit any coffee.
-  if (espresso && s.grinder === 'pre-ground') {
-    out.push({
-      id: 'espresso-pre-ground', a: ['YOU BREW', 'Espresso'], b: grinderPair,
-      title: 'Pre-ground struggles as espresso',
-      text: 'It goes stale fast. Buy small bags ground for espresso.',
-      fix: 'A burr grinder that grinds for espresso.'
-    });
-  }
-  if (espresso && s.grinder === 'blade') {
-    out.push({
-      id: 'espresso-blade', a: ['YOU BREW', 'Espresso'], b: grinderPair,
-      title: "Blade grinders can't do espresso",
-      text: 'Buy it ground for espresso until you upgrade.',
-      fix: 'An entry burr that grinds for espresso.'
-    });
-  }
-  const grinderAlreadyFlagged = out.some(c => c.b === grinderPair);
-  if (espresso && (s.machine === 'advanced' || s.machine === 'elite') && s.hasWeakGrinder && !grinderAlreadyFlagged) {
-    out.push({
-      id: 'machine-outruns-grinder', a: ['YOUR MACHINE', labelForMachine(s.machine)], b: grinderPair,
-      title: 'Your grinder is holding your machine back',
-      text: 'Your shots are only as good as your grind.',
-      fix: 'Upgrade the grinder next, not the machine.'
-    });
-  }
-  if (s.flavour === 'clean' && s.brew === 'body') {
-    out.push({
-      id: 'clean-immersion', a: likes, b: ['YOU BREW', labelForBrew(s.brew)],
-      title: 'Plungers and moka pots add body',
-      text: 'Expect a heavier cup than filter.',
-      fix: 'A paper filter: pour-over or AeroPress.'
-    });
-  }
-  return out;
-}
 
 /* ---------- Result view ---------- */
 
 let lastResult = null;
 
 const styleTitle = document.getElementById('styleTitle');
-const styleDesc = document.getElementById('styleDesc');
-const specSetup = document.getElementById('specSetup');
-const specMilk = document.getElementById('specMilk');
-const specTaste = document.getElementById('specTaste');
-const fitsList = document.getElementById('fitsList');
+const matchRoaster = document.getElementById('matchRoaster');
+const matchWhy = document.getElementById('matchWhy');
+const matchFacts = document.getElementById('matchFacts');
+const matchLink = document.getElementById('matchLink');
+const matchTag = document.getElementById('matchTag');
+const brewHeading = document.getElementById('brew-title');
+const otherCards = document.getElementById('otherCards');
+const brewTips = document.getElementById('brewTips');
 const shareBtn = document.getElementById('shareBtn');
 const shareStatus = document.getElementById('shareStatus');
 const notifyForm = document.getElementById('notifyForm');
@@ -806,200 +542,57 @@ const notifyStatus = document.getElementById('notifyStatus');
 const notifyStyleField = document.getElementById('notifyStyleField');
 const retakeLink = document.getElementById('retakeLink');
 
-const FITS_ICONS = [
-  '<svg class="fits__icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true"><path d="M8 3h8l-1 5H9z"/><rect x="6" y="8" width="12" height="13"/><path d="M12 12v4"/></svg>',
-  '<svg class="fits__icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true"><path d="M9 3h6v3l2 4v11H7V10l2-4z"/><path d="M7 13h10"/></svg>',
-  '<svg class="fits__icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true"><ellipse cx="12" cy="12" rx="6" ry="9" transform="rotate(35 12 12)"/><path d="M8.5 17.5c3.5-3 3.5-8 7-11"/></svg>'
-];
+const money = (n) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`;
 
-/* ---------- Trade-offs (conflicts between taste and setup) ---------- */
-
-const conflictsSection = document.getElementById('conflictsSection');
-const conflictsList = document.getElementById('conflictsList');
-const styleAdjusted = document.getElementById('styleAdjusted');
-
-function renderConflicts(conflicts) {
-  conflictsSection.hidden = conflicts.length === 0;
-  conflictsList.innerHTML = conflicts.map(c => `
-    <li class="conflict">
-      <p class="conflict__vs mono">
-        <span class="conflict__side">${c.a[0]}<b>${c.a[1]}</b></span>
-        <span class="conflict__x" aria-hidden="true">≠</span>
-        <span class="conflict__side">${c.b[0]}<b>${c.b[1]}</b></span>
-      </p>
-      <div class="conflict__body">
-        <h3 class="conflict__title">${c.title}</h3>
-        <p class="conflict__text">${c.text}</p>
-      </div>
-      <p class="conflict__fix"><span class="mono">TO UNLOCK IT</span>${c.fix}</p>
-    </li>`).join('');
-}
-
-/* ---------- Your matches (generic picks until roaster partners are live) ---------- */
-
-const matchesList = document.getElementById('matchesList');
-const notifyInput = document.getElementById('notify-email');
-
-const ROAST_SHORT = { light: 'Light', medium: 'Medium', 'medium-dark': 'Medium-dark', dark: 'Dark' };
-const PROCESS_FOR_FLAVOUR = { fruity: 'Natural', clean: 'Washed', chocolate: 'Natural', balanced: 'Washed', bold: 'Natural' };
-// Keyed by the origin names in getOriginDetails().
-const ORIGIN_NOTES = {
-  'Ethiopia': 'Jasmine, lemon, blueberry',
-  'Kenya': 'Blackcurrant, grapefruit, cane sugar',
-  'Costa Rica': 'Honey, citrus, red apple',
-  'Rwanda': 'Black tea, orange, cane sugar',
-  'Brazil': 'Hazelnut, cocoa, brown sugar',
-  'Colombia': 'Caramel, orange, cocoa',
-  'Guatemala': 'Cocoa, stone fruit, toffee',
-  'El Salvador': 'Honey, milk chocolate, almond',
-  'Sumatra': 'Cedar, dark chocolate, earthy spice',
-  'India': 'Dark cocoa, spice, malt'
-};
-// Bright origins taste different at a deeper roast.
-const ORIGIN_NOTES_DEEP = { 'Ethiopia': 'Blueberry jam, dark chocolate, spice' };
-
-function originNotes(name, roast) {
-  const deep = (roast === 'medium-dark' || roast === 'dark') && ORIGIN_NOTES_DEEP[name];
-  return deep || ORIGIN_NOTES[name] || '';
-}
-
-function houseFormat(brew, milk) {
-  if (brew === 'espresso') {
-    return milk === 'black'
-      ? { title: 'Single-origin espresso', type: 'Single origin' }
-      : { title: 'Seasonal espresso blend', type: 'Blend' };
-  }
-  if (brew === 'manual' || brew === 'batch') return { title: 'Seasonal filter roast', type: 'Single origin' };
-  return { title: 'Everyday house blend', type: 'Blend' };
-}
-
-function grinderPhrase(grinder) {
-  const map = {
-    'pre-ground': 'Forgiving as pre-ground',
-    blade: 'Forgiving on a blade grinder',
-    'burr-entry': 'Forgiving on an entry burr',
-    'burr-good': 'Rewards a good burr grinder',
-    pro: 'Made for a high-end grinder'
-  };
-  return map[grinder] || 'Forgiving to brew';
-}
-
-function milkPhrase(milk) {
-  const map = { always: 'sweet in milk', sometimes: 'good black or white', black: 'shines without milk' };
-  return map[milk] || 'easy to enjoy';
-}
-
-const capitalise = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-
-// No grinder, or a blade grinder for espresso: better to buy it ground to suit the brewer.
-function buyAsFor(brew, grinder) {
-  if (grinder !== 'pre-ground' && !(brew === 'espresso' && grinder === 'blade')) return 'Whole bean';
-  if (brew === 'espresso') return 'Espresso grind';
-  if (brew === 'manual' || brew === 'batch') return 'Filter grind';
-  return 'Pre-ground';
-}
-
-function buildMatches(result) {
-  const roast = ROAST_SHORT[result.roast] || 'Medium';
-  const buyAs = buyAsFor(result.brew, result.grinder);
-  const process = PROCESS_FOR_FLAVOUR[result.flavour] || 'Washed';
-  const altProcess = process === 'Natural' ? 'Washed' : 'Natural';
-  const house = houseFormat(result.brew, result.milk);
-  const { origin1, origin2 } = result.originInfo;
-
-  return [
-    {
-      tag: 'BEST MATCH', best: true,
-      title: house.title,
-      notes: result.styleNotes,
-      spec: [['ROAST', roast], ['TYPE', house.type], ['BUY AS', buyAs]],
-      why: `${grinderPhrase(result.grinder)}, and ${milkPhrase(result.milk)}.`,
-      cta: "Notify me when it's live"
-    },
-    {
-      tag: 'SINGLE ORIGIN',
-      title: `${origin1.name}, ${process.toLowerCase()}`,
-      notes: originNotes(origin1.name, result.roast),
-      spec: [['ROAST', roast], ['PROCESS', process], ['BUY AS', buyAs]],
-      why: `${capitalise(origin1.reason)}.`,
-      cta: 'Roaster coming soon'
-    },
-    {
-      tag: 'TRY NEXT',
-      title: `${origin2.name}, ${altProcess.toLowerCase()}`,
-      notes: originNotes(origin2.name, result.roast),
-      spec: [['ROAST', roast], ['PROCESS', altProcess], ['BUY AS', buyAs]],
-      why: `${capitalise(origin2.reason)}.`,
-      cta: 'Roaster coming soon'
-    }
+function factRows(c) {
+  const [process, meaning] = PROCESS[c.process];
+  const rows = [
+    ['TASTES LIKE', c.notes],
+    ['FROM', c.from],
+    ['FERMENTED', process, c.processNote || meaning],
+    ['ROASTED FOR', c.roast],
+    ['PRICE', `About ${money(c.price)}`, `For ${c.size}`]
   ];
+  return rows.map(([k, v, note]) =>
+    `<div class="buy__row"><dt>${k}</dt><dd>${v}${note ? `<span>${note}</span>` : ''}</dd></div>`).join('');
 }
 
-const BAG_ICON = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true"><path d="M7 3h10l1.5 4v14h-13V7z"/><path d="M5.5 7h13"/><rect x="9" y="11" width="6" height="5"/></svg>';
-const TICK_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-const DOWN_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 5v14"/><path d="M6 13l6 6 6-6"/></svg>';
-
-function renderMatches(result) {
-  matchesList.innerHTML = buildMatches(result).map((m, i) => `
-    <article class="match${m.best ? ' match--best' : ''}" aria-labelledby="match-title-${i}">
-      <div class="match__top">
-        <div class="match__img">${BAG_ICON}</div>
-        <div class="match__head">
-          <p class="mono match__tag">${m.tag}</p>
-          <p class="mono match__source">AUSTRALIAN ROASTER · COMING SOON</p>
-          <h3 class="match__title" id="match-title-${i}">${m.title}</h3>
-          <p class="match__notes">${m.notes}</p>
-        </div>
-      </div>
-      <dl class="match__spec">${m.spec.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
-      <p class="match__why">${TICK_ICON}<span>${m.why}</span></p>
-      <a class="match__cta" href="#notify" data-match="${i}">${m.cta}${DOWN_ICON}</a>
-    </article>`).join('');
+function renderOthers(others) {
+  otherCards.innerHTML = others.map(({ coffee: c, how }) => `
+    <details class="fold">
+      <summary><span class="fold__label">${c.name}<span>${how}. ${c.roaster}</span></span></summary>
+      <dl class="buy__list">${factRows(c)}</dl>
+      <a class="fold__link" href="${c.url}" target="_blank" rel="noopener noreferrer" data-coffee="${c.id}">See it at ${c.roaster} →</a>
+    </details>`).join('');
 }
 
-// Every match button leads to the email form; clicks show which picks people want most.
-matchesList.addEventListener('click', (e) => {
-  const cta = e.target.closest('.match__cta');
-  if (!cta) return;
-  e.preventDefault();
-  const i = Number(cta.dataset.match);
-  logFunnelEvent('match_click', { match_index: i, match_title: matchesList.querySelectorAll('.match__title')[i].textContent });
-  notifyInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  notifyInput.focus({ preventScroll: true });
+resultView.addEventListener('click', (e) => {
+  const link = e.target.closest('[data-coffee]');
+  if (link) logFunnelEvent('roaster_click', { coffee: link.dataset.coffee, main: link === matchLink });
 });
 
 function finishQuiz() {
-  const result = buildResult();
+  const result = matchCoffee(answers);
+  const c = result.main;
   lastResult = result;
 
-  const styleSlug = slugify(result.styleLabel);
+  styleTitle.textContent = c.name;
+  matchRoaster.textContent = `Roasted in Melbourne by ${c.roaster}`;
+  matchWhy.textContent = result.why;
+  matchFacts.innerHTML = factRows(c);
+  matchLink.href = c.url;
+  matchLink.dataset.coffee = c.id;
+  matchLink.textContent = `See it at ${c.roaster}`;
+  matchTag.textContent = recap(answers, result.setup);
+  brewHeading.textContent = brewTitle(answers);
+  renderOthers(result.others);
+  brewTips.textContent = brewTip(c, answers, result.setup);
 
-  styleTitle.textContent = styleDisplayName(result.styleLabel);
-  styleDesc.textContent = result.displayStyle;
-  styleAdjusted.hidden = !result.adjusted;
-
-  specSetup.textContent = `${labelForBrew(result.brew)} · ${labelForGrinder(result.grinder)}`;
-  specMilk.textContent = labelForMilkSpec(result.milk);
-  specTaste.textContent = labelForFlavour(result.flavour);
-
-  const fits = [
-    { title: 'Your grinder', text: grinderFitText(result.grinder, ROAST_SHORT[result.roast]) },
-    { title: 'Your milk', text: milkFitText(result.milk) },
-    { title: 'Your taste', text: tasteFitText(result.flavour, result.adjusted) }
-  ];
-  fitsList.innerHTML = fits.map((f, i) => `<li class="fits__item">${FITS_ICONS[i]}<div><h3 class="fits__title">${f.title}</h3><p class="fits__text">${f.text}</p></div></li>`).join('');
-
-  renderConflicts(result.conflicts);
-  renderMatches(result);
-
-  notifyStyleField.value = styleSlug;
+  notifyStyleField.value = answers.flavour || 'balanced';
   notifyStatus.textContent = 'NO SPAM. UNSUBSCRIBE ANYTIME.';
   shareStatus.textContent = '';
-
-  const shareUrl = `${location.origin}${location.pathname}?style=${styleSlug}`;
-  history.replaceState(null, '', `?style=${styleSlug}`);
-  shareBtn.dataset.shareUrl = shareUrl;
-  shareBtn.dataset.shareText = `I'm a "${styleDisplayName(result.styleLabel)}" coffee drinker — find your style at Brewlio.`;
+  shareBtn.dataset.shareUrl = `${location.origin}${location.pathname}`;
+  shareBtn.dataset.shareText = `Brewlio matched me with ${c.name} by ${c.roaster}. What would you get?`;
 
   quizHeader.hidden = true;
   quizView.hidden = true;
@@ -1007,28 +600,21 @@ function finishQuiz() {
   resultView.hidden = false;
   fitText(styleTitle, 32);
   styleTitle.setAttribute('tabindex', '-1');
-  styleTitle.focus({ preventScroll: false });
+  styleTitle.focus({ preventScroll: true });
+  window.scrollTo(0, 0);
 
+  const given = {};
+  QUESTIONS.forEach(q => { if (answers[q.id]) given[q.id] = answers[q.id]; });
   logFunnelEvent('complete', {
-    roast: result.roast,
-    styleLabel: result.styleLabel,
-    origins: `${result.originInfo.origin1.name}, ${result.originInfo.origin2.name}`,
-    brew: result.brew,
-    grinder: result.grinder,
-    machine: result.brew === 'espresso' ? result.machine : null,
-    skill: result.skill,
-    roast_pref: result.roastPref,
-    inferred: ['roast_pref', 'skill'],
-    conflicts: result.conflicts.map(c => c.id)
+    coffee: c.id,
+    others: result.others.map(o => o.coffee.id),
+    answers_v6: given
   }, {
     duration_ms: Math.max(0, nowMs() - quizStartMs),
-    match_roast: result.roast,
-    match_style: result.styleLabel,
-    match_origins: `${result.originInfo.origin1.name}, ${result.originInfo.origin2.name}`,
-    answers: {
-      brew: result.brew, grinder: result.grinder, machine: result.machine,
-      milk: result.milk, flavour: result.flavour
-    }
+    match_roast: LEGACY_ROAST[c.level],
+    match_style: answers.flavour || 'balanced',
+    match_origins: c.from,
+    answers: given
   });
 }
 
@@ -1071,7 +657,7 @@ shareBtn.addEventListener('click', async () => {
 
   if (navigator.share) {
     try {
-      await navigator.share({ title: 'My Brewlio coffee style', text, url });
+      await navigator.share({ title: 'My Brewlio match', text, url });
       logFunnelEvent('share', { platform: 'native' });
       return;
     } catch (err) {
