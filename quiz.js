@@ -532,6 +532,7 @@ const matchWhy = document.getElementById('matchWhy');
 const matchFacts = document.getElementById('matchFacts');
 const matchLink = document.getElementById('matchLink');
 const matchTag = document.getElementById('matchTag');
+const othersHeading = document.getElementById('others-title');
 const brewHeading = document.getElementById('brew-title');
 const otherCards = document.getElementById('otherCards');
 const brewTips = document.getElementById('brewTips');
@@ -586,6 +587,7 @@ function finishQuiz() {
   matchTag.textContent = recap(answers, result.setup);
   brewHeading.textContent = brewTitle(answers);
   renderOthers(result.others);
+  othersHeading.textContent = result.others.length > 1 ? 'Two more worth a look' : 'One more worth a look';
   brewTips.textContent = brewTip(c, answers, result.setup);
 
   notifyStyleField.value = answers.flavour || 'balanced';

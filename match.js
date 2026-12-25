@@ -56,9 +56,7 @@ function scoreCoffee(c, a, s) {
   const taste = a.flavour ? c.taste[a.flavour] : c.taste.balanced;
   const tang = Math.abs(c.tang - TANG[a.tang || 'unsure']);
   const milk = c.milk * ({ always: 1.5, sometimes: 0.5 }[a.milk] || 0);
-  const tooLight = Math.max(0, s.ease - c.level);
-  const offTaste = taste <= 1 ? 4 : 0; // a poor taste match can't win on the small stuff
-  return taste * 4 - offTaste - tang * 1.5 + milk - tooLight * 3 + problemNudge(c, a.problem);
+  return taste * 4 - tang * 1.5 + milk + problemNudge(c, a.problem);
 }
 
 // What's wrong with their coffee now tips a close call. It never outweighs taste.
@@ -71,51 +69,84 @@ function problemNudge(c, problem) {
   return 0;
 }
 
+// Firm rules. A coffee that breaks one is never the main pick, however good it sounds.
+const RULES = {
+  // Not lighter than their grinder can handle.
+  gear: (c, a, s) => c.level >= s.ease,
+  // Always with milk: it has to survive the milk.
+  milk: (c, a, s) => a.milk !== 'always' || c.milk >= (s.style === 'filter' ? 1 : 2),
+  someMilk: (c, a) => a.milk !== 'always' || c.milk >= 1,
+  // Fruity or tea-like never means a dark roast.
+  notDark: (c, a) => !wantsLight(a) || c.level <= 2,
+  // No tang means no tang.
+  tang: (c, a) => a.tang !== 'no' || c.tang <= 1.5,
+  // At least some of the flavour they asked for.
+  taste: (c, a) => !a.flavour || c.taste[a.flavour] >= 1
+};
+const passes = (c, a, s, names) => names.every(n => RULES[n](c, a, s));
+
+const wantsLight = (a) => a.flavour === 'fruity' || a.flavour === 'clean';
+
 function matchCoffee(a) {
   const s = setupOf(a);
   const ranked = COFFEES.filter(c => c.brews.includes(s.style))
     .map(c => ({ c, score: scoreCoffee(c, a, s) }))
-    .sort((x, y) => y.score - x.score || x.c.price - y.c.price);
-  const main = ranked[0].c;
+    .sort((x, y) => y.score - x.score || x.c.price - y.c.price)
+    .map(r => r.c);
+  const best = (...names) => ranked.filter(c => passes(c, a, s, names));
+  const main = best('gear', 'notDark', 'milk', 'tang', 'taste')[0]
+    || best('gear', 'notDark', 'someMilk', 'tang', 'taste')[0]
+    || best('gear', 'notDark', 'milk', 'tang')[0]
+    || best('gear')[0];
 
-  // Two alternatives, from other roasters where one is nearly as good.
-  const rest = ranked.slice(1);
-  const picks = [];
-  const used = new Set([main.roaster]);
-  while (picks.length < 2) {
-    const left = rest.filter(r => !picks.includes(r));
-    const fresh = left.find(r => !used.has(r.c.roaster));
-    const pick = (fresh && left[0].score - fresh.score <= 4) ? fresh : left[0];
-    picks.push(pick);
-    used.add(pick.c.roaster);
+  const others = [];
+  const add = (list, how) => {
+    const left = list.filter(c => c !== main && !others.some(o => o.coffee === c));
+    if (others.length < 2 && left.length) {
+      const seen = [main, ...others.map(o => o.coffee)].map(c => c.roaster);
+      const pick = left.slice(0, 3).find(c => !seen.includes(c.roaster)) || left[0];
+      others.push({ coffee: pick, how: how || howDifferent(pick, main) });
+    }
+  };
+  // They wanted light, their grinder prefers medium, but they can still try: show the one they described.
+  if (s.espresso && !s.ground && s.ease >= 2 && wantsLight(a) && a.milk !== 'always') {
+    add(ranked.filter(c => c.level < s.ease && passes(c, a, s, ['tang', 'taste'])), 'What you asked for, but harder work');
   }
-  return { setup: s, main, why: whyFor(main, a, s), others: picks.map(p => ({ coffee: p.c, how: howDifferent(p.c, main) })) };
+  // Then the next best that follow the same rules. One good alternative beats two padded ones.
+  const good = best('gear', 'notDark', 'someMilk', 'tang', 'taste');
+  add(good);
+  add(good);
+  if (!others.length) add(best('gear', 'notDark', 'someMilk', 'taste'));
+  if (!others.length) add(best('gear', 'notDark', 'someMilk'));
+  return { setup: s, main, why: whyFor(main, a, s), others };
 }
 
 /* ---------- Words ---------- */
 
 const FLAVOUR_WORDS = { chocolate: 'chocolate and nuts', fruity: 'juicy fruit', clean: 'something clean and tea-like', balanced: 'something balanced', bold: 'something rich and heavy' };
 
-// Three sentences at most: their taste, anything they must know, then their current coffee or milk.
+// Three sentences or so: their taste, what their gear or milk changes, then their coffee now.
 function whyFor(c, a, s) {
   const out = [];
-  if (a.flavour) {
-    out.push(c.taste[a.flavour] >= 3
-      ? `You wanted ${FLAVOUR_WORDS[a.flavour]}, and that's what this is.`
-      : `You wanted ${FLAVOUR_WORDS[a.flavour]}. This is the closest match for your setup.`);
-  } else out.push("You skipped the taste question, so here's an easy all-rounder.");
+  const fit = a.flavour ? c.taste[a.flavour] : 0;
+  if (!a.flavour) out.push("You skipped the taste question, so here's an easy all-rounder.");
+  else if (fit >= 3) out.push(`You wanted ${FLAVOUR_WORDS[a.flavour]}, and that's what this is.`);
+  else if (fit === 2) out.push(`You wanted ${FLAVOUR_WORDS[a.flavour]}. This is the closest match for your setup.`);
+  else out.push(`You wanted ${FLAVOUR_WORDS[a.flavour]}. That's a tough ask for your setup, so this is as close as we'd trust.`);
 
-  const wantsLight = a.flavour === 'fruity' || a.flavour === 'clean';
+  const milky = a.milk === 'always';
+  const grindFor = `Ask ${c.roaster} to grind it for ${s.espresso ? 'espresso' : a.brew === 'body' ? 'your plunger or moka pot' : 'filter'}.`;
   if (s.unsure) out.push('First, check your grinder is made for espresso.');
   else if (s.swapped) out.push(`Your ${s.grinder.name} is made for filter, so this suits it.`);
-  else if (s.ground) out.push(`Ask ${c.roaster} to grind it for ${s.espresso ? 'espresso' : a.brew === 'body' ? 'your plunger or moka pot' : 'filter'}.`);
-  else if (s.espresso && wantsLight && s.ease >= 2 && c.level >= s.ease) out.push('Very light espresso is hard to get right on your grinder, so this one sits a little darker.');
-  else if (s.espresso && c.level < s.ease) out.push("It's lighter than most espresso, so expect a few goes to get it right.");
+  else if (s.ground && s.espresso && wantsLight(a) && fit >= 2) out.push(`You can't adjust coffee that's already ground, so we've gone a little darker. ${grindFor}`);
+  else if (s.ground) out.push(grindFor);
+  else if (s.ease >= 1 && wantsLight(a) && !milky && (s.espresso ? s.ease >= 2 : true)) out.push(s.espresso ? 'Very light espresso is hard to get right on your grinder, so this one sits a little darker.' : 'Very light coffee needs an even grind, so this one sits a little darker.');
+  if (s.style === 'filter' && c.roast.startsWith('Espresso,')) out.push("It's an espresso roast, but it makes a big, heavy filter too.");
+  if (milky && wantsLight(a)) out.push(c.milk >= 2 ? 'Milk hides delicate flavours, so we picked one that still comes through.' : 'Milk will hide some of it, so try one black.');
 
   const now = aboutNow(c, a.problem);
   if (now) out.push(now);
-  if (a.milk === 'always' && c.milk >= 3) out.push('It holds its own in milk.');
-  else if (a.milk === 'always' && c.milk <= 1) out.push('Try it black first. Milk will hide some of this one.');
+  if (milky && !wantsLight(a) && c.milk >= 3) out.push('It holds its own in milk.');
   return out.slice(0, 3).join(' ');
 }
 
@@ -126,11 +157,12 @@ function aboutNow(c, problem) {
     bitter: c.level <= 2 ? "Yours tastes bitter now, so we've kept away from dark roasts." : "Yours tastes bitter now, so brew this one gently. The fix is below.",
     weak: c.level >= 3 ? 'Yours tastes weak now, so this one has some weight to it.' : "Yours tastes weak now, but that's usually the brewing. The fix is below.",
     different: c.level >= 2 ? "Yours changes every day, so we've picked one that's easier to repeat." : 'Yours changes every day. The fix is below.',
-    bored: 'You wanted something new, so there are two more below.'
+    bored: "You wanted something new, so there's more to try below."
   }[problem] || '';
 }
 
 function howDifferent(c, main) {
+  if (c.level < main.level && c.tang > main.tang) return 'Lighter and brighter';
   if (c.tang - main.tang >= 1) return 'Brighter and tangier';
   if (main.tang - c.tang >= 1) return 'Mellower';
   if (c.level > main.level) return 'A little darker';
