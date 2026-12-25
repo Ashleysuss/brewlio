@@ -53,6 +53,8 @@ function setupOf(a) {
 
 // How wild the fermentation is: 0 classic, 1 fruitier, 2 wild.
 const FUNK = { washed: 0, mixed: 0, unknown: 0, natural: 1, honey: 1, anaerobic: 2, coferment: 2 };
+// A blend with a little wild coffee in it sets its own funk in coffees.js.
+const funkOf = (c) => c.funk ?? FUNK[c.process];
 
 const TANG = { love: 3, little: 2, unsure: 1.5, no: 0 };
 
@@ -64,7 +66,7 @@ function scoreCoffee(c, a, s) {
 }
 
 function funkNudge(c, funk) {
-  const f = FUNK[c.process];
+  const f = funkOf(c);
   if (funk === 'classic') return f === 0 ? 0 : -2.5;
   if (funk === 'fruity') return f === 1 ? 4.5 : c.process === 'mixed' ? 1 : 0;
   return 0;
@@ -92,8 +94,8 @@ const RULES = {
   // No tang means no tang.
   tang: (c, a) => a.tang !== 'no' || c.tang <= 1.5,
   // Wild fermentation only for people who ask for it, and always for them if one fits.
-  funk: (c, a) => (FUNK[c.process] === 2) === (a.funk === 'wild'),
-  notWild: (c, a) => FUNK[c.process] < 2 || a.funk === 'wild',
+  funk: (c, a) => (funkOf(c) === 2) === (a.funk === 'wild'),
+  notWild: (c, a) => funkOf(c) < 2 || a.funk === 'wild',
   // Very dark, oily beans can clog a built-in grinder.
   notOily: (c, a, s) => s.type !== 'builtin' || !s.espresso || c.level <= 3,
   // At least some of the flavour they asked for.
@@ -134,8 +136,8 @@ function matchCoffee(a) {
   }
   // Then the next best that follow the same rules. One good alternative beats two padded ones.
   const good = best('gear', 'notDark', 'someMilk', 'tang', 'taste', 'notWild');
-  if (a.funk === 'wild') add(good.filter(c => FUNK[c.process] === 2));
-  if (a.funk === 'fruity' && FUNK[main.process] !== 1) add(good.filter(c => FUNK[c.process] === 1));
+  if (a.funk === 'wild') add(good.filter(c => funkOf(c) === 2));
+  if (a.funk === 'fruity' && funkOf(main) !== 1) add(good.filter(c => funkOf(c) === 1));
   add(good);
   add(good);
   if (!others.length) add(best('gear', 'notDark', 'someMilk', 'taste', 'notWild'));
@@ -164,10 +166,10 @@ function whyFor(c, a, s, others = []) {
   else if (s.ground) out.push(grindFor);
   else if (s.ease >= 1 && wantsLight(a) && !milky && (s.espresso ? s.ease >= 2 : true)) out.push(s.espresso ? 'Very light espresso is hard to get right on your grinder, so this one sits a little darker.' : 'Very light coffee needs an even grind, so this one sits a little darker.');
   if (s.style === 'filter' && c.roast.startsWith('Espresso,')) out.push("It's an espresso roast, but it makes a big, heavy filter too.");
-  if (a.funk === 'wild' && FUNK[c.process] < 2) out.push('Nothing wild suits your setup and taste, so this is the closest sensible one.');
+  if (a.funk === 'wild' && funkOf(c) < 2) out.push('Nothing wild suits your setup and taste, so this is the closest sensible one.');
   if (a.funk === 'fruity' && c.process === 'mixed') out.push('Part of the blend is natural, so you get some of that fruity sweetness.');
-  else if (a.funk === 'fruity' && FUNK[c.process] !== 1 && others.some(o => FUNK[o.process] === 1)) out.push("It isn't a natural or honey coffee, but it fits you better. There's one of those below.");
-  if (a.funk === 'classic' && FUNK[c.process] === 1) out.push("It isn't washed, but it's the best fit for everything else you told us.");
+  else if (a.funk === 'fruity' && funkOf(c) !== 1 && others.some(o => funkOf(o) === 1)) out.push("It isn't a natural or honey coffee, but it fits you better. There's one of those below.");
+  if (a.funk === 'classic' && funkOf(c) === 1) out.push("It isn't washed, but it's the best fit for everything else you told us.");
   if (c.level >= 3) {
     const dark = s.grinder && !s.ground ? s.grinder.dark : '';
     if (s.type === 'builtin' && s.espresso) out.push('Built-in grinders can clog on oily beans, so brush yours out often.');
@@ -195,8 +197,8 @@ function aboutNow(c, problem) {
 }
 
 function howDifferent(c, main) {
-  if (FUNK[c.process] > FUNK[main.process]) return FUNK[c.process] === 2 ? 'Wilder' : 'Fruitier';
-  if (FUNK[c.process] < FUNK[main.process] && FUNK[main.process] === 2) return 'Same idea, less wild';
+  if (funkOf(c) > funkOf(main)) return funkOf(c) === 2 ? 'Wilder' : 'Fruitier';
+  if (funkOf(c) < funkOf(main) && funkOf(main) === 2) return 'Same idea, less wild';
   if (c.level < main.level && c.tang > main.tang) return 'Lighter and brighter';
   if (c.tang - main.tang >= 1) return 'Brighter and tangier';
   if (main.tang - c.tang >= 1) return 'Mellower';

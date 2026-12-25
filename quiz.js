@@ -590,7 +590,7 @@ function finishQuiz() {
   lastResult = result;
 
   styleTitle.textContent = c.name;
-  matchRoaster.textContent = `Roasted in Melbourne by ${c.roaster}`;
+  matchRoaster.textContent = `Roasted in ${c.town || 'Melbourne'} by ${c.roaster}`;
   matchWhy.textContent = result.why;
   matchFacts.innerHTML = factRows(c);
   matchLink.href = c.url;
