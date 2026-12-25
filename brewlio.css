@@ -246,6 +246,8 @@ h1, h2, h3, p, ol, ul, dl, dd { margin: 0; }
 }
 .jump a:focus-visible { outline-offset: -4px; }
 .pick { display: grid; grid-template-columns: repeat(4, auto); gap: 1.5px; border: var(--line); background: var(--ink); }
+.pick--three { grid-template-columns: repeat(3, 1fr); }
+.roast__title { margin: 0 0 8px; font-size: 16px; font-weight: 700; }
 .pick[hidden], .gear[hidden], .gear__item[hidden] { display: none; }
 .pick button { min-height: 48px; padding: 0 6px; border: 0; border-radius: 0; background: var(--cell); color: var(--ink); font: 700 15px/1 var(--font-body); cursor: pointer; }
 .pick button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }

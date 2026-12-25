@@ -66,7 +66,7 @@
     <nav class="jump" aria-label="On this page">
       <a href="#grinders">Grinders</a>
       <a href="#machines">Espresso machines</a>
-      <a href="#dark">Dark roasts</a>
+      <a href="#roast">By roast</a>
       <a href="#fermented">Fermentation</a>
     </nav>
 
@@ -302,14 +302,38 @@
       </ul>
     </section>
 
-    <section class="tier" id="dark" aria-labelledby="dark-title">
-      <h2 class="display display--md" id="dark-title">If you like it dark</h2>
-      <p class="tier__text">Nothing wrong with that. Dark roasts are easier to grind and hard to beat in milk.</p>
-      <dl class="buy buy__list">
-        <div class="buy__row"><dt>WATER</dt><dd>Go cooler, about 90°C<span>Too hot and it turns bitter</span></dd></div>
-        <div class="buy__row"><dt>SHOT</dt><dd>Stop it sooner<span>Try 18 g in and 32 g out</span></dd></div>
-        <div class="buy__row"><dt>GRINDER</dt><dd>Brush it out often<span>Oily beans can clog it, built-in ones most of all</span></dd></div>
-      </dl>
+    <section class="tier" id="roast" aria-labelledby="roast-title">
+      <h2 class="display display--md" id="roast-title">Brew it by roast</h2>
+      <p class="tier__text">Pick what's in your cupboard. The shot is for espresso.</p>
+      <div class="pick pick--three" id="roastPick" role="group" aria-label="Show tips for" hidden>
+        <button type="button" data-pick="light" aria-pressed="false">Light</button>
+        <button type="button" data-pick="medium" aria-pressed="true">Medium</button>
+        <button type="button" data-pick="dark" aria-pressed="false">Dark</button>
+      </div>
+      <div data-roast="light">
+        <h3 class="roast__title">Light roasts</h3>
+        <dl class="buy buy__list">
+          <div class="buy__row"><dt>WATER</dt><dd>As hot as you can<span>About 95°C, or just off the boil</span></dd></div>
+          <div class="buy__row"><dt>SHOT</dt><dd>Let it run longer<span>Try 18 g in and 45 g out</span></dd></div>
+          <div class="buy__row"><dt>GRINDER</dt><dd>Go finer<span>Light beans are hard, and tough on basic grinders</span></dd></div>
+        </dl>
+      </div>
+      <div data-roast="medium">
+        <h3 class="roast__title">Medium roasts</h3>
+        <dl class="buy buy__list">
+          <div class="buy__row"><dt>WATER</dt><dd>About 93°C<span>Where most machines already sit</span></dd></div>
+          <div class="buy__row"><dt>SHOT</dt><dd>Keep it simple<span>Try 18 g in and 36 g out</span></dd></div>
+          <div class="buy__row"><dt>GRINDER</dt><dd>Start in the middle<span>The easiest roast to get right</span></dd></div>
+        </dl>
+      </div>
+      <div data-roast="dark">
+        <h3 class="roast__title">Dark roasts</h3>
+        <dl class="buy buy__list">
+          <div class="buy__row"><dt>WATER</dt><dd>Go cooler, about 90°C<span>Too hot and it turns bitter</span></dd></div>
+          <div class="buy__row"><dt>SHOT</dt><dd>Stop it sooner<span>Try 18 g in and 32 g out</span></dd></div>
+          <div class="buy__row"><dt>GRINDER</dt><dd>Brush it out often<span>Oily beans can clog it, built-in ones most of all</span></dd></div>
+        </dl>
+      </div>
     </section>
 
     <section class="tier" id="fermented" aria-labelledby="ferment-title">
@@ -369,6 +393,19 @@
       document.querySelectorAll('#grinders [data-group]').forEach(g => { g.hidden = !g.querySelector('.gear__item:not([hidden])'); });
       count.textContent = want === 'all' ? '' : `${items.filter(i => !i.hidden).length} grinders ${WORDS[want]}`;
     });
+  })();
+
+  // Shows the tips for one roast at a time.
+  (() => {
+    const pick = document.getElementById('roastPick');
+    const panels = [...document.querySelectorAll('[data-roast]')];
+    const show = (want) => {
+      pick.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pick === want)));
+      panels.forEach(p => { p.hidden = p.dataset.roast !== want; });
+    };
+    pick.hidden = false;
+    show('medium');
+    pick.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) show(b.dataset.pick); });
   })();
 </script>
 </body>
