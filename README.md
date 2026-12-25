@@ -7,8 +7,9 @@ Brewlio matches people to a coffee style that suits their gear and taste. It's a
 - `index.html`: landing page. The first quiz question (how do you brew?) is shown as a list of links to `quiz.html?brew=…` so the answer carries over.
 - `quiz.html` + `quiz.js`: the quiz and the result screen.
 - `coffees.js`: the coffees we can recommend. Edit this when a bag changes.
-- `match.js`: the matching rules and grinder list.
-- `cheat-sheet.html`: 20 grinders and 12 espresso machines. The grinder list must match `match.js`.
+- `match.js`: the matching rules.
+- `gear.js`: 30 grinders and 30 espresso machines, in three levels. The quiz and cheat sheet both use it.
+- `cheat-sheet.html`: the gear lists, plus water temperature and fermentation. People can pick their grinder and machine and take them to the quiz (`quiz.html?machine=…&grinder=…`). After editing `gear.js`, run `node build-cheat-sheet.js`.
 - `privacy.html`: privacy policy.
 
 All pages share `brewlio.css`. `Assets/heroimage.jpg` is the Open Graph/Twitter image.
@@ -16,7 +17,7 @@ All pages share `brewlio.css`. `Assets/heroimage.jpg` is the Open Graph/Twitter 
 ## Quiz flow
 
 1. Seven questions, one per screen: brew method, grinder type, milk, flavour, tang, fermentation style and what's wrong with their coffee now.
-2. For espresso with an electric or hand grinder, it also asks which model, because some can't grind fine enough. If theirs can't, it says so and offers a filter coffee or espresso beans ground by the roaster.
+2. For espresso with an electric or hand grinder, it also asks what level the grinder is, with examples. If it's made for filter, it says so and offers a filter coffee or espresso beans ground by the roaster. Anyone who picked their gear on the cheat sheet skips the gear questions.
 3. The result is one coffee, with two alternatives folded away.
 
 We aren't affiliated with any roaster. Prices and stock can change.

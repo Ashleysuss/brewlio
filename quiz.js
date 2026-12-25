@@ -1,5 +1,5 @@
 // Brewlio quiz: seven questions, one per screen, then one coffee and two alternatives.
-// The matching rules are in match.js and the coffees are in coffees.js.
+// The matching rules are in match.js, the coffees in coffees.js and the grinders and machines in gear.js.
 
 const SUPABASE_URL = "https://opledkjivawysybvbqxe.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_FxH-YkKnC8mZD8R0hSgXEg_mgrR20K_";
@@ -42,7 +42,7 @@ if (!quizStartMs || Number.isNaN(quizStartMs)) {
 }
 
 // The database columns keep their original values, so old and new results can be compared.
-// The new detail (grinder type and model, tang) goes in the answers and derived JSON.
+// The new detail (grinder type and level, picked gear, tang) goes in the answers and derived JSON.
 const LEGACY_GRINDER = { ground: 'pre-ground', blade: 'blade', builtin: 'burr-entry', electric: 'burr-good', hand: 'burr-good' };
 const LEGACY_ROAST = ['light', 'light', 'medium', 'medium-dark', 'dark'];
 
@@ -56,7 +56,7 @@ async function logFunnelEvent(eventType, data, overrides) {
       submission_id: runId,
       session_id: sessionId,
       page: location.pathname,
-      quiz_version: "v5.2-seven-questions",
+      quiz_version: "v5.3-grinder-level",
       duration_ms: duration,
       brew: answers.brew || null,
       grinder: LEGACY_GRINDER[answers.grinder] || null,
@@ -120,9 +120,15 @@ const ICONS = {
 /* ---------- Question data ---------- */
 // sub: a follow-up that shares its parent's number. It's only asked when it changes the answer.
 
+const LEVEL_EXAMPLES = {
+  electric: { starter: 'Breville Smart Grinder Pro, Baratza Encore ESP', keen: 'DF54, Eureka Mignon, Varia VS3', serious: 'Niche Zero, DF64, Timemore 078S', filter: 'Baratza Encore, Fellow Ode, Timemore 078' },
+  hand: { starter: 'Timemore C3 ESP', keen: 'Kingrinder K6, 1Zpresso J-Ultra', serious: '1Zpresso K-Ultra, Comandante with Red Clix', filter: 'Timemore C2 or C3, 1Zpresso ZP6' }
+};
+
 const QUESTIONS = [
   {
     id: 'brew',
+    when: (a) => !a.machine,
     legend: 'How do you mostly brew?',
     help: "Pods and automatic machines aren't covered yet.",
     options: [
@@ -134,32 +140,41 @@ const QUESTIONS = [
   },
   {
     id: 'grinder',
+    when: (a) => !a.grinder_id && !findMachine(a.machine)?.builtin,
     legend: 'What type of grinder?',
     help: '',
     options: (a) => [
       { value: 'ground', title: 'None, I buy it ground', sub: 'Plenty of people do', icon: ICONS.bag },
-      a.brew === 'espresso' && { value: 'builtin', title: 'Built into my machine', sub: 'Like the Barista Express', icon: ICONS.builtin },
+      a.brew === 'espresso' && !a.machine && { value: 'builtin', title: 'Built into my machine', sub: 'Like the Barista Express', icon: ICONS.builtin },
       { value: 'electric', title: 'Electric grinder', sub: 'It sits on the bench', icon: ICONS.electric },
       { value: 'hand', title: 'Hand grinder', sub: 'You do the work', icon: ICONS.hand },
       { value: 'blade', title: 'Blade grinder', sub: 'Looks like a tiny blender', icon: ICONS.blade }
     ].filter(Boolean)
   },
   {
-    id: 'model',
+    id: 'level',
     sub: true,
-    when: (a) => a.brew === 'espresso' && (a.grinder === 'electric' || a.grinder === 'hand'),
-    legend: 'Which one is it?',
-    help: "Some can't go fine enough for espresso.",
+    when: (a) => a.brew === 'espresso' && (a.grinder === 'electric' || a.grinder === 'hand') && !a.grinder_id,
+    legend: 'What level is it?',
+    help: 'The names are examples. Pick whichever sounds closest.',
     skipValue: 'unsure',
-    options: (a) => GRINDERS.filter(g => g.type === a.grinder).map(g => ({ value: g.id, title: g.name }))
-      .concat({ value: 'other', title: "Another, it's made for espresso" }, { value: 'unsure', title: "Another, I'm not sure" })
+    options: (a) => LEVELS.map((l, i) => ({ value: l.id, title: l.name, sub: LEVEL_EXAMPLES[a.grinder]?.[l.id], icon: tierIcon(i + 1, 3) }))
+      .concat(
+        { value: 'filter', title: 'Made for filter', sub: LEVEL_EXAMPLES[a.grinder]?.filter, icon: ICONS.manual },
+        { value: 'unsure', title: 'Not sure', sub: "We'll play it safe", icon: ICONS.notSure }
+      )
   },
   {
     id: 'mismatch',
     sub: true,
     when: isMismatch,
     legend: 'That one is for filter',
-    help: (a) => `The ${findGrinder(a.model).name} won't go fine enough for espresso. What would you like?`,
+    help: (a) => {
+      const g = findGrinder(a.grinder_id);
+      const m = findMachine(a.machine);
+      if (g && g.espresso === 'dual') return `The ${g.name} is often too coarse for a ${m.name}. What would you like?`;
+      return `${g ? `The ${g.name}` : 'It'} won't go fine enough for espresso. What would you like?`;
+    },
     skipValue: 'ground',
     options: [
       { value: 'filter', title: 'A filter coffee for it', sub: 'Play to its strengths', icon: ICONS.manual },
@@ -252,13 +267,28 @@ function persistAnswers() {
   sessionStorage.setItem(answersKey, JSON.stringify(answers));
 }
 
-// The homepage and cheat sheet link here with ?brew= already answered.
-const linkedBrew = new URLSearchParams(location.search).get('brew');
-if (QUESTIONS[0].options.some(o => o.value === linkedBrew)) {
-  answers = { brew: linkedBrew };
+// The homepage links here with ?brew= already answered. The cheat sheet sends ?grinder= and ?machine=.
+const linked = new URLSearchParams(location.search);
+const linkedBrew = linked.get('brew');
+const linkedGrinder = findGrinder(linked.get('grinder'));
+const linkedMachine = findMachine(linked.get('machine'));
+if (linkedGrinder || linkedMachine || QUESTIONS[0].options.some(o => o.value === linkedBrew)) {
+  answers = {};
+  if (linkedMachine) {
+    answers.machine = linkedMachine.id;
+    answers.brew = 'espresso';
+    if (linkedMachine.builtin) answers.grinder = 'builtin';
+  } else if (!linkedGrinder) answers.brew = linkedBrew;
+  if (linkedGrinder) {
+    answers.grinder_id = linkedGrinder.id;
+    answers.grinder = linkedGrinder.type;
+  }
   persistAnswers();
   history.replaceState(null, '', location.pathname);
 }
+
+// The gear they picked on the cheat sheet, if they did.
+const pickedGear = () => [findMachine(answers.machine), findGrinder(answers.grinder_id)].filter(Boolean).map(g => g.name);
 
 let activeQuestions = [];
 let currentIndex = 0;
@@ -277,7 +307,7 @@ function firstUnansweredIndex() {
 
 // Follow-ups share their parent's number.
 const stepTotal = () => activeQuestions.filter(q => !q.sub).length;
-const stepNumber = (idx) => activeQuestions.slice(0, idx + 1).filter(q => !q.sub).length;
+const stepNumber = (idx) => Math.max(1, activeQuestions.slice(0, idx + 1).filter(q => !q.sub).length);
 
 /* ---------- DOM refs ---------- */
 
@@ -337,10 +367,11 @@ function setBuildValue(el, value) {
 
 // The "your style so far" card beside the question; fills in as answers come in.
 function renderBuild() {
-  const grinder = findGrinder(answers.model);
+  const picked = pickedGear();
   const setup = [
-    answers.brew && labelFor('brew', answers.brew),
-    grinder ? grinder.name : (answers.grinder && labelFor('grinder', answers.grinder))
+    !answers.machine && answers.brew && labelFor('brew', answers.brew),
+    ...picked,
+    !answers.grinder_id && answers.grinder && labelFor('grinder', answers.grinder)
   ].filter(Boolean).join(' · ');
   setBuildValue(buildSetup, setup);
   setBuildValue(buildMilk, answers.milk ? labelFor('milk', answers.milk) : '');
@@ -411,7 +442,6 @@ function renderChips() {
 
 function renderOptions(q) {
   quizOptions.setAttribute('role', 'radiogroup');
-  quizOptions.classList.toggle('options--short', q.id === 'model');
   quizOptions.innerHTML = optionsFor(q).map((opt) => {
     const checked = answers[q.id] === opt.value;
     return `<label class="option">
@@ -437,7 +467,8 @@ function render(idx, opts) {
   const showPrev = idx > 0;
   prevLink.style.display = showPrev ? '' : 'none';
 
-  const nudge = q.sub ? '' : nudgeFor(stepNumber(idx), stepTotal());
+  const picked = pickedGear();
+  const nudge = idx === 0 && picked.length ? `FOR YOUR ${picked.join(' + ').toUpperCase()}` : q.sub ? '' : nudgeFor(stepNumber(idx), stepTotal());
   quizNudge.textContent = nudge;
   quizNudge.hidden = !nudge;
 
@@ -481,9 +512,12 @@ function goNext() {
   }
 }
 
+// Back to where they came from: the cheat sheet if they picked their gear there.
+const homeLink = () => pickedGear().length ? 'cheat-sheet.html' : 'index.html';
+
 function goPrev() {
   if (currentIndex <= 0) {
-    window.location.href = 'index.html';
+    window.location.href = homeLink();
     return;
   }
   logFunnelEvent('nav_prev', { from_index: currentIndex, to_index: currentIndex - 1, total_questions: activeQuestions.length });
@@ -491,10 +525,8 @@ function goPrev() {
 }
 
 backBtn.addEventListener('click', (e) => {
-  if (currentIndex > 0) {
-    e.preventDefault();
-    goPrev();
-  }
+  e.preventDefault();
+  goPrev();
 });
 prevLink.addEventListener('click', (e) => {
   e.preventDefault();
@@ -509,8 +541,8 @@ quizOptions.addEventListener('change', (e) => {
   logFunnelEvent('answer', { question: q.id, value: e.target.value, question_index: currentIndex, total_questions: activeQuestions.length });
   // An earlier answer can make a later one meaningless, so clear what depended on it.
   if (q.id === 'brew' && answers.brew !== 'espresso' && answers.grinder === 'builtin') delete answers.grinder;
-  if (q.id === 'brew' || q.id === 'grinder') delete answers.model;
-  if (q.id === 'brew' || q.id === 'grinder' || q.id === 'model') delete answers.mismatch;
+  if (q.id === 'brew' || q.id === 'grinder') delete answers.level;
+  if (q.id === 'brew' || q.id === 'grinder' || q.id === 'level') delete answers.mismatch;
   persistAnswers();
   rebuildActiveQuestions();
   renderBuild();
@@ -618,11 +650,11 @@ function finishQuiz() {
   window.scrollTo(0, 0);
 
   const given = {};
-  QUESTIONS.forEach(q => { if (answers[q.id]) given[q.id] = answers[q.id]; });
+  [...QUESTIONS.map(q => q.id), 'grinder_id', 'machine'].forEach(id => { if (answers[id]) given[id] = answers[id]; });
   logFunnelEvent('complete', {
     coffee: c.id,
     others: result.others.map(o => o.coffee.id),
-    answers_v7: given
+    answers_v8: given
   }, {
     duration_ms: Math.max(0, nowMs() - quizStartMs),
     match_roast: LEGACY_ROAST[c.level],

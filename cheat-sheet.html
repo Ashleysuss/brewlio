@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="light dark" />
 
   <title>Coffee grinder and espresso machine cheat sheet | Brewlio</title>
-  <meta name="description" content="Which grinders can do espresso, which are better for filter, and what roast to buy for 20 grinders and 12 espresso machines common in Australia." />
+  <meta name="description" content="Which grinders can do espresso, which are better for filter, and what to brew on 30 grinders and 30 espresso machines sold in Australia." />
   <meta name="robots" content="index,follow" />
   <meta name="theme-color" content="#F1F0EB" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#141414" media="(prefers-color-scheme: dark)" />
@@ -28,14 +28,14 @@
   <meta property="og:type" content="article" />
   <meta property="og:locale" content="en_AU" />
   <meta property="og:title" content="Coffee grinder and espresso machine cheat sheet | Brewlio" />
-  <meta property="og:description" content="Which grinders can do espresso, which are better for filter, and what roast to buy for 20 grinders and 12 espresso machines common in Australia." />
+  <meta property="og:description" content="Which grinders can do espresso, which are better for filter, and what to brew on 30 grinders and 30 espresso machines sold in Australia." />
   <meta property="og:url" content="https://brewlio.com.au/cheat-sheet.html" />
   <meta property="og:image" content="https://brewlio.com.au/Assets/heroimage.jpg" />
 
   <!-- Twitter -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Coffee grinder and espresso machine cheat sheet | Brewlio" />
-  <meta name="twitter:description" content="Which grinders can do espresso, which are better for filter, and what roast to buy for 20 grinders and 12 espresso machines common in Australia." />
+  <meta name="twitter:description" content="Which grinders can do espresso, which are better for filter, and what to brew on 30 grinders and 30 espresso machines sold in Australia." />
   <meta name="twitter:image" content="https://brewlio.com.au/Assets/heroimage.jpg" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -61,187 +61,135 @@
   <div class="wrap guide">
     <div class="guide__intro">
       <h1 class="display display--guide">The cheat sheet</h1>
-      <p class="lede">What your gear is good at, and the roast to start with. Find yours and get on with your morning.</p>
+      <p class="lede">Find your gear and tap it. We'll pick a coffee that suits it.</p>
     </div>
     <nav class="jump" aria-label="On this page">
       <a href="#grinders">Grinders</a>
       <a href="#machines">Espresso machines</a>
-      <a href="#roast">By roast</a>
+      <a href="#roast">Water temperature</a>
       <a href="#fermented">Fermentation</a>
     </nav>
 
     <section class="tier" id="grinders" aria-labelledby="grinders-title">
       <h2 class="display display--md" id="grinders-title">Grinders</h2>
-      <p class="tier__text">What each one is made for. Tap for more.</p>
       <div class="pick" id="pick" role="group" aria-label="Show grinders for" hidden>
         <button type="button" data-pick="all" aria-pressed="true">All</button>
         <button type="button" data-pick="espresso" aria-pressed="false">Espresso</button>
         <button type="button" data-pick="filter" aria-pressed="false">Filter</button>
         <button type="button" data-pick="both" aria-pressed="false">Both</button>
       </div>
-      <p class="pick__count" id="pickCount" role="status"></p>
-      <div data-group>
-        <h3 class="line__group">Electric</h3>
-        <details class="line" data-all="Both" data-espresso="All-rounder" data-filter="All-rounder" data-both="Leans espresso">
-          <summary><span class="line__name">Breville Smart Grinder Pro</span><span class="line__best">Both</span></summary>
-          <dl class="line__more"><div><dt>Best for</dt><dd>Everyday espresso</dd></div><div><dt>Also good</dt><dd>Pour-over and filter machines</dd></div><div><dt>Versatile?</dt><dd>Very</dd></div></dl>
-          <p class="line__note">Brush it out often. Oily beans can clog it.</p>
+      <div class="levels">
+        <!-- grinders from gear.js -->
+        <details class="level">
+          <summary><span class="level__text"><span class="level__name">Gets the job done</span><span class="level__line">A big step up from buying it ground.</span></span><span class="level__count">11</span></summary>
+          <h3 class="gear__type">Electric</h3>
+          <button type="button" class="gear" data-grinder="smart-grinder-pro" data-use="both" aria-pressed="false"><span class="gear__text"><span class="gear__name">Breville Smart Grinder Pro</span><span class="gear__note">Everyday espresso, then filter on the weekend</span></span><span class="gear__use mono">Both</span><span class="gear__box" aria-hidden="true"></span></button>
+          <button type="button" class="gear" data-grinder="dose-control-pro" data-use="filter" aria-pressed="false"><span class="gear__text"><span class="gear__name">Breville Dose Control Pro</span><span class="gear__note">Filter and plunger. Espresso now and then</span></span><span class="gear__use mono">Filter</span><span class="gear__box" aria-hidden="true"></span></button>
+          <button type="button" class="gear" data-grinder="encore" data-use="filter" aria-pressed="false"><span class="gear__text"><span class="gear__name">Baratza Encore</span><span class="gear__note">Pour-over, filter machines and plunger</span></span><span class="gear__use mono">Filter</span><span class="gear__box" aria-hidden="true"></span></button>
+          <button type="button" class="gear" data-grinder="encore-esp" data-use="both" aria-pressed="false"><span class="gear__text"><span class="gear__name">Baratza Encore ESP</span><span class="gear__note">Medium to dark espresso, and filter</span></span><span class="gear__use mono">Both</span><span class="gear__box" aria-hidden="true"></span></button>
+          <button type="button" class="gear" data-grinder="dedica-grinder" data-use="filter" aria-pressed="false"><span class="gear__text"><span class="gear__name">De'Longhi Dedica grinder</span><span class="gear__note">Filter and plunger. Espresso only with a dual wall basket</span></span><span class="gear__use mono">Filter</span><span class="gear__box" aria-hidden="true"></span></button>
+          <button type="button" class="gear" data-grinder="sunbeam-grindfresh" data-use="filter" aria-pressed="false"><span class="gear__text"><span class="gear__name">Sunbeam GrindFresh</span><span class="gear__note">Filter and plunger. Espresso only with a dual wall basket</span></span><span class="gear__use mono">Filter</span><span class="gear__box" aria-hidden="true"></span></button>
+          <button type="button" class="gear" data-grinder="fellow-opus" data-use="both" aria-pressed="false"><span class="gear__text"><span class="gear__name">Fellow Opus</span><span class="gear__note">A bit of everything</span></span><span class="gear__use mono">Both</span><span class="gear__box" aria-hidden="true"></span></button>
+          <h3 class="gear__type">Hand</h3>
+          <button type="button" class="gear" data-grinder="timemore-c2-c3" data-use="filter" aria-pressed="false"><span class="gear__text"><span class="gear__name">Timemore C2 or C3</span><span class="gear__note">Pour-over and AeroPress on a budget</span></span><span class="gear__use mono">Filter</span><span class="gear__box" aria-hidden="true"></span></button>
+          <button type="button" class="gear" data-grinder="timemore-c3-esp" data-use="both" aria-pressed="false"><span class="gear__text"><span class="gear__name">Timemore C3 ESP</span><span class="gear__note">Espresso on a budget, and filter</span></span><span class="gear__use mono">Both</span><span class="gear__box" aria-hidden="true"></span></button>
+          <button type="button" class="gear" data-grinder="q-air" data-use="filter" aria-pressed="false"><span class="gear__text"><span class="gear__name">1Zpresso Q Air</span><span class="gear__note">Pour-over, and throwing in a bag</span></span><span class="gear__use mono">Filter</span><span class="gear__box" aria-hidden="true"></span></button>
+          <button type="button" class="gear" data-grinder="hario-skerton" data-use="filter" aria-pressed="false"><span class="gear__text"><span class="gear__name">Hario Skerton Pro</span><span class="gear__note">Plunger and everyday pour-over</span></span><span class="gear__use mono">Filter</span><span class="gear__box" aria-hidden="true"></span></button>
         </details>
-        <details class="line" data-all="Filter" data-espresso="Now and then" data-filter="All-rounder">
-          <summary><span class="line__name">Breville Dose Control Pro</span><span class="line__best">Filter</span></summary>
-          <dl class="line__more"><div><dt>Best for</dt><dd>Pour-over and filter machines</dd></div><div><dt>Also good</dt><dd>Plunger</dd></div><div><dt>A stretch</dt><dd>Daily espresso</dd></div><div><dt>Versatile?</dt><dd>Fairly</dd></div></dl>
-          <p class="line__note">Brush it out often. Oily beans can clog it.</p>
+        <details class="level">
+          <summary><span class="level__text"><span class="level__name">Properly good</span><span class="level__line">Where good beans start to show.</span></span><span class="level__count">10</span></summary>
+          <h3 class="gear__type">Electric</h3>
+          <button type="button" class="gear" data-grinder="encore-esp-pro" data-use="both" aria-pressed="false"><span class="gear__text"><span class="gear__name">Baratza Encore ESP Pro</span><span class="gear__note">Espresso first, with filter covered too</span></span><span class="gear__use mono">Both</span><span class="gear__box" aria-hidden="true"></span></button>
+          <button type="button" class="gear" data-grinder="df54" data-use="both" aria-pressed="false"><span class="gear__text"><span class="gear__name">DF54</span><span class="gear__note">Espresso, and better pour-over than you'd expect</span></span><span class="gear__use mono">Both</span><span class="gear__box" aria-hidden="true"></span></button>
+          <button type="button" class="gear" data-grinder="eureka-mignon" data-use="espresso" aria-pressed="false"><span class="gear__text"><span class="gear__name">Eureka Mignon</span><span class="gear__note">Espresso, every day. Fiddly to switch to filter</span></span><span class="gear__use mono">Espresso</span><span class="gear__box" aria-hidden="true"></span></button>
+          <button type="button" class="gear" data-grinder="varia-vs3" data-use="both" aria-pressed="false"><span class="gear__text"><span class="gear__name">Varia VS3</span><span class="gear__note">Medium roast espresso, and filter</span></span><span class="gear__use mono">Both</span><span class="gear__box" aria-hidden="true"></span></button>
+          <button type="button" class="gear" data-grinder="baratza-sette" data-use="espresso" aria-pressed="false"><span class="gear__text"><span class="gear__name">Baratza Sette 270</span><span class="gear__note">Fast espresso. Loud, so don't wake the baby</span></span><span class="gear__use mono">Espresso</span><span class="gear__box" aria-hidden="true"></span></button>
+          <button type="button" class="gear" data-grinder="lagom-casa" data-use="both" aria-pressed="false"><span class="gear__text"><span class="gear__name">Option-O Lagom Casa</span><span class="gear__note">Espresso and filter from one small grinder. It takes its time</span></span><span class="gear__use mono">Both</span><span class="gear__box" aria-hidden="true"></span></button>
+          <button type="button" class="gear" data-grinder="fellow-ode" data-use="filter" aria-pressed="false"><span class="gear__text"><span class="gear__name">Fellow Ode Gen 2</span><span class="gear__note">Pour-over and filter machines</span></span><span class="gear__use mono">Filter</span><span class="gear__box" aria-hidden="true"></span></button>
+          <h3 class="gear__type">Hand</h3>
+          <button type="button" class="gear" data-grinder="kingrinder-k6" data-use="both" aria-pressed="false"><span class="gear__text"><span class="gear__name">Kingrinder K6</span><span class="gear__note">Pour-over first, espresso second</span></span><span class="gear__use mono">Both</span><span class="gear__box" aria-hidden="true"></span></button>
+          <button type="button" class="gear" data-grinder="j-ultra" data-use="espresso" aria-pressed="false"><span class="gear__text"><span class="gear__name">1Zpresso J-Ultra</span><span class="gear__note">Espresso by hand. Slow to switch to filter</span></span><span class="gear__use mono">Espresso</span><span class="gear__box" aria-hidden="true"></span></button>
+          <button type="button" class="gear" data-grinder="zp6" data-use="filter" aria-pressed="false"><span class="gear__text"><span class="gear__name">1Zpresso ZP6</span><span class="gear__note">Light roast pour-over, and nothing else</span></span><span class="gear__use mono">Filter</span><span class="gear__box" aria-hidden="true"></span></button>
         </details>
-        <details class="line" data-all="Filter" data-filter="Specialist">
-          <summary><span class="line__name">Baratza Encore</span><span class="line__best">Filter</span></summary>
-          <dl class="line__more"><div><dt>Best for</dt><dd>Pour-over and filter machines</dd></div><div><dt>Also good</dt><dd>Plunger</dd></div><div><dt>A stretch</dt><dd>Espresso</dd></div><div><dt>Versatile?</dt><dd>Filter only</dd></div></dl>
-          <p class="line__note">Its steps are too big to fine-tune a shot.</p>
+        <details class="level">
+          <summary><span class="level__text"><span class="level__name">No going back</span><span class="level__line">You'll start talking about burrs.</span></span><span class="level__count">9</span></summary>
+          <h3 class="gear__type">Electric</h3>
+          <button type="button" class="gear" data-grinder="niche-zero" data-use="both" aria-pressed="false"><span class="gear__text"><span class="gear__name">Niche Zero</span><span class="gear__note">Medium to dark espresso, and full-bodied filter</span></span><span class="gear__use mono">Both</span><span class="gear__box" aria-hidden="true"></span></button>
+          <button type="button" class="gear" data-grinder="df64" data-use="espresso" aria-pressed="false"><span class="gear__text"><span class="gear__name">DF64</span><span class="gear__note">Espresso, light roasts included</span></span><span class="gear__use mono">Espresso</span><span class="gear__box" aria-hidden="true"></span></button>
+          <button type="button" class="gear" data-grinder="df83" data-use="espresso" aria-pressed="false"><span class="gear__text"><span class="gear__name">DF83</span><span class="gear__note">Fuller, richer espresso</span></span><span class="gear__use mono">Espresso</span><span class="gear__box" aria-hidden="true"></span></button>
+          <button type="button" class="gear" data-grinder="timemore-064s" data-use="both" aria-pressed="false"><span class="gear__text"><span class="gear__name">Timemore Sculptor 064S</span><span class="gear__note">Espresso and filter, in the smaller size</span></span><span class="gear__use mono">Both</span><span class="gear__box" aria-hidden="true"></span></button>
+          <button type="button" class="gear" data-grinder="timemore-078s" data-use="both" aria-pressed="false"><span class="gear__text"><span class="gear__name">Timemore Sculptor 078S</span><span class="gear__note">Espresso first. Rounder, fuller filter</span></span><span class="gear__use mono">Both</span><span class="gear__box" aria-hidden="true"></span></button>
+          <button type="button" class="gear" data-grinder="timemore-078" data-use="filter" aria-pressed="false"><span class="gear__text"><span class="gear__name">Timemore Sculptor 078</span><span class="gear__note">Very clear filter. The one without the S can't do espresso</span></span><span class="gear__use mono">Filter</span><span class="gear__box" aria-hidden="true"></span></button>
+          <button type="button" class="gear" data-grinder="mazzer-philos" data-use="both" aria-pressed="false"><span class="gear__text"><span class="gear__name">Mazzer Philos</span><span class="gear__note">Either one. You choose the burrs, clear or rich</span></span><span class="gear__use mono">Both</span><span class="gear__box" aria-hidden="true"></span></button>
+          <h3 class="gear__type">Hand</h3>
+          <button type="button" class="gear" data-grinder="k-ultra" data-use="both" aria-pressed="false"><span class="gear__text"><span class="gear__name">1Zpresso K-Ultra</span><span class="gear__note">Pour-over, espresso and plunger, all by hand</span></span><span class="gear__use mono">Both</span><span class="gear__box" aria-hidden="true"></span></button>
+          <button type="button" class="gear" data-grinder="comandante" data-use="filter" aria-pressed="false"><span class="gear__text"><span class="gear__name">Comandante C40</span><span class="gear__note">Pour-over. Espresso with its Red Clix add-on</span></span><span class="gear__use mono">Filter</span><span class="gear__box" aria-hidden="true"></span></button>
         </details>
-        <details class="line" data-all="Both" data-espresso="Medium to dark" data-filter="All-rounder" data-both="Leans espresso">
-          <summary><span class="line__name">Baratza Encore ESP</span><span class="line__best">Both</span></summary>
-          <dl class="line__more"><div><dt>Best for</dt><dd>Medium to dark espresso</dd></div><div><dt>Also good</dt><dd>Filter and plunger</dd></div><div><dt>Versatile?</dt><dd>Very</dd></div></dl>
-          <p class="line__note">Half its settings are for espresso, half for filter.</p>
-        </details>
-        <details class="line" data-all="Filter" data-espresso="Dual wall only" data-filter="All-rounder">
-          <summary><span class="line__name">De'Longhi Dedica grinder</span><span class="line__best">Filter</span></summary>
-          <dl class="line__more"><div><dt>Best for</dt><dd>Filter and plunger</dd></div><div><dt>A stretch</dt><dd>Espresso</dd></div><div><dt>Versatile?</dt><dd>Fairly</dd></div></dl>
-          <p class="line__note">Fine for espresso with a dual wall basket, like many starter machines have. Often too coarse for a standard one.</p>
-        </details>
-        <details class="line" data-all="Both" data-espresso="All-rounder" data-filter="All-rounder" data-both="Even split">
-          <summary><span class="line__name">Fellow Opus</span><span class="line__best">Both</span></summary>
-          <dl class="line__more"><div><dt>Best for</dt><dd>A bit of everything</dd></div><div><dt>Versatile?</dt><dd>Very</dd></div></dl>
-          <p class="line__note">On the original, espresso means adjusting a second ring inside.</p>
-        </details>
-        <details class="line" data-all="Espresso" data-espresso="Specialist" data-filter="Pour-over" data-both="Leans espresso">
-          <summary><span class="line__name">DF54</span><span class="line__best">Espresso</span></summary>
-          <dl class="line__more"><div><dt>Best for</dt><dd>Espresso</dd></div><div><dt>Also good</dt><dd>Pour-over, better than you'd expect</dd></div><div><dt>Versatile?</dt><dd>Very</dd></div></dl>
-        </details>
-        <details class="line" data-all="Espresso" data-espresso="Specialist">
-          <summary><span class="line__name">Eureka Mignon</span><span class="line__best">Espresso</span></summary>
-          <dl class="line__more"><div><dt>Best for</dt><dd>Espresso</dd></div><div><dt>A stretch</dt><dd>Filter</dd></div><div><dt>Versatile?</dt><dd>Not very</dd></div></dl>
-          <p class="line__note">Fiddly to switch between brews. The Crono and Filtro models are the filter ones.</p>
-        </details>
-        <details class="line" data-all="Espresso" data-espresso="Medium roasts" data-filter="All-rounder" data-both="Leans espresso">
-          <summary><span class="line__name">Varia VS3</span><span class="line__best">Espresso</span></summary>
-          <dl class="line__more"><div><dt>Best for</dt><dd>Medium roast espresso</dd></div><div><dt>Also good</dt><dd>Filter</dd></div><div><dt>A stretch</dt><dd>Light roast espresso</dd></div><div><dt>Versatile?</dt><dd>Very</dd></div></dl>
-        </details>
-        <details class="line" data-all="Espresso" data-espresso="Light roasts too" data-filter="Mixed reviews">
-          <summary><span class="line__name">DF64</span><span class="line__best">Espresso</span></summary>
-          <dl class="line__more"><div><dt>Best for</dt><dd>Espresso, light roasts included</dd></div><div><dt>A stretch</dt><dd>Filter</dd></div><div><dt>Versatile?</dt><dd>Fairly</dd></div></dl>
-          <p class="line__note">Reviewers disagree on its filter coffee. Some rate it, some find it muddy.</p>
-        </details>
-        <details class="line" data-all="Espresso" data-espresso="Medium to dark" data-filter="Full-bodied" data-both="Leans espresso">
-          <summary><span class="line__name">Niche Zero</span><span class="line__best">Espresso</span></summary>
-          <dl class="line__more"><div><dt>Best for</dt><dd>Medium to dark espresso</dd></div><div><dt>Also good</dt><dd>Full-bodied filter</dd></div><div><dt>A stretch</dt><dd>Crisp, light filter</dd></div><div><dt>Versatile?</dt><dd>Very</dd></div></dl>
-          <p class="line__note">Easy to switch between brews.</p>
-        </details>
-        <details class="line" data-all="Filter" data-filter="Specialist">
-          <summary><span class="line__name">Fellow Ode Gen 2</span><span class="line__best">Filter</span></summary>
-          <dl class="line__more"><div><dt>Best for</dt><dd>Pour-over and filter machines</dd></div><div><dt>Also good</dt><dd>Plunger and cold brew</dd></div><div><dt>A stretch</dt><dd>Moka pot</dd></div><div><dt>Versatile?</dt><dd>Filter only</dd></div></dl>
-          <p class="line__note">Can't do espresso. Fellow says so too.</p>
-        </details>
-      </div>
-      <div data-group>
-        <h3 class="line__group">Hand</h3>
-        <details class="line" data-all="Filter" data-filter="On a budget">
-          <summary><span class="line__name">Timemore C2 or C3</span><span class="line__best">Filter</span></summary>
-          <dl class="line__more"><div><dt>Best for</dt><dd>Pour-over and AeroPress</dd></div><div><dt>Also good</dt><dd>Plunger</dd></div><div><dt>A stretch</dt><dd>Espresso</dd></div><div><dt>Versatile?</dt><dd>Filter only</dd></div></dl>
-          <p class="line__note">Each click is too big a jump for espresso.</p>
-        </details>
-        <details class="line" data-all="Both" data-espresso="On a budget" data-filter="On a budget" data-both="Leans espresso">
-          <summary><span class="line__name">Timemore C3 ESP</span><span class="line__best">Both</span></summary>
-          <dl class="line__more"><div><dt>Best for</dt><dd>Espresso on a budget</dd></div><div><dt>Also good</dt><dd>Filter</dd></div><div><dt>Versatile?</dt><dd>Very</dd></div></dl>
-          <p class="line__note">Much finer clicks than the plain C3.</p>
-        </details>
-        <details class="line" data-all="Filter" data-filter="Travel">
-          <summary><span class="line__name">1Zpresso Q Air</span><span class="line__best">Filter</span></summary>
-          <dl class="line__more"><div><dt>Best for</dt><dd>Pour-over and AeroPress</dd></div><div><dt>Also good</dt><dd>Travel. It's small and light</dd></div><div><dt>A stretch</dt><dd>Espresso</dd></div><div><dt>Versatile?</dt><dd>Fairly</dd></div></dl>
-        </details>
-        <details class="line" data-all="Filter" data-filter="Light pour-over">
-          <summary><span class="line__name">1Zpresso ZP6</span><span class="line__best">Filter</span></summary>
-          <dl class="line__more"><div><dt>Best for</dt><dd>Light roast pour-over</dd></div><div><dt>Versatile?</dt><dd>Not very</dd></div></dl>
-          <p class="line__note">Does one job very well. It isn't made for espresso.</p>
-        </details>
-        <details class="line" data-all="Espresso" data-espresso="Specialist" data-filter="Not its main job">
-          <summary><span class="line__name">1Zpresso J-Ultra</span><span class="line__best">Espresso</span></summary>
-          <dl class="line__more"><div><dt>Best for</dt><dd>Espresso</dd></div><div><dt>A stretch</dt><dd>Pour-over</dd></div><div><dt>Versatile?</dt><dd>Fairly</dd></div></dl>
-          <p class="line__note">Tiny clicks suit espresso, but make it slow to switch brews.</p>
-        </details>
-        <details class="line" data-all="Both" data-espresso="All-rounder" data-filter="Pour-over" data-both="Leans filter">
-          <summary><span class="line__name">1Zpresso K-Ultra</span><span class="line__best">Both</span></summary>
-          <dl class="line__more"><div><dt>Best for</dt><dd>Pour-over</dd></div><div><dt>Also good</dt><dd>Espresso and plunger</dd></div><div><dt>Versatile?</dt><dd>Very</dd></div></dl>
-          <p class="line__note">If you only make espresso, the J-Ultra adjusts more finely.</p>
-        </details>
-        <details class="line" data-all="Both" data-espresso="All-rounder" data-filter="Pour-over" data-both="Leans filter">
-          <summary><span class="line__name">Kingrinder K6</span><span class="line__best">Both</span></summary>
-          <dl class="line__more"><div><dt>Best for</dt><dd>Pour-over</dd></div><div><dt>Also good</dt><dd>Espresso</dd></div><div><dt>A stretch</dt><dd>Light roast espresso</dd></div><div><dt>Versatile?</dt><dd>Very</dd></div></dl>
-          <p class="line__note">Light beans take real effort to grind this fine by hand.</p>
-        </details>
-        <details class="line" data-all="Filter" data-espresso="Add Red Clix" data-filter="Specialist">
-          <summary><span class="line__name">Comandante C40</span><span class="line__best">Filter</span></summary>
-          <dl class="line__more"><div><dt>Best for</dt><dd>Pour-over and AeroPress</dd></div><div><dt>Also good</dt><dd>Plunger</dd></div><div><dt>A stretch</dt><dd>Espresso</dd></div><div><dt>Versatile?</dt><dd>Fairly</dd></div></dl>
-          <p class="line__note">Its Red Clix add-on halves each click, which makes espresso much easier.</p>
-        </details>
+        <!-- end grinders -->
       </div>
     </section>
 
     <section class="tier" id="machines" aria-labelledby="machines-title">
       <h2 class="display display--md" id="machines-title">Espresso machines</h2>
-      <p class="tier__text">Four types, and the roast that suits each.</p>
-      <details class="line">
-        <summary><span class="line__name">Grinder built in<span>Breville Barista Express, Barista Express Impress and Barista Pro. De'Longhi La Specialista. Ninja Luxe Café.</span></span><span class="line__best">Medium roasts</span></summary>
-        <dl class="line__more"><div><dt>Also good</dt><dd>Milk drinks</dd></div><div><dt>A stretch</dt><dd>Light roasts</dd></div></dl>
-          <p class="line__note">Brush the grinder out often. Oily, dark beans can clog it.</p>
-      </details>
-      <details class="line">
-        <summary><span class="line__name">Small and quick<span>Breville Bambino and Bambino Plus. De'Longhi Dedica.</span></span><span class="line__best">Medium roasts</span></summary>
-        <dl class="line__more"><div><dt>Also good</dt><dd>Dark roasts</dd></div><div><dt>A stretch</dt><dd>Light roasts</dd></div></dl>
-          <p class="line__note">You'll need a grinder, or beans ground by the roaster. The Bambino comes with a basket made for <a href="https://assets.breville.com/BES450/BES450_ANZ_IB_E21_FA_WEB.pdf" rel="noopener">coffee that's already ground</a>.</p>
-      </details>
-      <details class="line">
-        <summary><span class="line__name">Old-school and hands-on<span>Gaggia Classic. Rancilio Silvia.</span></span><span class="line__best">Dark roasts</span></summary>
-        <dl class="line__more"><div><dt>Also good</dt><dd>Medium roasts</dd></div><div><dt>A stretch</dt><dd>Light roasts</dd></div></dl>
-          <p class="line__note">You'll need an espresso grinder, and a bit of patience.</p>
-      </details>
-      <details class="line">
-        <summary><span class="line__name">The serious ones<span>Breville Dual Boiler. La Marzocco Linea Mini.</span></span><span class="line__best">Light roasts</span></summary>
-        <dl class="line__more"><div><dt>Also good</dt><dd>Everything else</dd></div><div><dt>A stretch</dt><dd>Your budget</dd></div></dl>
-          <p class="line__note">You can set the water temperature. You'll need a good grinder to match.</p>
-      </details>
+      <p class="tier__text">A dual wall basket builds pressure for you, so it forgives a rough grind. A single wall one doesn't.</p>
+      <div class="levels">
+        <!-- machines from gear.js -->
+        <details class="level">
+          <summary><span class="level__text"><span class="level__name">Gets the job done</span><span class="level__line">Good coffee, not much homework.</span></span><span class="level__count">9</span></summary>
+          <h3 class="gear__type">Needs a grinder</h3>
+          <button type="button" class="gear" data-machine="breville-bambino" aria-pressed="false"><span class="gear__text"><span class="gear__name">Breville Bambino</span><span class="gear__note">Good for medium roasts and milk drinks</span><span class="gear__note">Gets away with coffee bought ground</span></span><span class="gear__box" aria-hidden="true"></span></button>
+          <button type="button" class="gear" data-machine="breville-bambino-plus" aria-pressed="false"><span class="gear__text"><span class="gear__name">Breville Bambino Plus</span><span class="gear__note">Good for milk drinks. It steams the milk for you</span><span class="gear__note">Gets away with lighter roasts, with a good grinder</span></span><span class="gear__box" aria-hidden="true"></span></button>
+          <button type="button" class="gear" data-machine="delonghi-dedica" aria-pressed="false"><span class="gear__text"><span class="gear__name">De'Longhi Dedica</span><span class="gear__note">Good for coffee bought ground</span><span class="gear__note">Gets away with fresh beans, once you buy a single wall basket</span></span><span class="gear__box" aria-hidden="true"></span></button>
+          <button type="button" class="gear" data-machine="smeg-ecf" aria-pressed="false"><span class="gear__text"><span class="gear__name">Smeg ECF02</span><span class="gear__note">Good for coffee bought ground</span><span class="gear__note">Gets away with milk drinks, one at a time</span></span><span class="gear__box" aria-hidden="true"></span></button>
+          <button type="button" class="gear" data-machine="sunbeam-mini-barista" aria-pressed="false"><span class="gear__text"><span class="gear__name">Sunbeam Mini Barista</span><span class="gear__note">Good for coffee bought ground</span><span class="gear__note">Gets away with fresh beans, once you buy a single wall basket</span></span><span class="gear__box" aria-hidden="true"></span></button>
+          <button type="button" class="gear" data-machine="sunbeam-compact-barista" aria-pressed="false"><span class="gear__text"><span class="gear__name">Sunbeam Compact Barista</span><span class="gear__note">Good for coffee bought ground, in a tiny kitchen</span><span class="gear__note">Gets away with beans you grind yourself</span></span><span class="gear__box" aria-hidden="true"></span></button>
+          <h3 class="gear__type">Grinder built in</h3>
+          <button type="button" class="gear" data-machine="sunbeam-barista-max" data-builtin aria-pressed="false"><span class="gear__text"><span class="gear__name">Sunbeam Barista Max</span><span class="gear__note">Good for medium roasts</span><span class="gear__note">Gets away with milk drinks, if you can wait for the steam</span></span><span class="gear__box" aria-hidden="true"></span></button>
+          <button type="button" class="gear" data-machine="delonghi-specialista-arte" data-builtin aria-pressed="false"><span class="gear__text"><span class="gear__name">De'Longhi La Specialista Arte</span><span class="gear__note">Good for medium roasts</span><span class="gear__note">Gets away with medium-light, but not much lighter</span></span><span class="gear__box" aria-hidden="true"></span></button>
+          <button type="button" class="gear" data-machine="ninja-luxe-cafe" data-builtin aria-pressed="false"><span class="gear__text"><span class="gear__name">Ninja Luxe Café</span><span class="gear__note">Good for medium to dark roasts, and hands-free milk</span><span class="gear__note">Gets away with filter-style coffee and cold brew</span></span><span class="gear__box" aria-hidden="true"></span></button>
+        </details>
+        <details class="level">
+          <summary><span class="level__text"><span class="level__name">Properly good</span><span class="level__line">Learn it and it pays you back.</span></span><span class="level__count">12</span></summary>
+          <h3 class="gear__type">Needs a grinder</h3>
+          <button type="button" class="gear" data-machine="sunbeam-cafe-duo" aria-pressed="false"><span class="gear__text"><span class="gear__name">Sunbeam Café Series Duo</span><span class="gear__note">Good for milk drinks. It pours and steams at once</span><span class="gear__note">Gets away with coffee bought ground</span></span><span class="gear__box" aria-hidden="true"></span></button>
+          <button type="button" class="gear" data-machine="gaggia-classic" aria-pressed="false"><span class="gear__text"><span class="gear__name">Gaggia Classic</span><span class="gear__note">Good for medium and dark roasts</span><span class="gear__note">Gets away with light roasts, with practice</span></span><span class="gear__box" aria-hidden="true"></span></button>
+          <button type="button" class="gear" data-machine="rancilio-silvia" aria-pressed="false"><span class="gear__text"><span class="gear__name">Rancilio Silvia</span><span class="gear__note">Good for medium and dark roasts, with strong steam</span><span class="gear__note">Gets away with light roasts, with practice</span></span><span class="gear__box" aria-hidden="true"></span></button>
+          <button type="button" class="gear" data-machine="lelit-anna" aria-pressed="false"><span class="gear__text"><span class="gear__name">Lelit Anna</span><span class="gear__note">Good for black coffee, with a steady temperature</span><span class="gear__note">Gets away with one milk drink at a time</span></span><span class="gear__box" aria-hidden="true"></span></button>
+          <h3 class="gear__type">Grinder built in</h3>
+          <button type="button" class="gear" data-machine="breville-barista-express" data-builtin aria-pressed="false"><span class="gear__text"><span class="gear__name">Breville Barista Express</span><span class="gear__note">Good for medium roasts and learning the ropes</span><span class="gear__note">Gets away with medium-light roasts</span></span><span class="gear__box" aria-hidden="true"></span></button>
+          <button type="button" class="gear" data-machine="breville-express-impress" data-builtin aria-pressed="false"><span class="gear__text"><span class="gear__name">Breville Barista Express Impress</span><span class="gear__note">Good for medium roasts, with help on the tamping</span><span class="gear__note">Gets away with medium-light roasts</span></span><span class="gear__box" aria-hidden="true"></span></button>
+          <button type="button" class="gear" data-machine="breville-barista-pro" data-builtin aria-pressed="false"><span class="gear__text"><span class="gear__name">Breville Barista Pro</span><span class="gear__note">Good for medium roasts, in a hurry</span><span class="gear__note">Gets away with medium-light roasts</span></span><span class="gear__box" aria-hidden="true"></span></button>
+          <button type="button" class="gear" data-machine="breville-barista-touch" data-builtin aria-pressed="false"><span class="gear__text"><span class="gear__name">Breville Barista Touch</span><span class="gear__note">Good for milk drinks. It steams the milk for you</span><span class="gear__note">Gets away with medium-light roasts</span></span><span class="gear__box" aria-hidden="true"></span></button>
+          <button type="button" class="gear" data-machine="breville-touch-impress" data-builtin aria-pressed="false"><span class="gear__text"><span class="gear__name">Breville Barista Touch Impress</span><span class="gear__note">Good for milk drinks, with the tamping and steaming done</span><span class="gear__note">Gets away with medium-light roasts</span></span><span class="gear__box" aria-hidden="true"></span></button>
+          <button type="button" class="gear" data-machine="breville-oracle-jet" data-builtin aria-pressed="false"><span class="gear__text"><span class="gear__name">Breville Oracle Jet</span><span class="gear__note">Good for medium roasts, with the hard bits done</span><span class="gear__note">Gets away with lighter roasts</span></span><span class="gear__box" aria-hidden="true"></span></button>
+          <button type="button" class="gear" data-machine="delonghi-specialista-touch" data-builtin aria-pressed="false"><span class="gear__text"><span class="gear__name">De'Longhi La Specialista Touch</span><span class="gear__note">Good for medium roasts, with a screen to guide you</span><span class="gear__note">Gets away with medium-light roasts</span></span><span class="gear__box" aria-hidden="true"></span></button>
+          <button type="button" class="gear" data-machine="delonghi-specialista-maestro" data-builtin aria-pressed="false"><span class="gear__text"><span class="gear__name">De'Longhi La Specialista Maestro</span><span class="gear__note">Good for milk drinks and medium roasts</span><span class="gear__note">Gets away with medium-light roasts</span></span><span class="gear__box" aria-hidden="true"></span></button>
+        </details>
+        <details class="level">
+          <summary><span class="level__text"><span class="level__name">No going back</span><span class="level__line">Nobody left to blame but you.</span></span><span class="level__count">9</span></summary>
+          <h3 class="gear__type">Needs a grinder</h3>
+          <button type="button" class="gear" data-machine="breville-dual-boiler" aria-pressed="false"><span class="gear__text"><span class="gear__name">Breville Dual Boiler</span><span class="gear__note">Good for every roast, black or with milk</span><span class="gear__note">Gets away with flat whites for the whole table</span></span><span class="gear__box" aria-hidden="true"></span></button>
+          <button type="button" class="gear" data-machine="rancilio-silvia-pro" aria-pressed="false"><span class="gear__text"><span class="gear__name">Rancilio Silvia Pro X</span><span class="gear__note">Good for every roast, and lots of milk</span><span class="gear__note">Gets away with flat whites for the whole table</span></span><span class="gear__box" aria-hidden="true"></span></button>
+          <button type="button" class="gear" data-machine="lelit-mara-x" aria-pressed="false"><span class="gear__text"><span class="gear__name">Lelit Mara X</span><span class="gear__note">Good for milk drinks, medium and dark roasts</span><span class="gear__note">Gets away with light roasts</span></span><span class="gear__box" aria-hidden="true"></span></button>
+          <button type="button" class="gear" data-machine="lelit-bianca" aria-pressed="false"><span class="gear__text"><span class="gear__name">Lelit Bianca</span><span class="gear__note">Good for light roasts, and people who like to tinker</span><span class="gear__note">Gets away with milk for a crowd</span></span><span class="gear__box" aria-hidden="true"></span></button>
+          <button type="button" class="gear" data-machine="rocket-appartamento" aria-pressed="false"><span class="gear__text"><span class="gear__name">Rocket Appartamento</span><span class="gear__note">Good for milk drinks, medium and dark roasts</span><span class="gear__note">Gets away with light roasts, with practice</span></span><span class="gear__box" aria-hidden="true"></span></button>
+          <button type="button" class="gear" data-machine="ecm-synchronika" aria-pressed="false"><span class="gear__text"><span class="gear__name">ECM Synchronika</span><span class="gear__note">Good for every roast, black or with milk</span><span class="gear__note">Gets away with milk for a crowd</span></span><span class="gear__box" aria-hidden="true"></span></button>
+          <button type="button" class="gear" data-machine="linea-micra" aria-pressed="false"><span class="gear__text"><span class="gear__name">La Marzocco Linea Micra</span><span class="gear__note">Good for every roast, a cup or two at a time</span><span class="gear__note">Gets away with a few milk drinks in a row</span></span><span class="gear__box" aria-hidden="true"></span></button>
+          <button type="button" class="gear" data-machine="linea-mini" aria-pressed="false"><span class="gear__text"><span class="gear__name">La Marzocco Linea Mini</span><span class="gear__note">Good for every roast, and lots of milk</span><span class="gear__note">Gets away with a house full of guests</span></span><span class="gear__box" aria-hidden="true"></span></button>
+          <h3 class="gear__type">Grinder built in</h3>
+          <button type="button" class="gear" data-machine="breville-oracle" data-builtin aria-pressed="false"><span class="gear__text"><span class="gear__name">Breville Oracle Dual Boiler</span><span class="gear__note">Good for most roasts, with the hard bits done</span><span class="gear__note">Gets away with light roasts</span></span><span class="gear__box" aria-hidden="true"></span></button>
+        </details>
+        <!-- end machines -->
+      </div>
     </section>
 
     <section class="tier" id="roast" aria-labelledby="roast-title">
-      <h2 class="display display--md" id="roast-title">Brew it by roast</h2>
-      <p class="tier__text">Pick what's in your cupboard. The shot is for espresso.</p>
-      <div class="pick pick--three" id="roastPick" role="group" aria-label="Show tips for" hidden>
-        <button type="button" data-pick="light" aria-pressed="false">Light</button>
-        <button type="button" data-pick="medium" aria-pressed="true">Medium</button>
-        <button type="button" data-pick="dark" aria-pressed="false">Dark</button>
-      </div>
-      <div data-roast="light">
-        <h3 class="roast__title">Light roasts</h3>
-        <dl class="buy buy__list">
-          <div class="buy__row"><dt>WATER</dt><dd>As hot as you can<span>About 95°C, or just off the boil</span></dd></div>
-          <div class="buy__row"><dt>SHOT</dt><dd>Let it run longer<span>Try 18 g in and 45 g out</span></dd></div>
-          <div class="buy__row"><dt>GRINDER</dt><dd>Go finer<span>Light beans are hard, and tough on basic grinders</span></dd></div>
-        </dl>
-      </div>
-      <div data-roast="medium">
-        <h3 class="roast__title">Medium roasts</h3>
-        <dl class="buy buy__list">
-          <div class="buy__row"><dt>WATER</dt><dd>About 93°C<span>Where most machines already sit</span></dd></div>
-          <div class="buy__row"><dt>SHOT</dt><dd>Keep it simple<span>Try 18 g in and 36 g out</span></dd></div>
-          <div class="buy__row"><dt>GRINDER</dt><dd>Start in the middle<span>The easiest roast to get right</span></dd></div>
-        </dl>
-      </div>
-      <div data-roast="dark">
-        <h3 class="roast__title">Dark roasts</h3>
-        <dl class="buy buy__list">
-          <div class="buy__row"><dt>WATER</dt><dd>Go cooler, about 90°C<span>Too hot and it turns bitter</span></dd></div>
-          <div class="buy__row"><dt>SHOT</dt><dd>Stop it sooner<span>Try 18 g in and 32 g out</span></dd></div>
-          <div class="buy__row"><dt>GRINDER</dt><dd>Brush it out often<span>Oily beans can clog it, built-in ones most of all</span></dd></div>
-        </dl>
-      </div>
+      <h2 class="display display--md" id="roast-title">Water temperature</h2>
+      <dl class="buy buy__list">
+        <div class="buy__row"><dt>LIGHT</dt><dd>About 95°C<span>Or just off the boil</span></dd></div>
+        <div class="buy__row"><dt>MEDIUM</dt><dd>About 93°C<span>The easiest roast to get right</span></dd></div>
+        <div class="buy__row"><dt>DARK</dt><dd>About 90°C<span>Too hot and it turns bitter</span></dd></div>
+      </dl>
     </section>
 
     <section class="tier" id="fermented" aria-labelledby="ferment-title">
@@ -265,8 +213,11 @@
       </dl>
     </section>
 
-    <a class="btn btn--accent btn--block btn--center" href="quiz.html">Find my coffee</a>
-    <p class="result__honest">We chose these from Australian shops and buying guides. The grinder notes come from makers' specs and published reviews, not our own testing. The rest is our opinion. Nobody paid to be here.</p>
+    <p class="result__honest">We chose these from what Australian shops stock and buying guides recommend, not sales figures. The notes come from makers' specs and published reviews, not our own testing. The levels are our opinion. Nobody paid to be here.</p>
+    <div class="my-gear" id="myGear">
+      <p class="my-gear__text" id="myGearText" role="status"></p>
+      <a class="btn btn--accent btn--block btn--center" id="myGearLink" href="quiz.html">Find my coffee</a>
+    </div>
   </div>
 </main>
 
@@ -285,37 +236,55 @@
   </div>
 </footer>
 <script>
-  // Shows the grinders that do what you make, and what each one is best at for that.
+  // Shows the grinders that do what you make.
   (() => {
     const pick = document.getElementById('pick');
-    const count = document.getElementById('pickCount');
-    const items = [...document.querySelectorAll('#grinders .line')];
     pick.hidden = false;
     pick.addEventListener('click', (e) => {
       const btn = e.target.closest('button');
       if (!btn) return;
       const want = btn.dataset.pick;
       pick.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
-      items.forEach(i => {
-        const label = i.dataset[want];
-        i.hidden = !label;
-        if (label) i.querySelector('.line__best').textContent = label;
+      const show = (el) => want === 'all' || el.dataset.use === want || (want !== 'both' && el.dataset.use === 'both');
+      document.querySelectorAll('#grinders .level').forEach(level => {
+        const rows = [...level.querySelectorAll('.gear')];
+        rows.forEach(r => { r.hidden = !show(r); });
+        level.querySelectorAll('.gear__type').forEach(h => {
+          let el = h.nextElementSibling, any = false;
+          while (el && el.matches('.gear')) { any = any || !el.hidden; el = el.nextElementSibling; }
+          h.hidden = !any;
+        });
+        level.querySelector('.level__count').textContent = rows.filter(r => !r.hidden).length;
       });
-      count.textContent = want === 'all' ? '' : `${items.filter(i => !i.hidden).length} grinders that do ${want === 'both' ? 'both well' : want}`;
     });
   })();
 
-  // Shows the tips for one roast at a time.
+  // Tap a grinder and a machine, then take them to the quiz. One of each.
   (() => {
-    const pick = document.getElementById('roastPick');
-    const panels = [...document.querySelectorAll('[data-roast]')];
-    const show = (want) => {
-      pick.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pick === want)));
-      panels.forEach(p => { p.hidden = p.dataset.roast !== want; });
-    };
-    pick.hidden = false;
-    show('medium');
-    pick.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) show(b.dataset.pick); });
+    const bar = document.getElementById('myGear');
+    const text = document.getElementById('myGearText');
+    const link = document.getElementById('myGearLink');
+    const picked = { machine: null, grinder: null };
+    const nameOf = (el) => el.querySelector('.gear__name').textContent;
+    document.querySelector('.guide').addEventListener('click', (e) => {
+      const el = e.target.closest('.gear');
+      if (!el) return;
+      const kind = el.dataset.machine ? 'machine' : 'grinder';
+      const old = picked[kind];
+      if (old) old.setAttribute('aria-pressed', 'false');
+      picked[kind] = old === el ? null : el;
+      if (picked[kind]) el.setAttribute('aria-pressed', 'true');
+      const { machine, grinder } = picked;
+      const names = [machine, grinder].filter(Boolean).map(nameOf).join(' + ');
+      const missing = machine && !grinder && !('builtin' in machine.dataset) ? ' Add your grinder, or just go.'
+        : grinder && !machine && grinder.dataset.use !== 'filter' ? ' Add your machine, or just go.' : '';
+      bar.classList.toggle('is-on', Boolean(names));
+      text.textContent = names ? names + '.' + missing : '';
+      const q = new URLSearchParams();
+      if (machine) q.set('machine', machine.dataset.machine);
+      if (grinder) q.set('grinder', grinder.dataset.grinder);
+      link.href = 'quiz.html' + (names ? '?' + q : '');
+    });
   })();
 </script>
 </body>
