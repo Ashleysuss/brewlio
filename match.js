@@ -3,30 +3,30 @@
 
 /* ---------- Grinders ---------- */
 // espresso: 'yes', 'no', or 'addon' when it needs an extra part to do it well.
-// light and dark: how it copes with each roast, shown on the cheat sheet.
+// filter: how good its filter coffee is. dark: how it copes with dark roasts. Both are our judgement, shown on the cheat sheet.
 // ease: the lightest espresso roast that's still easy on it (0 light, 1 medium-light, 2 medium).
 
 const GRINDERS = [
-  { id: 'smart-grinder-pro', name: 'Breville Smart Grinder Pro', type: 'electric', espresso: 'yes', ease: 2, light: 'Tricky', dark: 'Clean often' },
-  { id: 'dose-control-pro', name: 'Breville Dose Control Pro', type: 'electric', espresso: 'yes', ease: 2, light: 'Tricky', dark: 'Clean often' },
-  { id: 'encore', name: 'Baratza Encore', type: 'electric', espresso: 'no', light: 'Filter only', dark: 'Yes' },
-  { id: 'encore-esp', name: 'Baratza Encore ESP', type: 'electric', espresso: 'yes', ease: 2, light: 'Tricky', dark: 'Yes' },
-  { id: 'dedica-grinder', name: "De'Longhi Dedica grinder", type: 'electric', espresso: 'yes', ease: 2, light: 'Tricky', dark: 'Yes' },
-  { id: 'fellow-opus', name: 'Fellow Opus', type: 'electric', espresso: 'yes', ease: 2, light: 'Tricky', dark: 'Yes' },
-  { id: 'df54', name: 'DF54', type: 'electric', espresso: 'yes', ease: 1, light: 'Yes', dark: 'Yes' },
-  { id: 'eureka-mignon', name: 'Eureka Mignon', type: 'electric', espresso: 'yes', ease: 1, light: 'Yes', dark: 'Yes' },
-  { id: 'varia-vs3', name: 'Varia VS3', type: 'electric', espresso: 'yes', ease: 1, light: 'Yes', dark: 'Yes' },
-  { id: 'df64', name: 'DF64', type: 'electric', espresso: 'yes', ease: 0, light: 'Best', dark: 'Yes' },
-  { id: 'niche-zero', name: 'Niche Zero', type: 'electric', espresso: 'yes', ease: 0, light: 'Yes', dark: 'Best' },
-  { id: 'fellow-ode', name: 'Fellow Ode Gen 2', type: 'electric', espresso: 'no', light: 'Filter only', dark: 'Yes' },
-  { id: 'timemore-c2-c3', name: 'Timemore C2 or C3', type: 'hand', espresso: 'no', light: 'Filter only', dark: 'Yes' },
-  { id: 'timemore-c3-esp', name: 'Timemore C3 ESP', type: 'hand', espresso: 'yes', ease: 2, light: 'Tricky', dark: 'Yes' },
-  { id: 'q-air', name: '1Zpresso Q Air', type: 'hand', espresso: 'no', light: 'Filter only', dark: 'Yes' },
-  { id: 'zp6', name: '1Zpresso ZP6', type: 'hand', espresso: 'no', light: 'Filter only', dark: 'Not ideal' },
-  { id: 'j-ultra', name: '1Zpresso J-Ultra', type: 'hand', espresso: 'yes', ease: 1, light: 'Yes', dark: 'Yes' },
-  { id: 'k-ultra', name: '1Zpresso K-Ultra', type: 'hand', espresso: 'yes', ease: 1, light: 'Yes', dark: 'Yes' },
-  { id: 'kingrinder-k6', name: 'Kingrinder K6', type: 'hand', espresso: 'yes', ease: 1, light: 'Yes', dark: 'Yes' },
-  { id: 'comandante', name: 'Comandante C40', type: 'hand', espresso: 'addon', ease: 1, light: 'Yes', dark: 'Yes' }
+  { id: 'smart-grinder-pro', name: 'Breville Smart Grinder Pro', type: 'electric', espresso: 'yes', ease: 2, filter: 'Okay', dark: 'Clean often' },
+  { id: 'dose-control-pro', name: 'Breville Dose Control Pro', type: 'electric', espresso: 'yes', ease: 2, filter: 'Okay', dark: 'Clean often' },
+  { id: 'encore', name: 'Baratza Encore', type: 'electric', espresso: 'no', filter: 'Good', dark: 'Yes' },
+  { id: 'encore-esp', name: 'Baratza Encore ESP', type: 'electric', espresso: 'yes', ease: 2, filter: 'Good', dark: 'Yes' },
+  { id: 'dedica-grinder', name: "De'Longhi Dedica grinder", type: 'electric', espresso: 'yes', ease: 2, filter: 'Weak', dark: 'Yes' },
+  { id: 'fellow-opus', name: 'Fellow Opus', type: 'electric', espresso: 'yes', ease: 2, filter: 'Okay', dark: 'Yes' },
+  { id: 'df54', name: 'DF54', type: 'electric', espresso: 'yes', ease: 1, filter: 'Okay', dark: 'Yes' },
+  { id: 'eureka-mignon', name: 'Eureka Mignon', type: 'electric', espresso: 'yes', ease: 1, filter: 'Weak', dark: 'Yes' },
+  { id: 'varia-vs3', name: 'Varia VS3', type: 'electric', espresso: 'yes', ease: 1, filter: 'Good', dark: 'Yes' },
+  { id: 'df64', name: 'DF64', type: 'electric', espresso: 'yes', ease: 0, filter: 'Good', dark: 'Yes' },
+  { id: 'niche-zero', name: 'Niche Zero', type: 'electric', espresso: 'yes', ease: 0, filter: 'Okay', dark: 'Best' },
+  { id: 'fellow-ode', name: 'Fellow Ode Gen 2', type: 'electric', espresso: 'no', filter: 'Best', dark: 'Yes' },
+  { id: 'timemore-c2-c3', name: 'Timemore C2 or C3', type: 'hand', espresso: 'no', filter: 'Good', dark: 'Yes' },
+  { id: 'timemore-c3-esp', name: 'Timemore C3 ESP', type: 'hand', espresso: 'yes', ease: 2, filter: 'Good', dark: 'Yes' },
+  { id: 'q-air', name: '1Zpresso Q Air', type: 'hand', espresso: 'no', filter: 'Good', dark: 'Yes' },
+  { id: 'zp6', name: '1Zpresso ZP6', type: 'hand', espresso: 'no', filter: 'Best', dark: 'Not ideal' },
+  { id: 'j-ultra', name: '1Zpresso J-Ultra', type: 'hand', espresso: 'yes', ease: 1, filter: 'Okay', dark: 'Yes' },
+  { id: 'k-ultra', name: '1Zpresso K-Ultra', type: 'hand', espresso: 'yes', ease: 1, filter: 'Best', dark: 'Yes' },
+  { id: 'kingrinder-k6', name: 'Kingrinder K6', type: 'hand', espresso: 'yes', ease: 1, filter: 'Good', dark: 'Yes' },
+  { id: 'comandante', name: 'Comandante C40', type: 'hand', espresso: 'addon', ease: 1, filter: 'Best', dark: 'Yes' }
 ];
 
 const findGrinder = (id) => GRINDERS.find(g => g.id === id) || null;
