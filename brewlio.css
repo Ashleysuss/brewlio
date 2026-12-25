@@ -248,37 +248,27 @@ h1, h2, h3, p, ol, ul, dl, dd { margin: 0; }
 .pick { display: grid; grid-template-columns: repeat(4, auto); gap: 1.5px; border: var(--line); background: var(--ink); }
 .pick--three { grid-template-columns: repeat(3, 1fr); }
 .roast__title { margin: 0 0 8px; font-size: 16px; font-weight: 700; }
-.pick[hidden], .gear[hidden], .gear__item[hidden] { display: none; }
+.pick[hidden], .line[hidden] { display: none; }
 .pick button { min-height: 48px; padding: 0 6px; border: 0; border-radius: 0; background: var(--cell); color: var(--ink); font: 700 15px/1 var(--font-body); cursor: pointer; }
 .pick button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 .pick button:focus-visible { outline: 3px solid var(--accent); outline-offset: -4px; }
 .pick__count { font-size: 14px; color: var(--muted); }
 .pick__count:empty { display: none; }
-.gear ul, .gear--solo { margin: 0; padding: 0; list-style: none; }
-.gear ul, .gear--solo { background: var(--cell); border: var(--line); }
-.gear + .gear { margin-top: 12px; }
-.gear__title { margin: 0; padding: 10px 14px; background: var(--ink); color: var(--paper); font: 600 12px/1.2 var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase; }
-.gear__item { padding: 16px 14px; border-top: 1.5px solid var(--ink); }
-.gear__item:first-child { border-top: 0; }
-.gear__name { margin: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; font-size: 18px; font-weight: 800; line-height: 1.2; }
-.gear__flag { padding: 4px 6px; border: 1px solid var(--muted); color: var(--muted); font: 600 11px/1 var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase; }
-.gear__models { margin-top: 6px; font-size: 15px; line-height: 1.45; }
-.gear__note { margin-top: 10px; font-size: 14px; line-height: 1.45; color: var(--muted); }
-.gear__note a { color: var(--ink); }
-.uses { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
-.uses dt { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
-.uses dd { margin: 3px 0 0; font-size: 15px; line-height: 1.3; }
-.uses__best { padding-left: 8px; border-left: 4px solid var(--accent); }
-.uses__best dd { font-weight: 800; }
-.uses__stretch dd { color: var(--muted); }
-@media (prefers-color-scheme: dark) { .gear__title { background: #262624; color: var(--ink); } }
-@media (min-width: 960px) {
-  .pick { max-width: 560px; }
-  .gear__item { padding: 18px 20px; }
-  .gear:not(.gear--solo) .gear__item { display: grid; grid-template-columns: 2fr 3fr; gap: 0 24px; align-items: center; }
-  .gear:not(.gear--solo) .uses { margin-top: 0; }
-  .gear:not(.gear--solo) .gear__note { grid-column: 2; margin-top: 8px; }
-}
+.line { border-bottom: var(--hair); }
+.line summary { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 0; list-style: none; cursor: pointer; }
+.line summary::-webkit-details-marker { display: none; }
+.line summary::after { content: '+'; width: 14px; font-size: 20px; line-height: 1; text-align: center; color: var(--muted); }
+.line[open] summary::after { content: '−'; }
+.line__name { flex: 1; font-size: 16px; font-weight: 700; line-height: 1.3; }
+.line__name span { display: block; margin-top: 2px; font-size: 14px; font-weight: 400; color: var(--muted); }
+.line__best { font-size: 15px; color: var(--muted); }
+.line__more { padding-bottom: 12px; font-size: 15px; }
+.line__more div { display: flex; gap: 12px; padding: 2px 0; }
+.line__more dt { width: 84px; color: var(--muted); }
+.line__more dd { margin: 0; }
+.line__note { padding-bottom: 14px; font-size: 14px; line-height: 1.45; color: var(--muted); }
+.line__note a { color: var(--ink); }
+.line__group { margin: 0; padding: 16px 0 6px; border-bottom: var(--line); font: 600 12px/1.2 var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase; }
 .tier { display: flex; flex-direction: column; gap: 12px; padding-top: 12px; scroll-margin-top: 12px; }
 .tier__text { font-size: 16px; color: var(--muted); }
 .tier__text strong { color: var(--ink); }
