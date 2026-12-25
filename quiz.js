@@ -1,4 +1,4 @@
-// Brewlio quiz: six questions, one per screen, then one coffee and two alternatives.
+// Brewlio quiz: seven questions, one per screen, then one coffee and two alternatives.
 // The matching rules are in match.js and the coffees are in coffees.js.
 
 const SUPABASE_URL = "https://opledkjivawysybvbqxe.supabase.co";
@@ -56,7 +56,7 @@ async function logFunnelEvent(eventType, data, overrides) {
       submission_id: runId,
       session_id: sessionId,
       page: location.pathname,
-      quiz_version: "v5.1-six-questions",
+      quiz_version: "v5.2-seven-questions",
       duration_ms: duration,
       brew: answers.brew || null,
       grinder: LEGACY_GRINDER[answers.grinder] || null,
@@ -185,7 +185,7 @@ const QUESTIONS = [
       { value: 'fruity', title: 'Juicy fruit', sub: 'Berries, peach, citrus', icon: ICONS.fruity },
       { value: 'clean', title: 'Clean & tea-like', sub: 'Light, floral, delicate', icon: ICONS.clean },
       { value: 'balanced', title: 'Balanced', sub: 'Nothing too loud', icon: ICONS.balanced },
-      { value: 'bold', title: 'Rich & heavy', sub: 'Dark chocolate, big body', icon: ICONS.bold }
+      { value: 'bold', title: 'Rich & heavy', sub: 'Dark roast, big body', icon: ICONS.bold }
     ]
   },
   {
@@ -198,6 +198,18 @@ const QUESTIONS = [
       { value: 'little', title: 'A little', sub: 'Enough to keep it lively', icon: tierIcon(2, 3) },
       { value: 'no', title: 'Not for me', sub: 'Smooth and mellow, thanks', icon: tierIcon(1, 3) },
       { value: 'unsure', title: 'Not sure', sub: "We'll play it safe", icon: ICONS.notSure }
+    ]
+  },
+  {
+    id: 'funk',
+    legend: 'How wild can it get?',
+    help: 'This is about how the beans are fermented.',
+    skipValue: 'any',
+    options: [
+      { value: 'classic', title: 'Keep it classic', sub: 'Washed. Clean and clear', icon: tierIcon(1, 3) },
+      { value: 'fruity', title: 'A bit fruity', sub: 'Natural or honey. Sweet and jammy', icon: tierIcon(2, 3) },
+      { value: 'wild', title: 'Go wild', sub: 'No-air tanks, or real fruit thrown in', icon: tierIcon(3, 3) },
+      { value: 'any', title: 'No idea, you choose', sub: "We'll go by your taste", icon: ICONS.notSure }
     ]
   },
   {
@@ -610,7 +622,7 @@ function finishQuiz() {
   logFunnelEvent('complete', {
     coffee: c.id,
     others: result.others.map(o => o.coffee.id),
-    answers_v6: given
+    answers_v7: given
   }, {
     duration_ms: Math.max(0, nowMs() - quizStartMs),
     match_roast: LEGACY_ROAST[c.level],

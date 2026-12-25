@@ -1,31 +1,32 @@
-// Brewlio matching: turns six answers into one coffee, plus two alternatives.
+// Brewlio matching: turns seven answers into one coffee, plus two alternatives.
 // The coffees are in coffees.js. There's no page code here, so the rules can be tested alone.
 
 /* ---------- Grinders ---------- */
 // espresso: 'yes', 'no', or 'addon' when it needs an extra part to do it well.
+// light and dark: how it copes with each roast, shown on the cheat sheet.
 // ease: the lightest espresso roast that's still easy on it (0 light, 1 medium-light, 2 medium).
 
 const GRINDERS = [
-  { id: 'smart-grinder-pro', name: 'Breville Smart Grinder Pro', type: 'electric', espresso: 'yes', ease: 2 },
-  { id: 'dose-control-pro', name: 'Breville Dose Control Pro', type: 'electric', espresso: 'yes', ease: 2 },
-  { id: 'encore', name: 'Baratza Encore', type: 'electric', espresso: 'no' },
-  { id: 'encore-esp', name: 'Baratza Encore ESP', type: 'electric', espresso: 'yes', ease: 2 },
-  { id: 'dedica-grinder', name: "De'Longhi Dedica grinder", type: 'electric', espresso: 'yes', ease: 2 },
-  { id: 'fellow-opus', name: 'Fellow Opus', type: 'electric', espresso: 'yes', ease: 2 },
-  { id: 'df54', name: 'DF54', type: 'electric', espresso: 'yes', ease: 1 },
-  { id: 'eureka-mignon', name: 'Eureka Mignon', type: 'electric', espresso: 'yes', ease: 1 },
-  { id: 'varia-vs3', name: 'Varia VS3', type: 'electric', espresso: 'yes', ease: 1 },
-  { id: 'df64', name: 'DF64', type: 'electric', espresso: 'yes', ease: 0 },
-  { id: 'niche-zero', name: 'Niche Zero', type: 'electric', espresso: 'yes', ease: 0 },
-  { id: 'fellow-ode', name: 'Fellow Ode Gen 2', type: 'electric', espresso: 'no' },
-  { id: 'timemore-c2-c3', name: 'Timemore C2 or C3', type: 'hand', espresso: 'no' },
-  { id: 'timemore-c3-esp', name: 'Timemore C3 ESP', type: 'hand', espresso: 'yes', ease: 2 },
-  { id: 'q-air', name: '1Zpresso Q Air', type: 'hand', espresso: 'no' },
-  { id: 'zp6', name: '1Zpresso ZP6', type: 'hand', espresso: 'no' },
-  { id: 'j-ultra', name: '1Zpresso J-Ultra', type: 'hand', espresso: 'yes', ease: 1 },
-  { id: 'k-ultra', name: '1Zpresso K-Ultra', type: 'hand', espresso: 'yes', ease: 1 },
-  { id: 'kingrinder-k6', name: 'Kingrinder K6', type: 'hand', espresso: 'yes', ease: 1 },
-  { id: 'comandante', name: 'Comandante C40', type: 'hand', espresso: 'addon', ease: 1 }
+  { id: 'smart-grinder-pro', name: 'Breville Smart Grinder Pro', type: 'electric', espresso: 'yes', ease: 2, light: 'Tricky', dark: 'Clean often' },
+  { id: 'dose-control-pro', name: 'Breville Dose Control Pro', type: 'electric', espresso: 'yes', ease: 2, light: 'Tricky', dark: 'Clean often' },
+  { id: 'encore', name: 'Baratza Encore', type: 'electric', espresso: 'no', light: 'Filter only', dark: 'Yes' },
+  { id: 'encore-esp', name: 'Baratza Encore ESP', type: 'electric', espresso: 'yes', ease: 2, light: 'Tricky', dark: 'Yes' },
+  { id: 'dedica-grinder', name: "De'Longhi Dedica grinder", type: 'electric', espresso: 'yes', ease: 2, light: 'Tricky', dark: 'Yes' },
+  { id: 'fellow-opus', name: 'Fellow Opus', type: 'electric', espresso: 'yes', ease: 2, light: 'Tricky', dark: 'Yes' },
+  { id: 'df54', name: 'DF54', type: 'electric', espresso: 'yes', ease: 1, light: 'Yes', dark: 'Yes' },
+  { id: 'eureka-mignon', name: 'Eureka Mignon', type: 'electric', espresso: 'yes', ease: 1, light: 'Yes', dark: 'Yes' },
+  { id: 'varia-vs3', name: 'Varia VS3', type: 'electric', espresso: 'yes', ease: 1, light: 'Yes', dark: 'Yes' },
+  { id: 'df64', name: 'DF64', type: 'electric', espresso: 'yes', ease: 0, light: 'Best', dark: 'Yes' },
+  { id: 'niche-zero', name: 'Niche Zero', type: 'electric', espresso: 'yes', ease: 0, light: 'Yes', dark: 'Best' },
+  { id: 'fellow-ode', name: 'Fellow Ode Gen 2', type: 'electric', espresso: 'no', light: 'Filter only', dark: 'Yes' },
+  { id: 'timemore-c2-c3', name: 'Timemore C2 or C3', type: 'hand', espresso: 'no', light: 'Filter only', dark: 'Yes' },
+  { id: 'timemore-c3-esp', name: 'Timemore C3 ESP', type: 'hand', espresso: 'yes', ease: 2, light: 'Tricky', dark: 'Yes' },
+  { id: 'q-air', name: '1Zpresso Q Air', type: 'hand', espresso: 'no', light: 'Filter only', dark: 'Yes' },
+  { id: 'zp6', name: '1Zpresso ZP6', type: 'hand', espresso: 'no', light: 'Filter only', dark: 'Not ideal' },
+  { id: 'j-ultra', name: '1Zpresso J-Ultra', type: 'hand', espresso: 'yes', ease: 1, light: 'Yes', dark: 'Yes' },
+  { id: 'k-ultra', name: '1Zpresso K-Ultra', type: 'hand', espresso: 'yes', ease: 1, light: 'Yes', dark: 'Yes' },
+  { id: 'kingrinder-k6', name: 'Kingrinder K6', type: 'hand', espresso: 'yes', ease: 1, light: 'Yes', dark: 'Yes' },
+  { id: 'comandante', name: 'Comandante C40', type: 'hand', espresso: 'addon', ease: 1, light: 'Yes', dark: 'Yes' }
 ];
 
 const findGrinder = (id) => GRINDERS.find(g => g.id === id) || null;
@@ -50,13 +51,23 @@ function setupOf(a) {
 
 /* ---------- Scoring ---------- */
 
+// How wild the fermentation is: 0 classic, 1 fruitier, 2 wild.
+const FUNK = { washed: 0, mixed: 0, unknown: 0, natural: 1, honey: 1, anaerobic: 2, coferment: 2 };
+
 const TANG = { love: 3, little: 2, unsure: 1.5, no: 0 };
 
 function scoreCoffee(c, a, s) {
   const taste = a.flavour ? c.taste[a.flavour] : c.taste.balanced;
   const tang = Math.abs(c.tang - TANG[a.tang || 'unsure']);
   const milk = c.milk * ({ always: 1.5, sometimes: 0.5 }[a.milk] || 0);
-  return taste * 4 - tang * 1.5 + milk + problemNudge(c, a.problem);
+  return taste * 4 - tang * 1.5 + milk + problemNudge(c, a.problem) + funkNudge(c, a.funk);
+}
+
+function funkNudge(c, funk) {
+  const f = FUNK[c.process];
+  if (funk === 'classic') return f === 0 ? 0 : -2.5;
+  if (funk === 'fruity') return f === 1 ? 4.5 : c.process === 'mixed' ? 1 : 0;
+  return 0;
 }
 
 // What's wrong with their coffee now tips a close call. It never outweighs taste.
@@ -80,6 +91,11 @@ const RULES = {
   notDark: (c, a) => !wantsLight(a) || c.level <= 2,
   // No tang means no tang.
   tang: (c, a) => a.tang !== 'no' || c.tang <= 1.5,
+  // Wild fermentation only for people who ask for it, and always for them if one fits.
+  funk: (c, a) => (FUNK[c.process] === 2) === (a.funk === 'wild'),
+  notWild: (c, a) => FUNK[c.process] < 2 || a.funk === 'wild',
+  // Very dark, oily beans can clog a built-in grinder.
+  notOily: (c, a, s) => s.type !== 'builtin' || !s.espresso || c.level <= 3,
   // At least some of the flavour they asked for.
   taste: (c, a) => !a.flavour || c.taste[a.flavour] >= 1
 };
@@ -94,10 +110,13 @@ function matchCoffee(a) {
     .sort((x, y) => y.score - x.score || x.c.price - y.c.price)
     .map(r => r.c);
   const best = (...names) => ranked.filter(c => passes(c, a, s, names));
-  const main = best('gear', 'notDark', 'milk', 'tang', 'taste')[0]
-    || best('gear', 'notDark', 'someMilk', 'tang', 'taste')[0]
-    || best('gear', 'notDark', 'milk', 'tang')[0]
-    || best('gear')[0];
+  const safe = ['gear', 'notDark', 'notOily'];
+  const main = best(...safe, 'milk', 'tang', 'taste', 'funk')[0]
+    || best(...safe, 'someMilk', 'tang', 'taste', 'funk')[0]
+    || best(...safe, 'milk', 'tang', 'taste', 'notWild')[0]
+    || best(...safe, 'someMilk', 'tang', 'taste', 'notWild')[0]
+    || best(...safe, 'milk', 'tang', 'notWild')[0]
+    || best('gear', 'notWild')[0];
 
   const others = [];
   const add = (list, how) => {
@@ -105,20 +124,23 @@ function matchCoffee(a) {
     if (others.length < 2 && left.length) {
       const seen = [main, ...others.map(o => o.coffee)].map(c => c.roaster);
       const pick = left.slice(0, 3).find(c => !seen.includes(c.roaster)) || left[0];
-      others.push({ coffee: pick, how: how || howDifferent(pick, main) });
+      const oily = s.type === 'builtin' && s.espresso && pick.level >= 4;
+      others.push({ coffee: pick, how: how || (oily ? 'Darker, but brush your grinder out often' : howDifferent(pick, main)) });
     }
   };
   // They wanted light, their grinder prefers medium, but they can still try: show the one they described.
   if (s.espresso && !s.ground && s.ease >= 2 && wantsLight(a) && a.milk !== 'always') {
-    add(ranked.filter(c => c.level < s.ease && passes(c, a, s, ['tang', 'taste'])), 'What you asked for, but harder work');
+    add(ranked.filter(c => c.level < s.ease && passes(c, a, s, ['tang', 'taste', 'funk'])), 'What you asked for, but harder work');
   }
   // Then the next best that follow the same rules. One good alternative beats two padded ones.
-  const good = best('gear', 'notDark', 'someMilk', 'tang', 'taste');
+  const good = best('gear', 'notDark', 'someMilk', 'tang', 'taste', 'notWild');
+  if (a.funk === 'wild') add(good.filter(c => FUNK[c.process] === 2));
+  if (a.funk === 'fruity' && FUNK[main.process] !== 1) add(good.filter(c => FUNK[c.process] === 1));
   add(good);
   add(good);
-  if (!others.length) add(best('gear', 'notDark', 'someMilk', 'taste'));
-  if (!others.length) add(best('gear', 'notDark', 'someMilk'));
-  return { setup: s, main, why: whyFor(main, a, s), others };
+  if (!others.length) add(best('gear', 'notDark', 'someMilk', 'taste', 'notWild'));
+  if (!others.length) add(best('gear', 'notDark', 'someMilk', 'notWild'));
+  return { setup: s, main, why: whyFor(main, a, s, others.map(o => o.coffee)), others };
 }
 
 /* ---------- Words ---------- */
@@ -126,7 +148,7 @@ function matchCoffee(a) {
 const FLAVOUR_WORDS = { chocolate: 'chocolate and nuts', fruity: 'juicy fruit', clean: 'something clean and tea-like', balanced: 'something balanced', bold: 'something rich and heavy' };
 
 // Three sentences or so: their taste, what their gear or milk changes, then their coffee now.
-function whyFor(c, a, s) {
+function whyFor(c, a, s, others = []) {
   const out = [];
   const fit = a.flavour ? c.taste[a.flavour] : 0;
   if (!a.flavour) out.push("You skipped the taste question, so here's an easy all-rounder.");
@@ -142,6 +164,17 @@ function whyFor(c, a, s) {
   else if (s.ground) out.push(grindFor);
   else if (s.ease >= 1 && wantsLight(a) && !milky && (s.espresso ? s.ease >= 2 : true)) out.push(s.espresso ? 'Very light espresso is hard to get right on your grinder, so this one sits a little darker.' : 'Very light coffee needs an even grind, so this one sits a little darker.');
   if (s.style === 'filter' && c.roast.startsWith('Espresso,')) out.push("It's an espresso roast, but it makes a big, heavy filter too.");
+  if (a.funk === 'wild' && FUNK[c.process] < 2) out.push('Nothing wild suits your setup and taste, so this is the closest sensible one.');
+  if (a.funk === 'fruity' && c.process === 'mixed') out.push('Part of the blend is natural, so you get some of that fruity sweetness.');
+  else if (a.funk === 'fruity' && FUNK[c.process] !== 1 && others.some(o => FUNK[o.process] === 1)) out.push("It isn't a natural or honey coffee, but it fits you better. There's one of those below.");
+  if (a.funk === 'classic' && FUNK[c.process] === 1) out.push("It isn't washed, but it's the best fit for everything else you told us.");
+  if (c.level >= 3) {
+    const dark = s.grinder && !s.ground ? s.grinder.dark : '';
+    if (s.type === 'builtin' && s.espresso) out.push('Built-in grinders can clog on oily beans, so brush yours out often.');
+    else if (dark === 'Clean often') out.push(`Your ${s.grinder.name} can clog on oily beans, so brush it out often.`);
+    else if (dark === 'Best' && a.flavour === 'bold') out.push(`Your ${s.grinder.name} is a great match for dark roasts.`);
+    else if (dark === 'Not ideal' && a.flavour === 'bold') out.push(`Your ${s.grinder.name} is better at lighter coffee, but this will still work.`);
+  }
   if (milky && wantsLight(a)) out.push(c.milk >= 2 ? 'Milk hides delicate flavours, so we picked one that still comes through.' : 'Milk will hide some of it, so try one black.');
 
   const now = aboutNow(c, a.problem);
@@ -162,6 +195,8 @@ function aboutNow(c, problem) {
 }
 
 function howDifferent(c, main) {
+  if (FUNK[c.process] > FUNK[main.process]) return FUNK[c.process] === 2 ? 'Wilder' : 'Fruitier';
+  if (FUNK[c.process] < FUNK[main.process] && FUNK[main.process] === 2) return 'Same idea, less wild';
   if (c.level < main.level && c.tang > main.tang) return 'Lighter and brighter';
   if (c.tang - main.tang >= 1) return 'Brighter and tangier';
   if (main.tang - c.tang >= 1) return 'Mellower';
@@ -173,6 +208,9 @@ function howDifferent(c, main) {
 const PROCESS = {
   washed: ['Washed', 'Fermented without the fruit, then rinsed. Tastes cleaner.'],
   natural: ['Natural', 'Dried and fermented inside the whole fruit. Tastes fruitier.'],
+  honey: ['Honey', 'Dried with some sticky fruit left on. Sweet, with a clean finish.'],
+  anaerobic: ['Anaerobic', 'Sealed in a tank with no air. Boozy, tropical and intense.'],
+  coferment: ['Co-ferment', 'Fermented with real fruit. Loud, sweet and not for everyone.'],
   mixed: ['Washed and natural', 'A blend of both. Clean, with some extra sweetness.'],
   unknown: ['Not fully listed', "The roaster doesn't say for every bean in the blend."]
 };
@@ -182,7 +220,7 @@ const brewTitle = (a) => BREW_TITLES[a.problem] || 'How to brew it';
 
 function brewTip(c, a, s) {
   let start = 'Start with 15 g of coffee to 250 g of hot water.';
-  if (s.espresso) start = `Start with 18 g in and ${c.level <= 1 ? '45 g out. Go by taste, not the clock.' : '36 g out, in 25 to 30 seconds.'}`;
+  if (s.espresso) start = `Start with 18 g in and ${c.level <= 1 ? '45 g out. Go by taste, not the clock.' : c.level >= 4 ? '32 g out. Dark roasts like cooler water, so drop to about 90°C if your machine lets you.' : '36 g out, in 25 to 30 seconds.'}`;
   else if (a.brew === 'body') start = "Plunger: 30 g to 500 g of water, for 4 minutes. Moka pot: fill the basket level and don't press it down.";
   else if (a.brew === 'batch') start = 'Start with 60 g of coffee per litre of water.';
 

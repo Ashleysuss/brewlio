@@ -7,6 +7,7 @@
 //   taste  0 to 3 for each answer to "What do you want to taste?"
 //   tang   0 mellow to 3 bright
 //   milk   0 to 3, how well it holds up in milk
+// process is washed, natural, honey, mixed, anaerobic, coferment or unknown. processNote replaces the usual explanation.
 
 const COFFEES = [
   /* ---------- Espresso ---------- */
@@ -50,6 +51,29 @@ const COFFEES = [
     price: 24.5, size: '250 g', from: 'Kiambu, Kenya', process: 'washed', notes: 'Blackberry, blackcurrant, sparkling acidity', roast: 'Espresso',
     brews: ['espresso'], level: 1, taste: { fruity: 3, clean: 2, balanced: 0, chocolate: 0, bold: 0 }, tang: 3, milk: 1 },
 
+  { id: 'inglewood-peru-lima-espresso', name: 'Peru Lima', roaster: 'Inglewood', url: 'https://inglewoodcoffeeroasters.com.au/collections/coffee/products/peru-lima-espresso-roast',
+    price: 21.5, size: '250 g', from: 'Cajamarca, Peru', process: 'washed', notes: 'Cooked nectarine, orange, caramel', roast: 'Espresso',
+    brews: ['espresso'], level: 2, taste: { fruity: 1, clean: 2, balanced: 3, chocolate: 1, bold: 0 }, tang: 1.5, milk: 2 },
+  { id: 'code-black-papayo-espresso', name: 'Papayo', roaster: 'Code Black', url: 'https://codeblackcoffee.com.au/collections/coffee-single-origins/products/colombia-eiver-garces-papayo-honey-espresso-single-origin',
+    price: 30, size: 'the smallest bag', from: 'Huila, Colombia', process: 'honey', notes: 'Lime, sweet herbs, honey', roast: 'Espresso',
+    brews: ['espresso'], level: 1, taste: { fruity: 1, clean: 3, balanced: 0, chocolate: 0, bold: 0 }, tang: 2.5, milk: 1 },
+  { id: 'vertue-honduras-espresso', name: 'Mariano de Jesús', roaster: 'Vertue', url: 'https://vertuecoffee.com.au/collections/espresso-roast/products/honduras-mariano-de-jesus-espresso-roast',
+    price: 25, size: 'the smallest bag', from: 'Lempira, Honduras', process: 'honey', notes: 'Sticky date, stewed plum, toffee apple', roast: 'Espresso',
+    brews: ['espresso'], level: 2, taste: { fruity: 2, clean: 0, balanced: 2, chocolate: 1, bold: 1 }, tang: 1, milk: 2 },
+  { id: 'code-black-higueronal-espresso', name: 'Higueronal', roaster: 'Code Black', url: 'https://codeblackcoffee.com.au/collections/coffee-single-origins/products/costa-rica-ivan-solis-higueronal-anaerobic-natural-espresso-single-origin',
+    price: 27.5, size: 'the smallest bag', from: 'Los Santos, Costa Rica', process: 'anaerobic', processNote: 'Sealed in tanks with no air for 96 hours, then dried whole.', notes: 'Grape, prune, cocoa, hazelnut', roast: 'Espresso',
+    brews: ['espresso'], level: 2, taste: { fruity: 2, clean: 0, balanced: 1, chocolate: 2, bold: 1 }, tang: 0.5, milk: 2 },
+  { id: 'vertue-guji-anaerobic', name: 'Guji Anaerobic', roaster: 'Vertue', url: 'https://vertuecoffee.com.au/collections/espresso-roast/products/ethiopia-guji-anaerobic-espresso-roast',
+    price: 32, size: 'the smallest bag', from: 'Guji, Ethiopia', process: 'anaerobic', notes: 'Blood orange jam, boozy tropical fruit', roast: 'Espresso',
+    brews: ['espresso'], level: 1, taste: { fruity: 3, clean: 0, balanced: 0, chocolate: 0, bold: 0 }, tang: 1.5, milk: 1 },
+
+  { id: 'vertue-bocono-espresso', name: 'Bocono', roaster: 'Vertue', url: 'https://vertuecoffee.com.au/collections/espresso-roast/products/venezuela-bocono-natural-espresso-roast',
+    price: 25, size: 'the smallest bag', from: 'Trujillo, Venezuela', process: 'natural', notes: 'Caramel, dried fruit, hazelnut ganache', roast: 'Espresso',
+    brews: ['espresso'], level: 2, taste: { fruity: 1, clean: 0, balanced: 2, chocolate: 3, bold: 1 }, tang: 0.5, milk: 3 },
+  { id: 'vertue-cyesha-espresso', name: 'Cyesha', roaster: 'Vertue', url: 'https://vertuecoffee.com.au/collections/espresso-roast/products/rwanda-cyesha-microlot-espresso-roast',
+    price: 26, size: 'the smallest bag', from: 'Western Province, Rwanda', process: 'natural', notes: 'Dark chocolate, red berry, plum caramel', roast: 'Espresso',
+    brews: ['espresso'], level: 2, taste: { fruity: 2, clean: 0, balanced: 1, chocolate: 2, bold: 2 }, tang: 1, milk: 2 },
+
   /* ---------- Filter ---------- */
   { id: 'inglewood-chelchele', name: 'Chelchele', roaster: 'Inglewood', url: 'https://inglewoodcoffeeroasters.com.au/collections/single-origin-filter/products/ethiopia-chelchele-filter-roast',
     price: 22.5, size: '250 g', from: 'Yirgacheffe, Ethiopia', process: 'natural', notes: 'Jasmine, blackberry, bergamot, green tea', roast: 'Filter',
@@ -76,10 +100,48 @@ const COFFEES = [
     price: 25, size: '250 g', from: 'Nicaragua and Ethiopia', process: 'mixed', notes: 'Juicy, sweet, easy drinking', roast: 'Filter, light',
     brews: ['filter', 'body'], level: 1, taste: { fruity: 2, clean: 1, balanced: 2, chocolate: 0, bold: 0 }, tang: 1.5, milk: 1 },
 
+  { id: 'vertue-guatemala-filter', name: 'Santo Domingo', roaster: 'Vertue', url: 'https://vertuecoffee.com.au/collections/filter-roast/products/guatemala-santo-domingo-xenacoj-filter-roast',
+    price: 25, size: 'the smallest bag', from: 'Santo Domingo Xenacoj, Guatemala', process: 'washed', notes: 'Stewed stonefruit, butterscotch, hazelnut praline', roast: 'Filter',
+    brews: ['filter', 'body'], level: 1, taste: { fruity: 1, clean: 1, balanced: 3, chocolate: 2, bold: 0 }, tang: 1, milk: 1 },
+  { id: 'vertue-nicaragua-filter', name: 'Dipilto Lagos', roaster: 'Vertue', url: 'https://vertuecoffee.com.au/collections/filter-roast/products/nicaragua-dipilto-lagos-filter-roast',
+    price: 25, size: 'the smallest bag', from: 'Nueva Segovia, Nicaragua', process: 'unknown', processNote: 'The roaster\'s page lists both washed and honey.', notes: 'Chocolate fudge, dark caramel, hazelnut cake', roast: 'Filter',
+    brews: ['filter', 'body'], level: 1, taste: { fruity: 0, clean: 0, balanced: 2, chocolate: 3, bold: 2 }, tang: 0.5, milk: 1 },
+  { id: 'vertue-honduras-filter', name: 'Mariano de Jesús', roaster: 'Vertue', url: 'https://vertuecoffee.com.au/collections/filter-roast/products/honduras-mariano-de-jesus-filter-roast',
+    price: 25, size: 'the smallest bag', from: 'Lempira, Honduras', process: 'honey', notes: 'Sticky date, stewed plum, toffee apple', roast: 'Filter',
+    brews: ['filter', 'body'], level: 1, taste: { fruity: 2, clean: 0, balanced: 2, chocolate: 1, bold: 1 }, tang: 1, milk: 1 },
+  { id: 'code-black-papayo-filter', name: 'Papayo', roaster: 'Code Black', url: 'https://codeblackcoffee.com.au/collections/coffee-single-origins/products/colombia-eiver-garces-papayo-honey-filter-single-origin',
+    price: 30, size: 'the smallest bag', from: 'Huila, Colombia', process: 'honey', notes: 'Lime, sweet herbs, honey', roast: 'Filter',
+    brews: ['filter'], level: 0, taste: { fruity: 1, clean: 3, balanced: 0, chocolate: 0, bold: 0 }, tang: 2.5, milk: 0 },
+  { id: 'code-black-higueronal-filter', name: 'Higueronal', roaster: 'Code Black', url: 'https://codeblackcoffee.com.au/collections/coffee-single-origins/products/costa-rica-ivan-solis-higueronal-anaerobic-natural-filter-single-origin',
+    price: 27.5, size: 'the smallest bag', from: 'Los Santos, Costa Rica', process: 'anaerobic', processNote: 'Sealed in tanks with no air for 96 hours, then dried whole.', notes: 'Grape, prune, cocoa, hazelnut', roast: 'Filter',
+    brews: ['filter', 'body'], level: 1, taste: { fruity: 2, clean: 0, balanced: 1, chocolate: 2, bold: 1 }, tang: 0.5, milk: 1 },
+
+  { id: 'vertue-bocono-filter', name: 'Bocono', roaster: 'Vertue', url: 'https://vertuecoffee.com.au/collections/filter-roast/products/venezuela-bocono-natural-filter-roast',
+    price: 25, size: 'the smallest bag', from: 'Trujillo, Venezuela', process: 'natural', notes: 'Caramel, dried apricot, fig, hazelnut ganache', roast: 'Filter',
+    brews: ['filter', 'body'], level: 1, taste: { fruity: 1, clean: 0, balanced: 2, chocolate: 3, bold: 1 }, tang: 0.5, milk: 1 },
+
   /* ---------- Either ---------- */
   { id: 'code-black-home', name: 'Home Blend', roaster: 'Code Black', url: 'https://codeblackcoffee.com.au/collections/blends/products/home-blend-espresso-and-filter-coffee-500g',
     price: 29, size: '500 g', from: 'Brazil and Guatemala', process: 'mixed', notes: 'Toffee, chocolate, nuts, a hint of citrus', roast: 'Espresso or filter, medium',
-    brews: ['espresso', 'filter', 'body'], level: 2, taste: { fruity: 0, clean: 0, balanced: 2, chocolate: 3, bold: 1 }, tang: 0.5, milk: 2 }
+    brews: ['espresso', 'filter', 'body'], level: 2, taste: { fruity: 0, clean: 0, balanced: 2, chocolate: 3, bold: 1 }, tang: 0.5, milk: 2 },
+  { id: 'vertue-huntsman', name: 'Huntsman', roaster: 'Vertue', url: 'https://vertuecoffee.com.au/collections/filter-roast/products/huntsman-espresso-blend',
+    price: 26, size: 'the smallest bag', from: 'Ethiopia, Brazil and Rwanda', process: 'anaerobic', processNote: 'Mostly fermented in sealed tanks with no air. The rest is natural.', notes: 'Blood orange jam, forest fruits, hazelnut ganache', roast: 'Espresso or filter',
+    brews: ['espresso', 'filter', 'body'], level: 2, taste: { fruity: 2, clean: 0, balanced: 1, chocolate: 1, bold: 0 }, tang: 1, milk: 2 },
+  { id: 'vacation-danche', name: 'Danche', roaster: 'Vacation', url: 'https://vacationcoffee.com.au/collections/espresso/products/ethiopia-danche-anaerobic-natural-special-edition-1',
+    price: 36, size: '250 g', from: 'Yirgacheffe, Ethiopia', process: 'anaerobic', notes: 'Honeydew, mango, rambutan', roast: 'Espresso or filter',
+    brews: ['espresso', 'filter'], level: 1, taste: { fruity: 3, clean: 1, balanced: 0, chocolate: 0, bold: 0 }, tang: 1.5, milk: 1 },
+  { id: 'motobean-raspberry', name: 'Las Palmas Raspberry', roaster: 'Motobean', url: 'https://www.motobean.com.au/products/colombia-las-palmas-raspberry-co-ferment',
+    price: 40, size: '250 g', from: 'Huila, Colombia', process: 'coferment', processNote: 'Fermented with raspberries and strawberries, then washed. Loud and sweet.', notes: 'Raspberry jam, strawberry lollies', roast: 'Espresso or filter, medium-light',
+    brews: ['espresso', 'filter', 'body'], level: 1, taste: { fruity: 3, clean: 0, balanced: 0, chocolate: 0, bold: 0 }, tang: 1.5, milk: 1 },
+  { id: 'motobean-mango', name: 'Santa Mónica Mango', roaster: 'Motobean', url: 'https://www.motobean.com.au/products/mango-co-fermented-coffee-colombia-santa-monica-jairo-arcila',
+    price: 40, size: '250 g', from: 'Quindío, Colombia', process: 'coferment', processNote: 'Fermented with mango for 48 hours, then washed. Loud and sweet.', notes: 'Mango, peach, caramel', roast: 'Espresso or filter',
+    brews: ['espresso', 'filter', 'body'], level: 1, taste: { fruity: 3, clean: 1, balanced: 0, chocolate: 0, bold: 0 }, tang: 2, milk: 1 },
+  { id: 'motobean-black-velvet', name: 'Black Velvet', roaster: 'Motobean', url: 'https://www.motobean.com.au/products/black-velvet-blackberry-co-fermented-coffee-blend',
+    price: 25, size: '250 g', from: 'A dark blend with Colombian beans', process: 'coferment', processNote: 'Part of the blend is fermented with real blackberries.', notes: 'Blackberry, dark cacao, walnut praline', roast: 'Espresso or filter, dark',
+    brews: ['espresso', 'filter', 'body'], level: 4, taste: { fruity: 1, clean: 0, balanced: 0, chocolate: 2, bold: 3 }, tang: 0.5, milk: 3 },
+  { id: 'motobean-reaper', name: 'The Reaper', roaster: 'Motobean', url: 'https://www.motobean.com.au/products/the-reaper-dark-roast-coffee-beans',
+    price: 17.5, size: '250 g', from: 'Not listed by the roaster', process: 'unknown', processNote: 'The roaster doesn\'t say.', notes: 'Dark chocolate, roasted nuts, warm spice', roast: 'Espresso or filter, dark',
+    brews: ['espresso', 'filter', 'body'], level: 4, taste: { fruity: 0, clean: 0, balanced: 0, chocolate: 2, bold: 3 }, tang: 0, milk: 3 }
 ];
 
 if (typeof module !== 'undefined') module.exports = { COFFEES };

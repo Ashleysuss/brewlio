@@ -15,7 +15,7 @@ All pages share `brewlio.css`. `Assets/heroimage.jpg` is the Open Graph/Twitter 
 
 ## Quiz flow
 
-1. Six questions, one per screen: brew method, grinder type, milk, flavour, tang and what's wrong with their coffee now.
+1. Seven questions, one per screen: brew method, grinder type, milk, flavour, tang, fermentation style and what's wrong with their coffee now.
 2. For espresso with an electric or hand grinder, it also asks which model, because some can't grind fine enough. If theirs can't, it says so and offers a filter coffee or espresso beans ground by the roaster.
 3. The result is one coffee, with two alternatives folded away.
 

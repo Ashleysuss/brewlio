@@ -66,63 +66,87 @@
     <nav class="jump" aria-label="On this page">
       <a href="#grinders">Grinders</a>
       <a href="#machines">Espresso machines</a>
+      <a href="#dark">Dark roasts</a>
+      <a href="#fermented">Fermentation</a>
     </nav>
 
     <section class="tier" id="grinders" aria-labelledby="grinders-title">
       <h2 class="display display--md" id="grinders-title">Grinders</h2>
-      <p class="tier__text">All of these do filter. Espresso needs a much finer grind, and not every grinder gets there.</p>
+      <p class="tier__text">All of these do filter. Espresso needs a much finer grind, and not every grinder gets there. Light and dark are our read on how each one copes with that roast. "Clean often" means oily beans can clog it.</p>
       <table class="sheet">
-        <thead><tr><th scope="col">Electric</th><th scope="col">Espresso</th><th scope="col">Best with</th></tr></thead>
+        <thead><tr><th scope="col">Electric</th><th scope="col">Espresso</th><th scope="col">Light</th><th scope="col">Dark</th></tr></thead>
         <tbody>
-          <tr><th scope="row">Breville Smart Grinder Pro</th><td class="is-yes">Yes</td><td>Medium</td></tr>
-          <tr><th scope="row">Breville Dose Control Pro</th><td class="is-yes">Yes</td><td>Medium</td></tr>
-          <tr><th scope="row">Baratza Encore</th><td class="is-no">No</td><td>Light, for filter</td></tr>
-          <tr><th scope="row">Baratza Encore ESP</th><td class="is-yes">Yes</td><td>Medium</td></tr>
-          <tr><th scope="row">De'Longhi Dedica grinder</th><td class="is-yes">Yes</td><td>Medium</td></tr>
-          <tr><th scope="row">Fellow Opus</th><td class="is-yes">Yes</td><td>Medium</td></tr>
-          <tr><th scope="row">DF54</th><td class="is-yes">Yes</td><td>Medium or lighter</td></tr>
-          <tr><th scope="row">Eureka Mignon</th><td class="is-yes">Yes</td><td>Medium or lighter</td></tr>
-          <tr><th scope="row">Varia VS3</th><td class="is-yes">Yes</td><td>Medium or lighter</td></tr>
-          <tr><th scope="row">DF64</th><td class="is-yes">Yes</td><td>Any roast</td></tr>
-          <tr><th scope="row">Niche Zero</th><td class="is-yes">Yes</td><td>Any roast</td></tr>
-          <tr><th scope="row">Fellow Ode Gen 2</th><td class="is-no">No</td><td>Light, for filter</td></tr>
+          <tr><th scope="row">Breville Smart Grinder Pro</th><td class="is-yes">Yes</td><td class="is-no">Tricky</td><td class="is-no">Clean often</td></tr>
+          <tr><th scope="row">Breville Dose Control Pro</th><td class="is-yes">Yes</td><td class="is-no">Tricky</td><td class="is-no">Clean often</td></tr>
+          <tr><th scope="row">Baratza Encore</th><td class="is-no">No</td><td class="is-no">Filter only</td><td class="is-yes">Yes</td></tr>
+          <tr><th scope="row">Baratza Encore ESP</th><td class="is-yes">Yes</td><td class="is-no">Tricky</td><td class="is-yes">Yes</td></tr>
+          <tr><th scope="row">De'Longhi Dedica grinder</th><td class="is-yes">Yes</td><td class="is-no">Tricky</td><td class="is-yes">Yes</td></tr>
+          <tr><th scope="row">Fellow Opus</th><td class="is-yes">Yes</td><td class="is-no">Tricky</td><td class="is-yes">Yes</td></tr>
+          <tr><th scope="row">DF54</th><td class="is-yes">Yes</td><td class="is-yes">Yes</td><td class="is-yes">Yes</td></tr>
+          <tr><th scope="row">Eureka Mignon</th><td class="is-yes">Yes</td><td class="is-yes">Yes</td><td class="is-yes">Yes</td></tr>
+          <tr><th scope="row">Varia VS3</th><td class="is-yes">Yes</td><td class="is-yes">Yes</td><td class="is-yes">Yes</td></tr>
+          <tr><th scope="row">DF64</th><td class="is-yes">Yes</td><td class="is-yes">Best</td><td class="is-yes">Yes</td></tr>
+          <tr><th scope="row">Niche Zero</th><td class="is-yes">Yes</td><td class="is-yes">Yes</td><td class="is-yes">Best</td></tr>
+          <tr><th scope="row">Fellow Ode Gen 2</th><td class="is-no">No</td><td class="is-no">Filter only</td><td class="is-yes">Yes</td></tr>
         </tbody>
       </table>
       <table class="sheet">
-        <thead><tr><th scope="col">Hand</th><th scope="col">Espresso</th><th scope="col">Best with</th></tr></thead>
+        <thead><tr><th scope="col">Hand</th><th scope="col">Espresso</th><th scope="col">Light</th><th scope="col">Dark</th></tr></thead>
         <tbody>
-          <tr><th scope="row">Timemore C2 or C3</th><td class="is-no">No</td><td>Light, for filter</td></tr>
-          <tr><th scope="row">Timemore C3 ESP</th><td class="is-yes">Yes</td><td>Medium</td></tr>
-          <tr><th scope="row">1Zpresso Q Air</th><td class="is-no">No</td><td>Light, for filter</td></tr>
-          <tr><th scope="row">1Zpresso ZP6</th><td class="is-no">No</td><td>Light, for filter</td></tr>
-          <tr><th scope="row">1Zpresso J-Ultra</th><td class="is-yes">Yes</td><td>Medium or lighter</td></tr>
-          <tr><th scope="row">1Zpresso K-Ultra</th><td class="is-yes">Yes</td><td>Medium or lighter</td></tr>
-          <tr><th scope="row">Kingrinder K6</th><td class="is-yes">Yes</td><td>Medium or lighter</td></tr>
-          <tr><th scope="row">Comandante C40</th><td class="is-yes">With an add-on</td><td>Medium or lighter</td></tr>
+          <tr><th scope="row">Timemore C2 or C3</th><td class="is-no">No</td><td class="is-no">Filter only</td><td class="is-yes">Yes</td></tr>
+          <tr><th scope="row">Timemore C3 ESP</th><td class="is-yes">Yes</td><td class="is-no">Tricky</td><td class="is-yes">Yes</td></tr>
+          <tr><th scope="row">1Zpresso Q Air</th><td class="is-no">No</td><td class="is-no">Filter only</td><td class="is-yes">Yes</td></tr>
+          <tr><th scope="row">1Zpresso ZP6</th><td class="is-no">No</td><td class="is-no">Filter only</td><td class="is-no">Not ideal</td></tr>
+          <tr><th scope="row">1Zpresso J-Ultra</th><td class="is-yes">Yes</td><td class="is-yes">Yes</td><td class="is-yes">Yes</td></tr>
+          <tr><th scope="row">1Zpresso K-Ultra</th><td class="is-yes">Yes</td><td class="is-yes">Yes</td><td class="is-yes">Yes</td></tr>
+          <tr><th scope="row">Kingrinder K6</th><td class="is-yes">Yes</td><td class="is-yes">Yes</td><td class="is-yes">Yes</td></tr>
+          <tr><th scope="row">Comandante C40</th><td class="is-yes">Add-on</td><td class="is-yes">Yes</td><td class="is-yes">Yes</td></tr>
         </tbody>
       </table>
     </section>
 
     <section class="tier" id="machines" aria-labelledby="machines-title">
       <h2 class="display display--md" id="machines-title">Espresso machines</h2>
-      <p class="tier__text">No grinder inside? You'll need one, or beans ground by the roaster. The Bambino comes with a dual wall basket, which is made for <a href="https://assets.breville.com/BES450/BES450_ANZ_IB_E21_FA_WEB.pdf" rel="noopener">coffee that's already ground</a>.</p>
+      <p class="tier__text">No grinder inside? You'll need one, or beans ground by the roaster. The Bambino comes with a dual wall basket, which is made for <a href="https://assets.breville.com/BES450/BES450_ANZ_IB_E21_FA_WEB.pdf" rel="noopener">coffee that's already ground</a>. "Best" means you can set the water temperature, which helps with very light and very dark roasts.</p>
       <table class="sheet">
-        <thead><tr><th scope="col">Machine</th><th scope="col">Grinder inside</th><th scope="col">Start with</th></tr></thead>
+        <thead><tr><th scope="col">Machine</th><th scope="col">Grinder</th><th scope="col">Light</th><th scope="col">Dark</th></tr></thead>
         <tbody>
-          <tr><th scope="row">Breville Barista Express</th><td class="is-yes">Yes</td><td>Medium</td></tr>
-          <tr><th scope="row">Breville Barista Express Impress</th><td class="is-yes">Yes</td><td>Medium</td></tr>
-          <tr><th scope="row">Breville Barista Pro</th><td class="is-yes">Yes</td><td>Medium</td></tr>
-          <tr><th scope="row">De'Longhi La Specialista</th><td class="is-yes">Yes</td><td>Medium</td></tr>
-          <tr><th scope="row">Ninja Luxe Café</th><td class="is-yes">Yes</td><td>Medium</td></tr>
-          <tr><th scope="row">Breville Bambino</th><td class="is-no">No</td><td>Medium</td></tr>
-          <tr><th scope="row">Breville Bambino Plus</th><td class="is-no">No</td><td>Medium</td></tr>
-          <tr><th scope="row">De'Longhi Dedica</th><td class="is-no">No</td><td>Medium</td></tr>
-          <tr><th scope="row">Gaggia Classic</th><td class="is-no">No</td><td>Medium</td></tr>
-          <tr><th scope="row">Rancilio Silvia</th><td class="is-no">No</td><td>Medium</td></tr>
-          <tr><th scope="row">Breville Dual Boiler</th><td class="is-no">No</td><td>Any roast</td></tr>
-          <tr><th scope="row">La Marzocco Linea Mini</th><td class="is-no">No</td><td>Any roast</td></tr>
+          <tr><th scope="row">Breville Barista Express</th><td class="is-yes">Yes</td><td class="is-no">Tricky</td><td class="is-no">Clean often</td></tr>
+          <tr><th scope="row">Breville Barista Express Impress</th><td class="is-yes">Yes</td><td class="is-no">Tricky</td><td class="is-no">Clean often</td></tr>
+          <tr><th scope="row">Breville Barista Pro</th><td class="is-yes">Yes</td><td class="is-no">Tricky</td><td class="is-no">Clean often</td></tr>
+          <tr><th scope="row">De'Longhi La Specialista</th><td class="is-yes">Yes</td><td class="is-no">Tricky</td><td class="is-no">Clean often</td></tr>
+          <tr><th scope="row">Ninja Luxe Café</th><td class="is-yes">Yes</td><td class="is-no">Tricky</td><td class="is-no">Clean often</td></tr>
+          <tr><th scope="row">Breville Bambino</th><td class="is-no">No</td><td class="is-no">Tricky</td><td class="is-yes">Yes</td></tr>
+          <tr><th scope="row">Breville Bambino Plus</th><td class="is-no">No</td><td class="is-no">Tricky</td><td class="is-yes">Yes</td></tr>
+          <tr><th scope="row">De'Longhi Dedica</th><td class="is-no">No</td><td class="is-no">Tricky</td><td class="is-yes">Yes</td></tr>
+          <tr><th scope="row">Gaggia Classic</th><td class="is-no">No</td><td class="is-no">Tricky</td><td class="is-yes">Yes</td></tr>
+          <tr><th scope="row">Rancilio Silvia</th><td class="is-no">No</td><td class="is-no">Tricky</td><td class="is-yes">Yes</td></tr>
+          <tr><th scope="row">Breville Dual Boiler</th><td class="is-no">No</td><td class="is-yes">Best</td><td class="is-yes">Best</td></tr>
+          <tr><th scope="row">La Marzocco Linea Mini</th><td class="is-no">No</td><td class="is-yes">Best</td><td class="is-yes">Best</td></tr>
         </tbody>
       </table>
+    </section>
+
+    <section class="tier" id="dark" aria-labelledby="dark-title">
+      <h2 class="display display--md" id="dark-title">If you like it dark</h2>
+      <p class="tier__text">Nothing wrong with that. Dark roasts are easier to grind and hard to beat in milk.</p>
+      <dl class="buy buy__list">
+        <div class="buy__row"><dt>WATER</dt><dd>Go cooler, about 90°C<span>Too hot and it turns bitter</span></dd></div>
+        <div class="buy__row"><dt>SHOT</dt><dd>Stop it sooner<span>Try 18 g in and 32 g out</span></dd></div>
+        <div class="buy__row"><dt>GRINDER</dt><dd>Brush it out often<span>Oily beans can clog it, built-in ones most of all</span></dd></div>
+      </dl>
+    </section>
+
+    <section class="tier" id="fermented" aria-labelledby="ferment-title">
+      <h2 class="display display--md" id="ferment-title">How it's fermented</h2>
+      <p class="tier__text">All coffee is fermented a little. How it's done changes the taste a lot.</p>
+      <dl class="buy buy__list">
+        <div class="buy__row"><dt>WASHED</dt><dd>Clean and bright<span>The fruit comes off first</span></dd></div>
+        <div class="buy__row"><dt>HONEY</dt><dd>Sweet, still clean<span>Some sticky fruit stays on</span></dd></div>
+        <div class="buy__row"><dt>NATURAL</dt><dd>Fruity and jammy<span>Dried inside the whole fruit</span></dd></div>
+        <div class="buy__row"><dt>ANAEROBIC</dt><dd>Boozy and tropical<span>Sealed in a tank with no air</span></dd></div>
+        <div class="buy__row"><dt>CO-FERMENT</dt><dd>Loud, like lollies<span>Fermented with real fruit</span></dd></div>
+      </dl>
     </section>
 
     <section class="tier" aria-labelledby="fix-title">
