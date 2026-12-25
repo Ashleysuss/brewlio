@@ -72,106 +72,114 @@
 
     <section class="tier" id="grinders" aria-labelledby="grinders-title">
       <h2 class="display display--md" id="grinders-title">Grinders</h2>
-      <p class="tier__text">What each one does best. Tap for more.</p>
-      <div class="pick" id="pick" role="group" aria-label="Show grinders for" hidden>
+      <p class="tier__text">What each one is made for. Tap for more.</p>
+      <div class="pick pick--three" id="pick" role="group" aria-label="Show grinders for" hidden>
         <button type="button" data-pick="all" aria-pressed="true">All</button>
         <button type="button" data-pick="espresso" aria-pressed="false">Espresso</button>
         <button type="button" data-pick="filter" aria-pressed="false">Filter</button>
-        <button type="button" data-pick="dark" aria-pressed="false">Dark</button>
       </div>
       <p class="pick__count" id="pickCount" role="status"></p>
       <div data-group>
         <h3 class="line__group">Electric</h3>
-        <details class="line" data-for="espresso filter">
-          <summary><span class="line__name">Breville Smart Grinder Pro</span><span class="line__best">Espresso</span></summary>
-          <dl class="line__more"><div><dt>Best for</dt><dd>Medium espresso</dd></div><div><dt>Also good</dt><dd>Filter</dd></div><div><dt>A stretch</dt><dd>Light espresso</dd></div></dl>
+        <details class="line" data-all="Both" data-espresso="All-rounder" data-filter="All-rounder">
+          <summary><span class="line__name">Breville Smart Grinder Pro</span><span class="line__best">Both</span></summary>
+          <dl class="line__more"><div><dt>Best for</dt><dd>Everyday espresso</dd></div><div><dt>Also good</dt><dd>Pour-over and filter machines</dd></div><div><dt>Versatile?</dt><dd>Very</dd></div></dl>
           <p class="line__note">Brush it out often. Oily beans can clog it.</p>
         </details>
-        <details class="line" data-for="espresso filter">
-          <summary><span class="line__name">Breville Dose Control Pro</span><span class="line__best">Espresso</span></summary>
-          <dl class="line__more"><div><dt>Best for</dt><dd>Medium espresso</dd></div><div><dt>Also good</dt><dd>Filter</dd></div><div><dt>A stretch</dt><dd>Light espresso</dd></div></dl>
+        <details class="line" data-all="Filter" data-espresso="Now and then" data-filter="All-rounder">
+          <summary><span class="line__name">Breville Dose Control Pro</span><span class="line__best">Filter</span></summary>
+          <dl class="line__more"><div><dt>Best for</dt><dd>Pour-over and filter machines</dd></div><div><dt>Also good</dt><dd>Plunger</dd></div><div><dt>A stretch</dt><dd>Daily espresso</dd></div><div><dt>Versatile?</dt><dd>Fairly</dd></div></dl>
           <p class="line__note">Brush it out often. Oily beans can clog it.</p>
         </details>
-        <details class="line" data-for="filter">
+        <details class="line" data-all="Filter" data-filter="Specialist">
           <summary><span class="line__name">Baratza Encore</span><span class="line__best">Filter</span></summary>
-          <dl class="line__more"><div><dt>Also good</dt><dd>Plunger</dd></div><div><dt>A stretch</dt><dd>Very light filter</dd></div></dl>
-          <p class="line__note">Won't do espresso.</p>
+          <dl class="line__more"><div><dt>Best for</dt><dd>Pour-over and filter machines</dd></div><div><dt>Also good</dt><dd>Plunger</dd></div><div><dt>A stretch</dt><dd>Espresso</dd></div><div><dt>Versatile?</dt><dd>Filter only</dd></div></dl>
+          <p class="line__note">Its steps are too big to fine-tune a shot.</p>
         </details>
-        <details class="line" data-for="espresso filter">
-          <summary><span class="line__name">Baratza Encore ESP</span><span class="line__best">Espresso</span></summary>
-          <dl class="line__more"><div><dt>Best for</dt><dd>Medium espresso</dd></div><div><dt>Also good</dt><dd>Filter</dd></div><div><dt>A stretch</dt><dd>Light espresso</dd></div></dl>
+        <details class="line" data-all="Both" data-espresso="Medium to dark" data-filter="All-rounder">
+          <summary><span class="line__name">Baratza Encore ESP</span><span class="line__best">Both</span></summary>
+          <dl class="line__more"><div><dt>Best for</dt><dd>Medium to dark espresso</dd></div><div><dt>Also good</dt><dd>Filter and plunger</dd></div><div><dt>Versatile?</dt><dd>Very</dd></div></dl>
+          <p class="line__note">Half its settings are for espresso, half for filter.</p>
         </details>
-        <details class="line" data-for="espresso dark">
-          <summary><span class="line__name">De'Longhi Dedica grinder</span><span class="line__best">Espresso</span></summary>
-          <dl class="line__more"><div><dt>Best for</dt><dd>Medium espresso</dd></div><div><dt>Also good</dt><dd>Dark espresso</dd></div><div><dt>A stretch</dt><dd>Filter</dd></div></dl>
+        <details class="line" data-all="Filter" data-espresso="Dual wall only" data-filter="All-rounder">
+          <summary><span class="line__name">De'Longhi Dedica grinder</span><span class="line__best">Filter</span></summary>
+          <dl class="line__more"><div><dt>Best for</dt><dd>Filter and plunger</dd></div><div><dt>A stretch</dt><dd>Espresso</dd></div><div><dt>Versatile?</dt><dd>Fairly</dd></div></dl>
+          <p class="line__note">Fine for espresso with a dual wall basket, like many starter machines have. Often too coarse for a standard one.</p>
         </details>
-        <details class="line" data-for="espresso filter">
-          <summary><span class="line__name">Fellow Opus</span><span class="line__best">Espresso</span></summary>
-          <dl class="line__more"><div><dt>Best for</dt><dd>Medium espresso</dd></div><div><dt>Also good</dt><dd>Filter</dd></div><div><dt>A stretch</dt><dd>Light espresso</dd></div></dl>
+        <details class="line" data-all="Both" data-espresso="All-rounder" data-filter="All-rounder">
+          <summary><span class="line__name">Fellow Opus</span><span class="line__best">Both</span></summary>
+          <dl class="line__more"><div><dt>Best for</dt><dd>A bit of everything</dd></div><div><dt>Versatile?</dt><dd>Very</dd></div></dl>
+          <p class="line__note">On the original, espresso means adjusting a second ring inside.</p>
         </details>
-        <details class="line" data-for="espresso filter">
+        <details class="line" data-all="Espresso" data-espresso="Specialist" data-filter="Pour-over">
           <summary><span class="line__name">DF54</span><span class="line__best">Espresso</span></summary>
-          <dl class="line__more"><div><dt>Best for</dt><dd>Medium espresso</dd></div><div><dt>Also good</dt><dd>Filter</dd></div><div><dt>A stretch</dt><dd>Very light espresso</dd></div></dl>
+          <dl class="line__more"><div><dt>Best for</dt><dd>Espresso</dd></div><div><dt>Also good</dt><dd>Pour-over, better than you'd expect</dd></div><div><dt>Versatile?</dt><dd>Very</dd></div></dl>
         </details>
-        <details class="line" data-for="espresso dark">
+        <details class="line" data-all="Espresso" data-espresso="Specialist">
           <summary><span class="line__name">Eureka Mignon</span><span class="line__best">Espresso</span></summary>
-          <dl class="line__more"><div><dt>Best for</dt><dd>Medium espresso</dd></div><div><dt>Also good</dt><dd>Dark espresso</dd></div><div><dt>A stretch</dt><dd>Filter</dd></div></dl>
+          <dl class="line__more"><div><dt>Best for</dt><dd>Espresso</dd></div><div><dt>A stretch</dt><dd>Filter</dd></div><div><dt>Versatile?</dt><dd>Not very</dd></div></dl>
+          <p class="line__note">Fiddly to switch between brews. The Crono and Filtro models are the filter ones.</p>
         </details>
-        <details class="line" data-for="espresso filter">
+        <details class="line" data-all="Espresso" data-espresso="Medium roasts" data-filter="All-rounder">
           <summary><span class="line__name">Varia VS3</span><span class="line__best">Espresso</span></summary>
-          <dl class="line__more"><div><dt>Best for</dt><dd>Medium espresso</dd></div><div><dt>Also good</dt><dd>Filter</dd></div><div><dt>A stretch</dt><dd>Very light espresso</dd></div></dl>
+          <dl class="line__more"><div><dt>Best for</dt><dd>Medium roast espresso</dd></div><div><dt>Also good</dt><dd>Filter</dd></div><div><dt>A stretch</dt><dd>Light roast espresso</dd></div><div><dt>Versatile?</dt><dd>Very</dd></div></dl>
         </details>
-        <details class="line" data-for="espresso filter">
-          <summary><span class="line__name">DF64</span><span class="line__best">Light espresso</span></summary>
-          <dl class="line__more"><div><dt>Also good</dt><dd>Filter</dd></div><div><dt>A stretch</dt><dd>Thick, dark espresso</dd></div></dl>
+        <details class="line" data-all="Espresso" data-espresso="Light roasts too" data-filter="Mixed reviews">
+          <summary><span class="line__name">DF64</span><span class="line__best">Espresso</span></summary>
+          <dl class="line__more"><div><dt>Best for</dt><dd>Espresso, light roasts included</dd></div><div><dt>A stretch</dt><dd>Filter</dd></div><div><dt>Versatile?</dt><dd>Fairly</dd></div></dl>
+          <p class="line__note">Reviewers disagree on its filter coffee. Some rate it, some find it muddy.</p>
         </details>
-        <details class="line" data-for="espresso dark">
-          <summary><span class="line__name">Niche Zero</span><span class="line__best">Dark espresso</span></summary>
-          <dl class="line__more"><div><dt>Also good</dt><dd>Medium espresso</dd></div><div><dt>A stretch</dt><dd>Light filter</dd></div></dl>
+        <details class="line" data-all="Espresso" data-espresso="Medium to dark" data-filter="Full-bodied">
+          <summary><span class="line__name">Niche Zero</span><span class="line__best">Espresso</span></summary>
+          <dl class="line__more"><div><dt>Best for</dt><dd>Medium to dark espresso</dd></div><div><dt>Also good</dt><dd>Full-bodied filter</dd></div><div><dt>A stretch</dt><dd>Crisp, light filter</dd></div><div><dt>Versatile?</dt><dd>Very</dd></div></dl>
+          <p class="line__note">Easy to switch between brews.</p>
         </details>
-        <details class="line" data-for="filter">
+        <details class="line" data-all="Filter" data-filter="Specialist">
           <summary><span class="line__name">Fellow Ode Gen 2</span><span class="line__best">Filter</span></summary>
-          <dl class="line__more"><div><dt>Also good</dt><dd>Plunger</dd></div><div><dt>A stretch</dt><dd>Moka pot</dd></div></dl>
-          <p class="line__note">Won't do espresso.</p>
+          <dl class="line__more"><div><dt>Best for</dt><dd>Pour-over and filter machines</dd></div><div><dt>Also good</dt><dd>Plunger and cold brew</dd></div><div><dt>A stretch</dt><dd>Moka pot</dd></div><div><dt>Versatile?</dt><dd>Filter only</dd></div></dl>
+          <p class="line__note">Can't do espresso. Fellow says so too.</p>
         </details>
       </div>
       <div data-group>
         <h3 class="line__group">Hand</h3>
-        <details class="line" data-for="filter">
+        <details class="line" data-all="Filter" data-filter="On a budget">
           <summary><span class="line__name">Timemore C2 or C3</span><span class="line__best">Filter</span></summary>
-          <dl class="line__more"><div><dt>Also good</dt><dd>Plunger</dd></div><div><dt>A stretch</dt><dd>Moka pot</dd></div></dl>
-          <p class="line__note">Won't do espresso.</p>
+          <dl class="line__more"><div><dt>Best for</dt><dd>Pour-over and AeroPress</dd></div><div><dt>Also good</dt><dd>Plunger</dd></div><div><dt>A stretch</dt><dd>Espresso</dd></div><div><dt>Versatile?</dt><dd>Filter only</dd></div></dl>
+          <p class="line__note">Each click is too big a jump for espresso.</p>
         </details>
-        <details class="line" data-for="espresso filter">
-          <summary><span class="line__name">Timemore C3 ESP</span><span class="line__best">Filter</span></summary>
-          <dl class="line__more"><div><dt>Also good</dt><dd>Medium espresso</dd></div><div><dt>A stretch</dt><dd>Light espresso</dd></div></dl>
+        <details class="line" data-all="Both" data-espresso="On a budget" data-filter="On a budget">
+          <summary><span class="line__name">Timemore C3 ESP</span><span class="line__best">Both</span></summary>
+          <dl class="line__more"><div><dt>Best for</dt><dd>Espresso on a budget</dd></div><div><dt>Also good</dt><dd>Filter</dd></div><div><dt>Versatile?</dt><dd>Very</dd></div></dl>
+          <p class="line__note">Much finer clicks than the plain C3.</p>
         </details>
-        <details class="line" data-for="filter">
+        <details class="line" data-all="Filter" data-filter="Travel">
           <summary><span class="line__name">1Zpresso Q Air</span><span class="line__best">Filter</span></summary>
-          <dl class="line__more"><div><dt>Also good</dt><dd>Plunger</dd></div><div><dt>A stretch</dt><dd>Moka pot</dd></div></dl>
-          <p class="line__note">Won't do espresso.</p>
+          <dl class="line__more"><div><dt>Best for</dt><dd>Pour-over and AeroPress</dd></div><div><dt>Also good</dt><dd>Travel. It's small and light</dd></div><div><dt>A stretch</dt><dd>Espresso</dd></div><div><dt>Versatile?</dt><dd>Fairly</dd></div></dl>
         </details>
-        <details class="line" data-for="filter">
-          <summary><span class="line__name">1Zpresso ZP6</span><span class="line__best">Light filter</span></summary>
-          <dl class="line__more"><div><dt>Also good</dt><dd>Medium filter</dd></div><div><dt>A stretch</dt><dd>Dark roasts</dd></div></dl>
-          <p class="line__note">Won't do espresso.</p>
+        <details class="line" data-all="Filter" data-filter="Light pour-over">
+          <summary><span class="line__name">1Zpresso ZP6</span><span class="line__best">Filter</span></summary>
+          <dl class="line__more"><div><dt>Best for</dt><dd>Light roast pour-over</dd></div><div><dt>Versatile?</dt><dd>Not very</dd></div></dl>
+          <p class="line__note">Does one job very well. It isn't made for espresso.</p>
         </details>
-        <details class="line" data-for="espresso dark">
+        <details class="line" data-all="Espresso" data-espresso="Specialist" data-filter="Not its main job">
           <summary><span class="line__name">1Zpresso J-Ultra</span><span class="line__best">Espresso</span></summary>
-          <dl class="line__more"><div><dt>Best for</dt><dd>Medium espresso</dd></div><div><dt>Also good</dt><dd>Dark espresso</dd></div><div><dt>A stretch</dt><dd>Filter</dd></div></dl>
+          <dl class="line__more"><div><dt>Best for</dt><dd>Espresso</dd></div><div><dt>A stretch</dt><dd>Pour-over</dd></div><div><dt>Versatile?</dt><dd>Fairly</dd></div></dl>
+          <p class="line__note">Tiny clicks suit espresso, but make it slow to switch brews.</p>
         </details>
-        <details class="line" data-for="espresso filter">
-          <summary><span class="line__name">1Zpresso K-Ultra</span><span class="line__best">Filter</span></summary>
-          <dl class="line__more"><div><dt>Also good</dt><dd>Medium espresso</dd></div><div><dt>A stretch</dt><dd>Light espresso</dd></div></dl>
+        <details class="line" data-all="Both" data-espresso="All-rounder" data-filter="Pour-over">
+          <summary><span class="line__name">1Zpresso K-Ultra</span><span class="line__best">Both</span></summary>
+          <dl class="line__more"><div><dt>Best for</dt><dd>Pour-over</dd></div><div><dt>Also good</dt><dd>Espresso and plunger</dd></div><div><dt>Versatile?</dt><dd>Very</dd></div></dl>
+          <p class="line__note">If you only make espresso, the J-Ultra adjusts more finely.</p>
         </details>
-        <details class="line" data-for="espresso filter">
-          <summary><span class="line__name">Kingrinder K6</span><span class="line__best">Filter</span></summary>
-          <dl class="line__more"><div><dt>Also good</dt><dd>Medium espresso</dd></div><div><dt>A stretch</dt><dd>Very light espresso</dd></div></dl>
+        <details class="line" data-all="Both" data-espresso="All-rounder" data-filter="Pour-over">
+          <summary><span class="line__name">Kingrinder K6</span><span class="line__best">Both</span></summary>
+          <dl class="line__more"><div><dt>Best for</dt><dd>Pour-over</dd></div><div><dt>Also good</dt><dd>Espresso</dd></div><div><dt>A stretch</dt><dd>Light roast espresso</dd></div><div><dt>Versatile?</dt><dd>Very</dd></div></dl>
+          <p class="line__note">Light beans take real effort to grind this fine by hand.</p>
         </details>
-        <details class="line" data-for="filter">
+        <details class="line" data-all="Filter" data-espresso="Add Red Clix" data-filter="Specialist">
           <summary><span class="line__name">Comandante C40</span><span class="line__best">Filter</span></summary>
-          <dl class="line__more"><div><dt>Also good</dt><dd>Plunger</dd></div><div><dt>A stretch</dt><dd>Espresso</dd></div></dl>
-          <p class="line__note">Espresso needs an extra part, called Red Clix.</p>
+          <dl class="line__more"><div><dt>Best for</dt><dd>Pour-over and AeroPress</dd></div><div><dt>Also good</dt><dd>Plunger</dd></div><div><dt>A stretch</dt><dd>Espresso</dd></div><div><dt>Versatile?</dt><dd>Fairly</dd></div></dl>
+          <p class="line__note">Its Red Clix add-on halves each click, which makes espresso much easier.</p>
         </details>
       </div>
     </section>
@@ -257,7 +265,7 @@
     </section>
 
     <a class="btn btn--accent btn--block btn--center" href="quiz.html">Find my coffee</a>
-    <p class="result__honest">We chose these from Australian shops and buying guides. The roast advice is our opinion, and nobody paid to be here.</p>
+    <p class="result__honest">We chose these from Australian shops and buying guides. The grinder notes come from makers' specs and published reviews, not our own testing. The rest is our opinion. Nobody paid to be here.</p>
   </div>
 </main>
 
@@ -276,21 +284,23 @@
   </div>
 </footer>
 <script>
-  // Shows only the grinders that are best or good at what you make.
+  // Shows the grinders that do what you make, and what each one is best at for that.
   (() => {
     const pick = document.getElementById('pick');
     const count = document.getElementById('pickCount');
     const items = [...document.querySelectorAll('#grinders .line')];
-    const WORDS = { espresso: 'good for espresso', filter: 'good for filter', dark: 'that suit dark roasts' };
     pick.hidden = false;
     pick.addEventListener('click', (e) => {
       const btn = e.target.closest('button');
       if (!btn) return;
       const want = btn.dataset.pick;
       pick.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
-      items.forEach(i => { i.hidden = want !== 'all' && !i.dataset.for.split(' ').includes(want); });
-      document.querySelectorAll('#grinders [data-group]').forEach(g => { g.hidden = !g.querySelector('.line:not([hidden])'); });
-      count.textContent = want === 'all' ? '' : `${items.filter(i => !i.hidden).length} grinders ${WORDS[want]}`;
+      items.forEach(i => {
+        const label = i.dataset[want];
+        i.hidden = !label;
+        if (label) i.querySelector('.line__best').textContent = label;
+      });
+      count.textContent = want === 'all' ? '' : `${items.filter(i => !i.hidden).length} grinders that do ${want}`;
     });
   })();
 
