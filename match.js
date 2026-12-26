@@ -120,8 +120,11 @@ function matchCoffee(a) {
     .map(r => r.c);
   const best = (...names) => ranked.filter(c => passes(c, a, s, names));
   const safe = ['gear', 'notDark', 'notOily'];
+  // The wild coffee nearest their taste can get lost in milk. If so, pick a wild one that doesn't.
+  const lostInMilk = best(...safe, 'someMilk', 'tang', 'taste', 'funk')[0];
   const main = best(...safe, 'milk', 'tang', 'taste', 'funk')[0]
-    || best(...safe, 'someMilk', 'tang', 'taste', 'funk')[0]
+    || (lostInMilk && a.funk === 'wild' && best(...safe, 'milk', 'tang', 'funk')[0])
+    || lostInMilk
     || best(...safe, 'milk', 'tang', 'taste', 'notWild')[0]
     || best(...safe, 'someMilk', 'tang', 'taste', 'notWild')[0]
     || best(...safe, 'milk', 'tang', 'notWild')[0]

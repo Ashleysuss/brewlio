@@ -642,7 +642,7 @@ function renderBag(c) {
           <div><dt>PRICE</dt><dd>About ${money(c.price)}<span>for ${c.size}</span></dd></div>
           <div class="bag__from"><dt>FROM</dt><dd>${originOf(c)}</dd></div>
         </dl>
-        <a class="bag__cta" href="${c.url}" target="_blank" rel="noopener noreferrer" data-coffee="${c.id}" data-match="0">See it at ${c.roaster}${GO_ICON}</a>
+        <a class="bag__cta" href="${roasterLink(c)}" target="_blank" rel="noopener noreferrer" data-coffee="${c.id}" data-match="0">See it at ${c.roaster}${GO_ICON}</a>
       </div>
     </article>`;
 }
@@ -660,7 +660,7 @@ function renderOthers(others) {
         <p class="pack__ferment"><b>${ferment.name}.</b> ${ferment.text}</p>
         <p class="pack__facts">${LEVEL_WORDS[c.level]} roast. About ${money(c.price)} for ${c.size}.</p>
       </div>
-      <a class="pack__cta" href="${c.url}" target="_blank" rel="noopener noreferrer" data-coffee="${c.id}" data-match="${i + 1}">See it at ${c.roaster}${GO_ICON}</a>
+      <a class="pack__cta" href="${roasterLink(c)}" target="_blank" rel="noopener noreferrer" data-coffee="${c.id}" data-match="${i + 1}">See it at ${c.roaster}${GO_ICON}</a>
     </article>`;
   }).join('');
 }
@@ -701,6 +701,14 @@ resultView.addEventListener('click', (e) => {
   if (link) logFunnelEvent('roaster_click', { coffee: link.dataset.coffee, main: link.dataset.match === '0' });
 });
 
+// Tags the link, so roasters can see in their own stats that Brewlio sent someone.
+function roasterLink(c) {
+  const url = new URL(c.url);
+  url.searchParams.set('utm_source', 'brewlio');
+  url.searchParams.set('utm_medium', 'referral');
+  return url.href.replace(/&/g, '&amp;');
+}
+
 function givenAnswers() {
   const given = {};
   [...QUESTIONS.map(q => q.id), 'grinder_id', 'machine'].forEach(id => { if (answers[id]) given[id] = answers[id]; });
@@ -728,7 +736,7 @@ function finishQuiz(restored) {
   notifyStatus.textContent = 'FREE. NO OBLIGATION. UNSUBSCRIBE ANYTIME.';
   if (isSignedUp()) showSignedUp();
   shareStatus.textContent = '';
-  shareBtn.dataset.shareUrl = `${location.origin}${location.pathname}`;
+  shareBtn.dataset.shareUrl = `${location.origin}${location.pathname}?utm_source=share`;
   shareBtn.dataset.shareText = `My coffee style is ${result.style.name}. Brewlio matched me with ${c.name} by ${c.roaster}. What would you get?`;
 
   quizHeader.hidden = true;
