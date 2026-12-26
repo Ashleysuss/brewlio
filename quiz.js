@@ -725,7 +725,7 @@ function finishQuiz(restored) {
   brewHeading.textContent = brewTitle(answers);
   brewTips.textContent = brewTip(c, answers, result.setup);
 
-  notifyStatus.textContent = 'FREE. NO SPAM. UNSUBSCRIBE ANYTIME.';
+  notifyStatus.textContent = 'FREE. NO OBLIGATION. UNSUBSCRIBE ANYTIME.';
   if (isSignedUp()) showSignedUp();
   shareStatus.textContent = '';
   shareBtn.dataset.shareUrl = `${location.origin}${location.pathname}`;
@@ -819,9 +819,9 @@ shareBtn.addEventListener('click', async () => {
 });
 
 if (!MATCH_EMAILS_ON) {
-  document.getElementById('notify-title').textContent = 'Our own beans are coming';
-  document.getElementById('notifyText').textContent = "There's nothing to buy yet. Leave your email and we'll tell you when there's a bag that fits you.";
-  document.getElementById('notifyBtn').textContent = 'Tell me';
+  document.getElementById('notify-title').textContent = 'First dibs on our own beans';
+  document.getElementById('notifyText').textContent = "We're working on our own beans, for real setups like yours. Leave your email and you'll hear first and get first pick. The more of us there are, the better our chances of getting a great roaster on board.";
+  document.getElementById('notifyBtn').textContent = 'Count me in';
   document.getElementById('notifyTick').hidden = true;
 }
 
