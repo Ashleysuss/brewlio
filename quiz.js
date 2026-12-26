@@ -56,7 +56,7 @@ async function logFunnelEvent(eventType, data, overrides) {
       submission_id: runId,
       session_id: sessionId,
       page: location.pathname,
-      quiz_version: "v5.4-every-grinder-level",
+      quiz_version: "v6-current-look",
       duration_ms: duration,
       brew: answers.brew || null,
       grinder: LEGACY_GRINDER[answers.grinder] || null,
@@ -359,7 +359,8 @@ function renderProgress() {
 }
 
 function nudgeFor(step, total) {
-  if (step === total) return 'LAST ONE';
+  if (step === total) return 'LAST ONE. YOUR COFFEE IS NEXT.';
+  if (step === Math.ceil(total / 2)) return "HALFWAY. YOUR STYLE'S TAKING SHAPE.";
   return '';
 }
 
@@ -582,14 +583,16 @@ skipBtn.addEventListener('click', () => {
 let lastResult = null;
 
 const styleTitle = document.getElementById('styleTitle');
-const matchRoaster = document.getElementById('matchRoaster');
-const matchWhy = document.getElementById('matchWhy');
-const matchFacts = document.getElementById('matchFacts');
-const matchLink = document.getElementById('matchLink');
-const matchTag = document.getElementById('matchTag');
-const othersHeading = document.getElementById('others-title');
+const styleDesc = document.getElementById('styleDesc');
+const styleAdjusted = document.getElementById('styleAdjusted');
+const specSetup = document.getElementById('specSetup');
+const specMilk = document.getElementById('specMilk');
+const specTaste = document.getElementById('specTaste');
+const fitsList = document.getElementById('fitsList');
+const matchesList = document.getElementById('matchesList');
+const conflictsSection = document.getElementById('conflictsSection');
+const conflictsList = document.getElementById('conflictsList');
 const brewHeading = document.getElementById('brew-title');
-const otherCards = document.getElementById('otherCards');
 const brewTips = document.getElementById('brewTips');
 const shareBtn = document.getElementById('shareBtn');
 const shareStatus = document.getElementById('shareStatus');
@@ -598,33 +601,65 @@ const notifyStatus = document.getElementById('notifyStatus');
 const notifyStyleField = document.getElementById('notifyStyleField');
 const retakeLink = document.getElementById('retakeLink');
 
+const FITS_ICONS = {
+  gear: '<svg class="fits__icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true"><path d="M8 3h8l-1 5H9z"/><rect x="6" y="8" width="12" height="13"/><path d="M12 12v4"/></svg>',
+  milk: '<svg class="fits__icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true"><path d="M9 3h6v3l2 4v11H7V10l2-4z"/><path d="M7 13h10"/></svg>',
+  taste: '<svg class="fits__icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true"><ellipse cx="12" cy="12" rx="6" ry="9" transform="rotate(35 12 12)"/><path d="M8.5 17.5c3.5-3 3.5-8 7-11"/></svg>',
+  now: '<svg class="fits__icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true"><path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M16 10.5h1.5a2.5 2.5 0 0 1 0 5H16"/></svg>'
+};
+const BAG_ICON = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true"><path d="M7 3h10l1.5 4v14h-13V7z"/><path d="M5.5 7h13"/><rect x="9" y="11" width="6" height="5"/></svg>';
+const TICK_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const GO_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>';
+
 const money = (n) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`;
 
-function factRows(c) {
-  const [process, meaning] = PROCESS[c.process];
-  const rows = [
-    ['TASTES LIKE', c.notes],
-    ['FROM', c.from],
-    ['FERMENTED', process, c.processNote || meaning],
-    ['ROASTED FOR', c.roast],
-    ['PRICE', `About ${money(c.price)}`, `For ${c.size}`]
-  ];
-  return rows.map(([k, v, note]) =>
-    `<div class="buy__row"><dt>${k}</dt><dd>${v}${note ? `<span>${note}</span>` : ''}</dd></div>`).join('');
+function renderFits(fits) {
+  fitsList.innerHTML = fits.map(f => `<li class="fits__item">${FITS_ICONS[f.id]}<div><h3 class="fits__title">${f.title}</h3><p class="fits__text">${f.text}</p></div></li>`).join('');
 }
 
-function renderOthers(others) {
-  otherCards.innerHTML = others.map(({ coffee: c, how }) => `
-    <details class="fold">
-      <summary><span class="fold__label">${c.name}<span>${how}. ${c.roaster}</span></span></summary>
-      <dl class="buy__list">${factRows(c)}</dl>
-      <a class="fold__link" href="${c.url}" target="_blank" rel="noopener noreferrer" data-coffee="${c.id}">See it at ${c.roaster} →</a>
-    </details>`).join('');
+function renderMatches(result) {
+  const cards = [{ coffee: result.main, how: 'Closest to what you asked for' }, ...result.others];
+  matchesList.innerHTML = cards.map(({ coffee: c, how }, i) => `
+    <article class="match${i === 0 ? ' match--best' : ''}" aria-labelledby="match-title-${i}">
+      <div class="match__top">
+        <div class="match__img">${BAG_ICON}</div>
+        <div class="match__head">
+          <p class="mono match__tag">${['BEST MATCH', 'TRY NEXT', 'ALSO GOOD'][i]}</p>
+          <p class="mono match__source">${`${c.roaster} · ${c.town || 'Melbourne'}`.toUpperCase()}</p>
+          <h3 class="match__title" id="match-title-${i}">${c.name}</h3>
+          <p class="match__notes">${c.notes}</p>
+        </div>
+      </div>
+      <dl class="match__spec">
+        <div><dt>ROAST</dt><dd>${LEVEL_WORDS[c.level]}</dd></div>
+        <div><dt>PROCESS</dt><dd>${PROCESS[c.process][0]}</dd></div>
+        <div><dt>PRICE</dt><dd>About ${money(c.price)}<span>${c.size}</span></dd></div>
+      </dl>
+      <p class="match__why">${TICK_ICON}<span>${how}. ${/^An? /.test(c.from) ? c.from : `From ${c.from}`}.</span></p>
+      <a class="match__cta" href="${c.url}" target="_blank" rel="noopener noreferrer" data-coffee="${c.id}" data-match="${i}">See it at ${c.roaster}${GO_ICON}</a>
+    </article>`).join('');
 }
 
-resultView.addEventListener('click', (e) => {
+function renderTradeOffs(list) {
+  conflictsSection.hidden = list.length === 0;
+  conflictsList.innerHTML = list.map(t => `
+    <li class="conflict">
+      <p class="conflict__vs mono">
+        <span class="conflict__side">${t.a[0]}<b>${t.a[1]}</b></span>
+        <span class="conflict__x" aria-hidden="true">≠</span>
+        <span class="conflict__side">${t.b[0]}<b>${t.b[1]}</b></span>
+      </p>
+      <div class="conflict__body">
+        <h3 class="conflict__title">${t.title}</h3>
+        <p class="conflict__text">${t.text}</p>
+      </div>
+      <p class="conflict__fix"><span class="mono">TO UNLOCK IT</span>${t.fix}</p>
+    </li>`).join('');
+}
+
+matchesList.addEventListener('click', (e) => {
   const link = e.target.closest('[data-coffee]');
-  if (link) logFunnelEvent('roaster_click', { coffee: link.dataset.coffee, main: link === matchLink });
+  if (link) logFunnelEvent('roaster_click', { coffee: link.dataset.coffee, main: link.dataset.match === '0' });
 });
 
 function finishQuiz() {
@@ -632,24 +667,24 @@ function finishQuiz() {
   const c = result.main;
   lastResult = result;
 
-  styleTitle.textContent = c.name;
-  matchRoaster.textContent = `Roasted in ${c.town || 'Melbourne'} by ${c.roaster}`;
-  matchWhy.textContent = result.why;
-  matchFacts.innerHTML = factRows(c);
-  matchLink.href = c.url;
-  matchLink.dataset.coffee = c.id;
-  matchLink.textContent = `See it at ${c.roaster}`;
-  matchTag.textContent = recap(answers, result.setup);
+  styleTitle.textContent = result.style.name;
+  styleDesc.textContent = result.style.line;
+  styleAdjusted.hidden = !result.adjusted;
+  specSetup.textContent = setupLine(answers, result.setup);
+  specMilk.textContent = { black: 'Black', sometimes: 'Sometimes', always: 'Always' }[answers.milk] || 'Not sure';
+  specTaste.textContent = answers.flavour ? labelFor('flavour', answers.flavour) : 'Not sure';
+
+  renderFits(result.fits);
+  renderMatches(result);
+  renderTradeOffs(result.tradeOffs);
   brewHeading.textContent = brewTitle(answers);
-  renderOthers(result.others);
-  othersHeading.textContent = result.others.length > 1 ? 'Two more worth a look' : 'One more worth a look';
   brewTips.textContent = brewTip(c, answers, result.setup);
 
   notifyStyleField.value = answers.flavour || 'balanced';
   notifyStatus.textContent = 'NO SPAM. UNSUBSCRIBE ANYTIME.';
   shareStatus.textContent = '';
   shareBtn.dataset.shareUrl = `${location.origin}${location.pathname}`;
-  shareBtn.dataset.shareText = `Brewlio matched me with ${c.name} by ${c.roaster}. What would you get?`;
+  shareBtn.dataset.shareText = `My coffee style is ${result.style.name}. Brewlio matched me with ${c.name} by ${c.roaster}. What would you get?`;
 
   quizHeader.hidden = true;
   quizView.hidden = true;
@@ -665,6 +700,7 @@ function finishQuiz() {
   logFunnelEvent('complete', {
     coffee: c.id,
     others: result.others.map(o => o.coffee.id),
+    style: result.style.name,
     answers_v8: given
   }, {
     duration_ms: Math.max(0, nowMs() - quizStartMs),

@@ -18,7 +18,7 @@ All pages share `brewlio.css`. `Assets/heroimage.jpg` is the Open Graph/Twitter 
 
 1. Seven questions, one per screen: brew method, grinder type, milk, flavour, tang, fermentation style and what's wrong with their coffee now.
 2. For an electric or hand grinder, it also asks how good it is, with examples. Basic ones don't get very light roasts. If it isn't made for espresso, it says so and offers a filter coffee or espresso beans ground by the roaster. Anyone who picked their gear on the cheat sheet skips the gear questions.
-3. The result is one coffee, with two alternatives folded away.
+3. The result is a coffee style, why it fits, three real coffees (one best match), any trade-offs, and the water temperature.
 
 We aren't affiliated with any roaster. Prices and stock can change.
 

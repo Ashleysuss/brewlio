@@ -149,48 +149,67 @@ function matchCoffee(a) {
   add(good);
   if (!others.length) add(best('gear', 'notDark', 'someMilk', 'taste', 'notWild'));
   if (!others.length) add(best('gear', 'notDark', 'someMilk', 'notWild'));
-  return { setup: s, main, why: whyFor(main, a, s, others.map(o => o.coffee)), others };
+  return {
+    setup: s, main, others,
+    style: styleFor(main, a, s),
+    fits: fitsFor(main, a, s, others.map(o => o.coffee)),
+    tradeOffs: tradeOffsFor(main, a, s),
+    adjusted: isDarker(main, a, s) || Boolean(a.flavour && main.taste[a.flavour] < 2)
+  };
 }
 
 /* ---------- Words ---------- */
 
 const FLAVOUR_WORDS = { chocolate: 'chocolate and nuts', fruity: 'juicy fruit', clean: 'something clean and tea-like', balanced: 'something balanced', bold: 'something rich and heavy' };
 
-// Three sentences or so: their taste, what their gear or milk changes, then their coffee now.
-function whyFor(c, a, s, others = []) {
-  const out = [];
-  const fit = a.flavour ? c.taste[a.flavour] : 0;
-  if (!a.flavour) out.push("You skipped the taste question, so here's an easy all-rounder.");
-  else if (fit >= 3) out.push(`You wanted ${FLAVOUR_WORDS[a.flavour]}, and that's what this is.`);
-  else if (fit === 2) out.push(`You wanted ${FLAVOUR_WORDS[a.flavour]}. This is the closest match for your setup.`);
-  else out.push(`You wanted ${FLAVOUR_WORDS[a.flavour]}. That's a tough ask for your setup, so this is as close as we'd trust.`);
+// "Why it fits you": their gear, their milk, their taste, then their coffee now.
+function fitsFor(c, a, s, others) {
+  return [
+    ['gear', 'Your gear', gearLine(c, a, s)],
+    ['milk', 'Your milk', milkLine(c, a)],
+    ['taste', 'Your taste', tasteLine(c, a, others)],
+    ['now', 'Your coffee now', aboutNow(c, a.problem)]
+  ].filter(f => f[2]).map(([id, title, text]) => ({ id, title, text }));
+}
 
-  const milky = a.milk === 'always';
-  const grindFor = `Ask ${c.roaster} to grind it for ${s.espresso ? 'espresso' : a.brew === 'body' ? 'your plunger or moka pot' : 'filter'}.`;
-  if (s.unsure) out.push('First, check your grinder is made for espresso.');
-  else if (s.swapped) out.push(`Your ${s.grinder ? s.grinder.name : 'grinder'} is made for filter, so this suits it.`);
-  else if (s.dual) out.push(`Use a dual wall basket, the forgiving kind, because ${s.grinder ? `the ${s.grinder.name}` : 'your grinder'} can be too coarse for others.`);
-  else if (s.ground && s.espresso && wantsLight(a) && fit >= 2) out.push(`You can't adjust coffee that's already ground, so we've gone a little darker. ${grindFor}`);
-  else if (s.ground) out.push(grindFor);
-  else if (s.ease >= 1 && wantsLight(a) && !milky && (s.espresso ? s.ease >= 2 : true)) out.push(s.espresso ? `Very light espresso is hard to get right on your ${s.limit === 'machine' ? s.machine.name : s.grinder ? s.grinder.name : 'grinder'}, so this one sits a little darker.` : s.type === 'hand' && a.level !== 'unsure' ? 'Very light beans are hard work on a basic hand grinder, so this one sits a little darker.' : 'Very light coffee needs an even grind, so this one sits a little darker.');
-  if (s.style === 'filter' && c.roast.startsWith('Espresso,')) out.push("It's an espresso roast, but it makes a big, heavy filter too.");
+const gearName = (s) => s.limit === 'machine' && s.machine ? s.machine.name : s.grinder ? s.grinder.name : 'grinder';
+const isDarker = (c, a, s) => wantsLight(a) && (s.espresso ? s.ease >= 2 : s.ease >= 1 && !s.ground);
+
+function gearLine(c, a, s) {
+  const ask = `Ask ${c.roaster} to grind it for ${s.espresso ? 'espresso' : a.brew === 'body' ? 'your plunger or moka pot' : 'filter'}.`;
+  if (s.unsure) return 'First, check your grinder is made for espresso.';
+  if (s.swapped) return `Your ${s.grinder ? s.grinder.name : 'grinder'} is made for filter, so this suits it.`;
+  if (s.dual) return `Use a dual wall basket, the forgiving kind, because ${s.grinder ? `the ${s.grinder.name}` : 'your grinder'} can be too coarse for others.`;
+  if (s.ground) return isDarker(c, a, s) ? `You can't adjust coffee that's already ground, so we've gone a little darker. ${ask}` : ask;
+  if (isDarker(c, a, s)) {
+    if (s.espresso) return `Very light espresso is hard to get right on your ${gearName(s)}, so this one sits a little darker.`;
+    return s.type === 'hand' && a.level !== 'unsure' ? 'Very light beans are hard work on a basic hand grinder, so this one sits a little darker.' : 'Very light coffee needs an even grind, so this one sits a little darker.';
+  }
+  if (c.level >= 3) {
+    const dark = s.grinder ? s.grinder.dark : '';
+    if (s.type === 'builtin' && s.espresso) return 'Built-in grinders can clog on oily beans, so brush yours out often.';
+    if (dark === 'Clean often') return `Your ${s.grinder.name} can clog on oily beans, so brush it out often.`;
+    if (dark === 'Not ideal') return `Your ${s.grinder.name} is better at lighter coffee, but this will still work.`;
+  }
+  const kind = c.level <= 1 ? 'a lighter roast like this' : c.level === 2 ? 'a medium roast like this' : 'a darker roast like this';
+  return `Your ${gearName(s)} can handle ${kind}.`;
+}
+
+function milkLine(c, a) {
+  if (a.milk === 'always') return c.milk >= 3 ? 'It holds its own in milk.' : c.milk >= 2 ? 'It still comes through in milk.' : 'Milk will hide some of it, so try one black.';
+  if (a.milk === 'sometimes') return c.milk >= 2 ? 'It works black or with milk.' : "It's better black, but fine with a little milk.";
+  return a.milk === 'black' ? 'It tastes good on its own, no milk needed.' : '';
+}
+
+function tasteLine(c, a, others) {
+  if (!a.flavour) return "You skipped the taste question, so here's an easy all-rounder.";
+  const fit = c.taste[a.flavour];
+  const out = [`You wanted ${FLAVOUR_WORDS[a.flavour]}${fit >= 3 ? ", and that's what this is." : fit === 2 ? '. This is the closest match for your setup.' : ". That's a tough ask for your setup, so this is as close as we'd trust."}`];
   if (a.funk === 'wild' && funkOf(c) < 2) out.push('Nothing wild suits your setup and taste, so this is the closest sensible one.');
   if (a.funk === 'fruity' && c.process === 'mixed') out.push('Part of the blend is natural, so you get some of that fruity sweetness.');
-  else if (a.funk === 'fruity' && funkOf(c) !== 1 && others.some(o => funkOf(o) === 1)) out.push("It isn't a natural or honey coffee, but it fits you better. There's one of those below.");
+  else if (a.funk === 'fruity' && funkOf(c) !== 1 && others.some(o => funkOf(o) === 1)) out.push("It isn't a natural or honey coffee, but there's one below.");
   if (a.funk === 'classic' && funkOf(c) === 1) out.push("It isn't washed, but it's the best fit for everything else you told us.");
-  if (c.level >= 3) {
-    const dark = s.grinder && !s.ground ? s.grinder.dark : '';
-    if (s.type === 'builtin' && s.espresso) out.push('Built-in grinders can clog on oily beans, so brush yours out often.');
-    else if (dark === 'Clean often') out.push(`Your ${s.grinder.name} can clog on oily beans, so brush it out often.`);
-    else if (dark === 'Best' && a.flavour === 'bold') out.push(`Your ${s.grinder.name} is a great match for dark roasts.`);
-    else if (dark === 'Not ideal' && a.flavour === 'bold') out.push(`Your ${s.grinder.name} is better at lighter coffee, but this will still work.`);
-  }
-  if (milky && wantsLight(a)) out.push(c.milk >= 2 ? 'Milk hides delicate flavours, so we picked one that still comes through.' : 'Milk will hide some of it, so try one black.');
-
-  const now = aboutNow(c, a.problem);
-  if (now) out.push(now);
-  if (milky && !wantsLight(a) && c.milk >= 3) out.push('It holds its own in milk.');
-  return out.slice(0, 3).join(' ');
+  return out.join(' ');
 }
 
 // Speaks to the cup they're drinking today, and only claims what's true of this coffee.
@@ -225,6 +244,50 @@ const PROCESS = {
   unknown: ['Not fully listed', "The roaster doesn't say for every bean in the blend."]
 };
 
+/* ---------- Their style: a name for what they'll be drinking ---------- */
+
+const LEVEL_WORDS = ['Light', 'Medium-light', 'Medium', 'Medium-dark', 'Dark'];
+
+// Named after the coffee their setup can actually make, not only the flavour they picked.
+function styleFor(c, a, s) {
+  const light = c.level <= 1;
+  const dark = c.level >= 3;
+  if (funkOf(c) === 2) return { name: 'Wild & funky', line: 'Big, boozy fruit from a wilder fermentation.' };
+  if (a.flavour === 'fruity') {
+    return light ? { name: 'Juicy fruit', line: 'Bright cups with clear, ripe fruit.' }
+      : { name: 'Sweet & fruity', line: 'Fruit-forward and sweet, without the sharp edge.' };
+  }
+  if (a.flavour === 'clean') {
+    return light ? { name: 'Clean & tea-like', line: 'Light, clear and delicate.' }
+      : { name: 'Clean & sweet', line: 'Clear and easy-going, with a bit more sweetness.' };
+  }
+  if (a.flavour === 'chocolate') return { name: 'Choc, nut & caramel', line: dark ? 'Rich, sweet and comforting.' : 'Sweet and comforting, without the roasty bite.' };
+  if (a.flavour === 'bold') return { name: 'Rich & heavy', line: dark ? 'Big body, low tang and plenty of roast.' : 'Fuller and sweeter, without going burnt.' };
+  return { name: 'Balanced & sweet', line: 'Sweet, steady and hard to get wrong.' };
+}
+
+/* ---------- Trade-offs: where their taste and setup clash ---------- */
+// a and b are the two things that clash. fix is what would unlock the first one.
+
+function tradeOffsFor(c, a, s) {
+  const out = [];
+  const likes = ['YOU LIKE', { fruity: 'Juicy fruit', clean: 'Clean & tea-like' }[a.flavour]];
+  const grinder = ['YOUR GRINDER', s.grinder ? s.grinder.name : { ground: 'Bought ground', blade: 'Blade', builtin: 'Built in', hand: 'Hand', electric: 'Electric' }[s.type] || 'Bought ground'];
+  const espresso = ['YOU BREW', 'Espresso'];
+  if (s.espresso && s.ground) {
+    if (s.type === 'blade') out.push({ a: espresso, b: grinder, title: "Blade grinders can't do espresso", text: 'Buy it ground for espresso until you upgrade.', fix: 'A burr grinder made for espresso.' });
+    else if (s.type === 'ground' || !s.type) out.push({ a: espresso, b: grinder, title: 'Ready-ground struggles as espresso', text: "It goes stale fast, and you can't adjust it. Buy small bags.", fix: 'A burr grinder made for espresso.' });
+    else out.push({ a: espresso, b: grinder, title: 'That grinder is better at filter', text: 'Buy your espresso beans ground, and keep the grinder for filter.', fix: 'A grinder made for espresso.' });
+  } else if (isDarker(c, a, s) && a.level !== 'unsure') {
+    if (!s.espresso) out.push({ a: likes, b: grinder, title: 'Very light coffee needs an even grind', text: "So we've gone a little darker.", fix: 'A better grinder. The cheat sheet has them sorted by level.' });
+    else if (s.limit === 'machine') out.push({ a: likes, b: ['YOUR MACHINE', s.machine.name], title: 'Light espresso needs steadier gear', text: "So we've gone a little darker.", fix: s.machine.builtin ? 'A separate grinder that goes finer.' : 'A machine that lets you set the temperature.' });
+    else out.push({ a: likes, b: grinder, title: 'Light espresso needs a better grinder', text: "So we've gone a little darker.", fix: `A more precise grinder, like a ${s.type === 'hand' ? 'Kingrinder K6 or 1Zpresso J-Ultra' : 'DF64 or Niche Zero'}.` });
+  }
+  if (a.milk === 'always' && wantsLight(a)) out.push({ a: likes, b: ['YOU DRINK', 'Always with milk'], title: 'Milk drowns delicate coffee', text: c.milk >= 2 ? "So we've picked one that still comes through." : 'So this one will get a little lost.', fix: 'Keep a lighter bag for black cups.' });
+  if (a.flavour === 'clean' && s.style === 'body') out.push({ a: likes, b: ['YOU BREW', 'Plunger or moka pot'], title: 'Plungers and moka pots add body', text: 'Expect a heavier cup than filter.', fix: 'A paper filter, like a pour-over or AeroPress.' });
+  return out;
+}
+
 const BREW_TITLES = { sour: 'Fixing the sourness', bitter: 'Fixing the bitterness', weak: 'Fixing the weakness', different: 'Getting the same cup twice' };
 const brewTitle = (a) => BREW_TITLES[a.problem] || 'Get the water right';
 
@@ -251,12 +314,11 @@ function brewTip(c, a, s) {
   return `${start} ${fix}`;
 }
 
-// A short recap of their setup, so the result is clearly theirs.
-function recap(a, s) {
+// Their setup in a few words, for the style card.
+function setupLine(a, s) {
   const grinder = s.grinder ? s.grinder.name : { ground: 'Bought ground', builtin: 'Built-in grinder', electric: 'Electric grinder', hand: 'Hand grinder', blade: 'Blade grinder' }[a.grinder];
-  const milk = { black: 'Black', sometimes: 'Sometimes milk', always: 'Milk' }[a.milk];
-  const brew = s.machine ? s.machine.name : s.espresso ? 'Espresso' : s.style === 'body' ? 'Plunger or moka' : 'Filter';
-  return ['For you: ' + brew, grinder, milk].filter(Boolean).join(' · ').toUpperCase();
+  const brew = s.machine ? s.machine.name : { espresso: 'Espresso', body: 'Plunger or moka' }[s.style] || 'Filter';
+  return [brew, grinder].filter(Boolean).join(' · ');
 }
 
-if (typeof module !== 'undefined') module.exports = { matchCoffee, isMismatch, setupOf, brewTip, brewTitle, recap, PROCESS };
+if (typeof module !== 'undefined') module.exports = { matchCoffee, isMismatch, setupOf, brewTip, brewTitle, setupLine, PROCESS, LEVEL_WORDS };

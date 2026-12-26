@@ -79,9 +79,10 @@
   <div class="wrap site-header__inner">
     <a class="brand" href="index.html">Brewlio</a>
     <nav class="nav" aria-label="Main">
-      <a class="nav__secondary" href="cheat-sheet.html">CHEAT SHEET</a>
-      <a href="#roasters">FOR ROASTERS<span class="mobile-only" aria-hidden="true">&nbsp;→</span></a>
-      <a class="btn btn--ink btn--sm nav__cta" href="quiz.html">FIND MY BEANS →</a>
+      <a class="nav__secondary" href="index.html#how">HOW IT WORKS</a>
+      <a href="cheat-sheet.html">CHEAT SHEET</a>
+      <a href="index.html#roasters"><span class="desktop-only">FOR </span>ROASTERS</a>
+      <a class="btn btn--ink btn--sm nav__cta" href="quiz.html">FIND MY COFFEE →</a>
     </nav>
   </div>
 </header>
@@ -90,9 +91,10 @@
   <section class="hero" aria-labelledby="hero-title">
     <div class="wrap hero__inner">
       <div class="hero__copy">
+        <p class="mono muted">[ EQUIPMENT-AWARE COFFEE MATCHING ]</p>
         <h1 class="display display--hero" id="hero-title">Coffee that fits your setup.</h1>
-        <p class="lede">Seven questions about your gear, your taste and what's wrong with your coffee now. Then one good bag from a roaster in or around Melbourne.</p>
-        <p class="hero__promise">No sign-up. No paywall. Just honest recommendations.</p>
+        <p class="lede">Tell us your gear and taste. We'll find you a coffee that suits both.</p>
+        <p class="mono muted hero__meta">NO SIGN-UP · NO PAYWALL · ABOUT A MINUTE</p>
         <noscript>
           <p class="mono muted">JavaScript is off — the quiz needs JavaScript to run.</p>
         </noscript>
@@ -101,26 +103,79 @@
       <div class="q-card" role="group" aria-labelledby="q1-title">
         <div class="bar mono"><span>QUESTION 1 OF 7</span><span>~ 1 MIN</span></div>
         <h2 class="q-card__title" id="q1-title">How do you mostly brew?</h2>
-        <div class="rows">
-          <a class="row" href="quiz.html?brew=espresso"><span class="row__label">Espresso machine</span><span class="row__arrow" aria-hidden="true">→</span></a>
-          <a class="row" href="quiz.html?brew=manual"><span class="row__label">Pour-over or AeroPress</span><span class="row__arrow" aria-hidden="true">→</span></a>
-          <a class="row" href="quiz.html?brew=body"><span class="row__label">Plunger or moka pot</span><span class="row__arrow" aria-hidden="true">→</span></a>
-          <a class="row" href="quiz.html?brew=batch"><span class="row__label">Filter machine</span><span class="row__arrow" aria-hidden="true">→</span></a>
+        <div class="q-card__grid">
+          <a class="q-tile" href="quiz.html?brew=espresso">
+            <span class="q-tile__top">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true"><path d="M4 10h12v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5v-4z"/><path d="M16 11.5h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3.5c-.8 1 .8 2 0 3"/><path d="M12 3.5c-.8 1 .8 2 0 3"/></svg>
+            </span>
+            <span class="q-tile__label">Espresso machine</span>
+          </a>
+          <a class="q-tile" href="quiz.html?brew=manual">
+            <span class="q-tile__top">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true"><path d="M4 5h16l-6 7h-4z"/><path d="M12 12v2"/><path d="M7 21h10l-1.2-7H8.2z"/></svg>
+            </span>
+            <span class="q-tile__label">Pour-over or AeroPress</span>
+          </a>
+          <a class="q-tile" href="quiz.html?brew=body">
+            <span class="q-tile__top">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true"><rect x="5" y="8" width="11" height="13"/><path d="M10.5 3v10"/><path d="M7.5 3h6"/><path d="M16 11h2.5v6H16"/></svg>
+            </span>
+            <span class="q-tile__label">Plunger or moka pot</span>
+          </a>
+          <a class="q-tile" href="quiz.html?brew=batch">
+            <span class="q-tile__top">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true"><rect x="4" y="3" width="16" height="5"/><path d="M10 8v2.5h4V8"/><path d="M6.5 13h11l-1.2 8H7.7z"/></svg>
+            </span>
+            <span class="q-tile__label">Filter machine</span>
+          </a>
         </div>
+        <p class="q-card__foot mono"><span class="mobile-only">NO SIGN-UP · NO PAYWALL · TAP TO START</span><span class="desktop-only">TAP AN ANSWER TO START</span></p>
       </div>
     </div>
   </section>
 
-  <section class="wrap sheet-intro" aria-labelledby="sheet-title">
-    <h2 class="display display--md" id="sheet-title">The cheat sheet</h2>
-    <dl class="buy buy__list sheet-intro__list">
-      <div class="buy__row"><dt>NO GRINDER</dt><dd>Medium or darker<span>Buy small bags, ground for how you brew</span></dd></div>
-      <div class="buy__row"><dt>BUILT-IN</dt><dd>Medium to medium-dark<span>Very oily beans can clog it</span></dd></div>
-      <div class="buy__row"><dt>ELECTRIC</dt><dd>Medium for espresso, light for filter<span>Check it goes fine enough for espresso</span></dd></div>
-      <div class="buy__row"><dt>HAND</dt><dd>Depends how good it is<span>Basic ones struggle with very light roasts</span></dd></div>
-    </dl>
-    <a class="btn btn--outline btn--block" href="cheat-sheet.html">Pick your grinder and machine <span class="row__arrow" aria-hidden="true">→</span></a>
+  <section class="how wrap" id="how" aria-labelledby="how-title">
+    <div class="section-head">
+      <h2 class="display display--lg" id="how-title">How it works</h2>
+    </div>
+    <ol class="steps">
+      <li class="step">
+        <span class="step__num" aria-hidden="true">01</span>
+        <div>
+          <h3 class="step__title">Your gear</h3>
+          <p class="step__text">Your grinder and brewer change what tastes good.</p>
+        </div>
+      </li>
+      <li class="step">
+        <span class="step__num" aria-hidden="true">02</span>
+        <div>
+          <h3 class="step__title">Your taste</h3>
+          <p class="step__text">Milk or black, and the flavours you actually like.</p>
+        </div>
+      </li>
+      <li class="step">
+        <span class="step__num" aria-hidden="true">03</span>
+        <div>
+          <h3 class="step__title">Your coffee</h3>
+          <p class="step__text">One good bag to start with, and two more to try.</p>
+        </div>
+      </li>
+    </ol>
   </section>
+
+  <div class="wrap rule-wrap">
+    <section class="rule" aria-labelledby="rule-title">
+      <div class="rule__copy">
+        <h2 class="display display--rule" id="rule-title">Fit-first. Never pay-to-play.</h2>
+      </div>
+      <div class="rule__action">
+        <p class="rule__text">Matches are based on your setup and taste, not on who pays. We're not affiliated with any roaster.</p>
+        <a class="btn btn--ink btn--block" href="quiz.html">Find my coffee
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+    </section>
+  </div>
 </main>
 
 <footer class="site-footer" id="roasters">

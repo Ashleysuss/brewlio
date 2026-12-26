@@ -63,7 +63,10 @@
 <header class="site-header" id="resultHeader" hidden>
   <div class="wrap site-header__inner">
     <a class="brand" href="index.html">Brewlio</a>
-    <a class="mono quiz-top__exit" href="quiz.html" id="retakeLink">RETAKE QUIZ</a>
+    <nav class="nav" aria-label="Main">
+      <a href="cheat-sheet.html">CHEAT SHEET</a>
+      <a href="quiz.html" id="retakeLink">RETAKE QUIZ</a>
+    </nav>
   </div>
 </header>
 
@@ -104,7 +107,7 @@
               <div class="build__row"><dt>MILK</dt><dd id="buildMilk" class="is-empty">—</dd></div>
               <div class="build__row"><dt>TASTE</dt><dd id="buildTaste" class="is-empty">—</dd></div>
             </dl>
-            <p class="mono build__foot">NEXT: ONE COFFEE THAT FITS</p>
+            <p class="mono build__foot">NEXT: YOUR COFFEE STYLE + WHY IT FITS</p>
           </aside>
         </div>
       </div>
@@ -112,45 +115,76 @@
   </div>
 
   <div id="resultView" class="result" hidden>
-    <section class="result__main" aria-labelledby="styleTitle">
-      <p class="mono tag" id="matchTag"></p>
-      <h1 class="display display--style" id="styleTitle"></h1>
-      <p class="result__roaster" id="matchRoaster"></p>
-      <p class="lede" id="matchWhy"></p>
-      <dl class="buy buy__list" id="matchFacts"></dl>
-      <a class="btn btn--accent btn--block btn--center" id="matchLink" href="#" target="_blank" rel="noopener noreferrer"></a>
-      <p class="result__honest">We're not affiliated with any of these roasters, and nobody pays us for this. Prices may change and bags sell out.</p>
+    <div class="result__row">
+      <section class="style-card" aria-labelledby="style-title">
+        <div class="bar mono"><span>YOUR COFFEE STYLE</span><span class="bar__flag" id="styleAdjusted" hidden>ADJUSTED FOR YOUR SETUP</span></div>
+        <div class="style-card__body">
+          <h1 class="display display--style" id="styleTitle"></h1>
+          <p class="style-card__desc" id="styleDesc"></p>
+        </div>
+        <dl class="spec">
+          <div class="spec__row"><dt>SETUP</dt><dd id="specSetup"></dd></div>
+          <div class="spec__row"><dt>MILK</dt><dd id="specMilk"></dd></div>
+          <div class="spec__row"><dt>TASTE</dt><dd id="specTaste"></dd></div>
+        </dl>
+        <a class="btn btn--accent btn--block btn--center share" href="#matches">See my coffees
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 5v14"/><path d="M6 13l6 6 6-6"/></svg>
+        </a>
+        <button type="button" class="btn btn--quiet btn--block btn--center" id="shareBtn">Share my style</button>
+        <p class="mono muted share-status" id="shareStatus" role="status" aria-live="polite"></p>
+      </section>
+
+      <section aria-labelledby="fits-title">
+        <div class="section-head">
+          <h2 class="display display--md" id="fits-title">Why it fits you</h2>
+        </div>
+        <ul class="fits" id="fitsList"></ul>
+      </section>
+    </div>
+
+    <section id="matches" aria-labelledby="matches-title">
+      <div class="section-head matches-head">
+        <div class="matches-head__title">
+          <h2 class="display display--md" id="matches-title">Your matches</h2>
+        </div>
+        <p class="matches-head__note">Real bags from roasters in or around Melbourne. We're not affiliated with any of them, and nobody pays us.</p>
+      </div>
+      <div class="matches" id="matchesList"></div>
+      <p class="result__honest" style="padding-top:16px">Prices may change and bags sell out. The roast level is our read of each bag.</p>
     </section>
 
-    <div class="result__more">
-      <section aria-labelledby="others-title">
-        <h2 class="picker__label" id="others-title">Two more worth a look</h2>
-        <div class="folds" id="otherCards"></div>
-      </section>
-
-      <section aria-labelledby="brew-title">
-        <h2 class="picker__label" id="brew-title">Get the water right</h2>
-        <p class="result__brew" id="brewTips"></p>
-        <a class="result__link" href="cheat-sheet.html#debug">More fixes in coffee debugging →</a>
-      </section>
-
-      <section class="notify" id="notify" aria-labelledby="notifyTitle">
-        <h2 class="notify__title" id="notifyTitle">Our own beans are coming</h2>
-        <p class="notify__text">There's nothing to buy yet. If you'd like one email when there's a bag that fits you, leave it here. If not, enjoy your coffee.</p>
-        <form class="notify__form" id="notifyForm">
-          <label class="visually-hidden" for="notify-email">Email</label>
-          <input class="notify__input" id="notify-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
-          <input type="hidden" name="style" id="notifyStyleField">
-          <button class="btn btn--ink btn--center" type="submit">Tell me</button>
-        </form>
-        <p class="mono notify__fine" id="notifyStatus" role="status" aria-live="polite">NO SPAM. UNSUBSCRIBE ANYTIME.</p>
-      </section>
-
-      <div>
-        <button type="button" class="btn btn--outline btn--block btn--center" id="shareBtn">Share my match</button>
-        <p class="mono muted share-status" id="shareStatus" role="status" aria-live="polite"></p>
+    <section id="conflictsSection" hidden aria-labelledby="conflicts-title">
+      <div class="section-head matches-head">
+        <h2 class="display display--md" id="conflicts-title">Trade-offs</h2>
+        <p class="matches-head__note">Where your taste and setup clash, and how to fix it.</p>
       </div>
-    </div>
+      <ul class="conflicts" id="conflictsList"></ul>
+    </section>
+
+    <section aria-labelledby="brew-title">
+      <div class="section-head">
+        <h2 class="display display--md" id="brew-title">Get the water right</h2>
+      </div>
+      <p class="result__brew" id="brewTips"></p>
+      <a class="result__link" href="cheat-sheet.html#debug">More fixes in coffee debugging →</a>
+    </section>
+
+    <section class="notify" id="notify" aria-labelledby="notify-title">
+      <div class="notify__copy">
+        <p class="mono notify__label">COMING SOON</p>
+        <h2 class="display display--sm" id="notify-title">Our own beans are coming</h2>
+        <p class="notify__text">There's nothing to buy yet. If you'd like one email when there's a bag that fits you, leave it here. If not, enjoy your coffee.</p>
+      </div>
+      <form class="notify__form" id="notifyForm">
+        <div class="notify__field">
+          <label class="mono" for="notify-email">EMAIL</label>
+          <input class="notify__input" id="notify-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+        </div>
+        <input type="hidden" name="style" id="notifyStyleField">
+        <button class="btn btn--accent btn--block btn--center" type="submit">Tell me</button>
+        <p class="mono notify__fine" id="notifyStatus" role="status" aria-live="polite">NO SPAM. UNSUBSCRIBE ANYTIME.</p>
+      </form>
+    </section>
   </div>
 </main>
 
