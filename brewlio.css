@@ -289,7 +289,7 @@ h1, h2, h3, p, ol, ul, dl, dd { margin: 0; }
 .site-footer__inner { display: grid; gap: 24px; padding-block: 28px 36px; }
 .site-footer__pitch { display: flex; flex-direction: column; gap: 8px; }
 .site-footer__pitch p { color: var(--muted); max-width: 34em; }
-.site-footer__email { align-self: flex-start; padding-block: 8px; color: var(--muted); font-size: 16px; }
+.site-footer__email { align-self: flex-start; margin-top: -12px; padding-block: 8px; color: var(--muted); font-size: 16px; }
 .site-footer__meta {
   display: flex; justify-content: space-between; align-items: center; gap: 16px;
   padding-top: 16px; border-top: var(--hair); color: var(--muted);
