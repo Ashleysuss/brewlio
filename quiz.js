@@ -427,7 +427,10 @@ window.addEventListener('resize', () => {
   clearTimeout(fitTimer);
   fitTimer = setTimeout(() => {
     fitQuizToScreen();
-    if (!resultView.hidden) fitText(styleTitle, 32);
+    if (!resultView.hidden) {
+      fitText(styleTitle, 32);
+      fitText(document.getElementById('bag-title'), 28);
+    }
   }, 150);
 });
 // Web fonts change text size once loaded, so measure again then.
@@ -582,66 +585,100 @@ skipBtn.addEventListener('click', () => {
 
 let lastResult = null;
 
+// Turn this on only once an email service is sending the matches. Until then the box
+// offers the waitlist for our own beans, so we never promise an email we can't send.
+const MATCH_EMAILS_ON = false;
+
 const styleTitle = document.getElementById('styleTitle');
 const styleDesc = document.getElementById('styleDesc');
 const styleAdjusted = document.getElementById('styleAdjusted');
 const specSetup = document.getElementById('specSetup');
-const specMilk = document.getElementById('specMilk');
-const specTaste = document.getElementById('specTaste');
 const fitsList = document.getElementById('fitsList');
+const bestMatch = document.getElementById('bestMatch');
 const matchesList = document.getElementById('matchesList');
+const matchesTitle = document.getElementById('matches-title');
+const fermentList = document.getElementById('fermentList');
 const conflictsSection = document.getElementById('conflictsSection');
 const conflictsList = document.getElementById('conflictsList');
+const conflictsCount = document.getElementById('conflictsCount');
 const brewHeading = document.getElementById('brew-title');
 const brewTips = document.getElementById('brewTips');
 const shareBtn = document.getElementById('shareBtn');
 const shareStatus = document.getElementById('shareStatus');
 const notifyForm = document.getElementById('notifyForm');
 const notifyStatus = document.getElementById('notifyStatus');
-const notifyStyleField = document.getElementById('notifyStyleField');
+const notifyMonthly = document.getElementById('notifyMonthly');
 const retakeLink = document.getElementById('retakeLink');
 
-const FITS_ICONS = {
-  gear: '<svg class="fits__icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true"><path d="M8 3h8l-1 5H9z"/><rect x="6" y="8" width="12" height="13"/><path d="M12 12v4"/></svg>',
-  milk: '<svg class="fits__icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true"><path d="M9 3h6v3l2 4v11H7V10l2-4z"/><path d="M7 13h10"/></svg>',
-  taste: '<svg class="fits__icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true"><ellipse cx="12" cy="12" rx="6" ry="9" transform="rotate(35 12 12)"/><path d="M8.5 17.5c3.5-3 3.5-8 7-11"/></svg>',
-  now: '<svg class="fits__icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true"><path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M16 10.5h1.5a2.5 2.5 0 0 1 0 5H16"/></svg>'
-};
-const BAG_ICON = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true"><path d="M7 3h10l1.5 4v14h-13V7z"/><path d="M5.5 7h13"/><rect x="9" y="11" width="6" height="5"/></svg>';
-const TICK_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const GO_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>';
 
 const money = (n) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`;
 
+const originOf = (c) => /^Not /.test(c.from) ? 'Not listed' : c.from;
+const FIT_LABELS = { gear: 'Gear', milk: 'Milk', taste: 'Taste', ferment: 'Fermentation', now: 'Right now' };
+
 function renderFits(fits) {
-  fitsList.innerHTML = fits.map(f => `<li class="fits__item">${FITS_ICONS[f.id]}<div><h3 class="fits__title">${f.title}</h3><p class="fits__text">${f.text}</p></div></li>`).join('');
+  fitsList.innerHTML = fits.map(f => `<div class="why__row"><dt>${FIT_LABELS[f.id]}</dt><dd>${f.text}</dd></div>`).join('');
 }
 
-function renderMatches(result) {
-  const cards = [{ coffee: result.main, how: 'Closest to what you asked for' }, ...result.others];
-  matchesList.innerHTML = cards.map(({ coffee: c, how }, i) => `
-    <article class="match${i === 0 ? ' match--best' : ''}" aria-labelledby="match-title-${i}">
-      <div class="match__top">
-        <div class="match__img">${BAG_ICON}</div>
-        <div class="match__head">
-          <p class="mono match__tag">${['BEST MATCH', 'TRY NEXT', 'ALSO GOOD'][i]}</p>
-          <p class="mono match__source">${`${c.roaster} · ${c.town || 'Melbourne'}`.toUpperCase()}</p>
-          <h3 class="match__title" id="match-title-${i}">${c.name}</h3>
-          <p class="match__notes">${c.notes}</p>
+// The best match is drawn as the bag itself.
+function renderBag(c) {
+  const ferment = fermentOf(c);
+  bestMatch.innerHTML = `
+    <article class="bag" aria-labelledby="bag-title">
+      <div class="bag__fold" aria-hidden="true"></div>
+      <div class="bag__body">
+        <p class="bag__source mono"><span>${c.roaster}</span><span>${c.town || 'Melbourne'}</span></p>
+        <div class="bag__main">
+          <p class="mono tag">BEST MATCH</p>
+          <h2 class="display bag__name" id="bag-title">${c.name}</h2>
+          <p class="bag__notes">${c.notes}</p>
         </div>
+        <dl class="bag__spec">
+          <div class="bag__ferment"><dt>FERMENTATION</dt><dd>${ferment.name}<span>${ferment.text}</span></dd></div>
+          <div><dt>ROAST</dt><dd>${LEVEL_WORDS[c.level]}</dd></div>
+          <div><dt>PRICE</dt><dd>About ${money(c.price)}<span>for ${c.size}</span></dd></div>
+          <div class="bag__from"><dt>FROM</dt><dd>${originOf(c)}</dd></div>
+        </dl>
+        <a class="bag__cta" href="${c.url}" target="_blank" rel="noopener noreferrer" data-coffee="${c.id}" data-match="0">See it at ${c.roaster}${GO_ICON}</a>
       </div>
-      <dl class="match__spec">
-        <div><dt>ROAST</dt><dd>${LEVEL_WORDS[c.level]}</dd></div>
-        <div><dt>PROCESS</dt><dd>${PROCESS[c.process][0]}</dd></div>
-        <div><dt>PRICE</dt><dd>About ${money(c.price)}<span>${c.size}</span></dd></div>
-      </dl>
-      <p class="match__why">${TICK_ICON}<span>${how}. ${/^An? /.test(c.from) ? c.from : /^Not /.test(c.from) ? 'Origin not listed by the roaster' : `From ${c.from}`}.</span></p>
-      <a class="match__cta" href="${c.url}" target="_blank" rel="noopener noreferrer" data-coffee="${c.id}" data-match="${i}">See it at ${c.roaster}${GO_ICON}</a>
-    </article>`).join('');
+    </article>`;
+}
+
+function renderOthers(others) {
+  matchesTitle.textContent = others.length === 1 ? 'One more on the shelf' : 'Two more on the shelf';
+  matchesList.innerHTML = others.map(({ coffee: c, how }, i) => {
+    const ferment = fermentOf(c);
+    return `
+    <article class="pack" aria-labelledby="pack-title-${i}">
+      <div class="pack__body">
+        <p class="pack__how">${how}</p>
+        <h3 class="display pack__name" id="pack-title-${i}">${c.name}</h3>
+        <p class="pack__notes">${c.notes}</p>
+        <p class="pack__ferment"><b>${ferment.name}.</b> ${ferment.text}</p>
+        <p class="pack__facts">${LEVEL_WORDS[c.level]} roast. About ${money(c.price)} for ${c.size}.</p>
+      </div>
+      <a class="pack__cta" href="${c.url}" target="_blank" rel="noopener noreferrer" data-coffee="${c.id}" data-match="${i + 1}">See it at ${c.roaster}${GO_ICON}</a>
+    </article>`;
+  }).join('');
+}
+
+// One line for each kind of fermentation in their three coffees, blends split into their parts.
+function renderFerments(coffees) {
+  const partsOf = (c) => {
+    const note = c.processNote || '';
+    if (c.process === 'mixed') return ['washed', ...(!note || /natural/.test(note) ? ['natural'] : []), ...(/tanks/.test(note) ? ['anaerobic'] : [])];
+    if (c.process === 'anaerobic' && /rest is natural/.test(note)) return ['anaerobic', 'natural'];
+    return c.process === 'unknown' ? [] : [c.process];
+  };
+  const kinds = [...new Set(coffees.flatMap(partsOf))];
+  fermentList.innerHTML = kinds.map(k => `<div><dt>${PROCESS[k][0]}</dt><dd>${PROCESS[k][1]}</dd></div>`).join('');
+  fermentList.closest('details').hidden = kinds.length === 0;
 }
 
 function renderTradeOffs(list) {
   conflictsSection.hidden = list.length === 0;
+  conflictsCount.textContent = list.length;
   conflictsList.innerHTML = list.map(t => `
     <li class="conflict">
       <p class="conflict__vs mono">
@@ -657,10 +694,16 @@ function renderTradeOffs(list) {
     </li>`).join('');
 }
 
-matchesList.addEventListener('click', (e) => {
+resultView.addEventListener('click', (e) => {
   const link = e.target.closest('[data-coffee]');
   if (link) logFunnelEvent('roaster_click', { coffee: link.dataset.coffee, main: link.dataset.match === '0' });
 });
+
+function givenAnswers() {
+  const given = {};
+  [...QUESTIONS.map(q => q.id), 'grinder_id', 'machine'].forEach(id => { if (answers[id]) given[id] = answers[id]; });
+  return given;
+}
 
 function finishQuiz() {
   const result = matchCoffee(answers);
@@ -671,17 +714,16 @@ function finishQuiz() {
   styleDesc.textContent = result.style.line;
   styleAdjusted.hidden = !result.adjusted;
   specSetup.textContent = setupLine(answers, result.setup);
-  specMilk.textContent = { black: 'Black', sometimes: 'Sometimes', always: 'Always' }[answers.milk] || 'Not sure';
-  specTaste.textContent = answers.flavour ? labelFor('flavour', answers.flavour) : 'Not sure';
 
   renderFits(result.fits);
-  renderMatches(result);
+  renderBag(c);
+  renderOthers(result.others);
+  renderFerments([c, ...result.others.map(o => o.coffee)]);
   renderTradeOffs(result.tradeOffs);
   brewHeading.textContent = brewTitle(answers);
   brewTips.textContent = brewTip(c, answers, result.setup);
 
-  notifyStyleField.value = answers.flavour || 'balanced';
-  notifyStatus.textContent = 'NO SPAM. UNSUBSCRIBE ANYTIME.';
+  notifyStatus.textContent = 'FREE. NO SPAM. UNSUBSCRIBE ANYTIME.';
   shareStatus.textContent = '';
   shareBtn.dataset.shareUrl = `${location.origin}${location.pathname}`;
   shareBtn.dataset.shareText = `My coffee style is ${result.style.name}. Brewlio matched me with ${c.name} by ${c.roaster}. What would you get?`;
@@ -691,12 +733,12 @@ function finishQuiz() {
   resultHeader.hidden = false;
   resultView.hidden = false;
   fitText(styleTitle, 32);
+  fitText(document.getElementById('bag-title'), 28);
   styleTitle.setAttribute('tabindex', '-1');
   styleTitle.focus({ preventScroll: true });
   window.scrollTo(0, 0);
 
-  const given = {};
-  [...QUESTIONS.map(q => q.id), 'grinder_id', 'machine'].forEach(id => { if (answers[id]) given[id] = answers[id]; });
+  const given = givenAnswers();
   logFunnelEvent('complete', {
     coffee: c.id,
     others: result.others.map(o => o.coffee.id),
@@ -769,6 +811,20 @@ shareBtn.addEventListener('click', async () => {
   }
 });
 
+if (!MATCH_EMAILS_ON) {
+  document.getElementById('notify-title').textContent = 'Our own beans are coming';
+  document.getElementById('notifyText').textContent = "There's nothing to buy yet. Leave your email and we'll tell you when there's a bag that fits you.";
+  document.getElementById('notifyBtn').textContent = 'Tell me';
+  document.getElementById('notifyTick').hidden = true;
+}
+
+// Exactly what they agreed to, saved with their email.
+function consentText() {
+  const lines = ['notify-title', 'notifyText'].map(id => document.getElementById(id).textContent.trim());
+  if (notifyMonthly.checked) lines.push(document.getElementById('notifyTick').textContent.trim());
+  return lines.join(' | ');
+}
+
 notifyForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   const input = document.getElementById('notify-email');
@@ -795,12 +851,16 @@ notifyForm.addEventListener('submit', async (e) => {
       session_id: sessionId,
       submission_id: runId,
       source: 'quiz_result',
-      style: notifyStyleField.value
+      style: lastResult.style.name,
+      coffee: lastResult.main.id,
+      answers: givenAnswers(),
+      consent_text: consentText(),
+      wants_monthly: notifyMonthly.checked
     });
     // 23505 means this email is already saved, which is good news, not an error.
     const already = result.error?.code === '23505';
     if (result.error && !already) throw result.error;
-    notifyStatus.textContent = already ? "You're already on the list." : "You're on the list.";
+    notifyStatus.textContent = already ? "You're already on the list." : MATCH_EMAILS_ON ? "It's on its way." : "You're on the list.";
     notifyForm.reset();
     logFunnelEvent(already ? 'email_exists' : 'email_success', {});
   } catch (err) {

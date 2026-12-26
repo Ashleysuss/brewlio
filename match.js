@@ -167,7 +167,8 @@ function fitsFor(c, a, s, others) {
   return [
     ['gear', 'Your gear', gearLine(c, a, s)],
     ['milk', 'Your milk', milkLine(c, a)],
-    ['taste', 'Your taste', tasteLine(c, a, others)],
+    ['taste', 'Your taste', tasteLine(c, a)],
+    ['ferment', 'Fermentation', fermentLine(c, a, others)],
     ['now', 'Your coffee now', aboutNow(c, a.problem)]
   ].filter(f => f[2]).map(([id, title, text]) => ({ id, title, text }));
 }
@@ -201,17 +202,41 @@ function milkLine(c, a) {
   return a.milk === 'black' ? 'It tastes good on its own, no milk needed.' : '';
 }
 
-function tasteLine(c, a, others) {
+function tasteLine(c, a) {
   if (!a.flavour) return "You skipped the taste question, so here's an easy all-rounder.";
   const fit = c.taste[a.flavour];
   const wildWon = a.funk === 'wild' && funkOf(c) === 2 && fit < 3;
   if (wildWon) return `You wanted ${FLAVOUR_WORDS[a.flavour]}, and you said go wild. Wild won, so expect the fermentation to lead.`;
-  const out = [`You wanted ${FLAVOUR_WORDS[a.flavour]}${fit >= 3 ? ", and that's what this is." : fit === 2 ? '. This is the closest match for your setup.' : ". That's a tough ask for your setup, so this is as close as we'd trust."}`];
-  if (a.funk === 'wild' && funkOf(c) < 2) out.push('Nothing wild suits your setup and taste, so this is the closest sensible one.');
-  if (a.funk === 'fruity' && c.process === 'mixed') out.push('Part of the blend is natural, so you get some of that fruity sweetness.');
-  else if (a.funk === 'fruity' && funkOf(c) !== 1 && others.some(o => funkOf(o) === 1)) out.push("It isn't a natural or honey coffee, but there's one below.");
-  if (a.funk === 'classic' && funkOf(c) === 1) out.push("It isn't washed, but it's the best fit for everything else you told us.");
-  return out.join(' ');
+  return `You wanted ${FLAVOUR_WORDS[a.flavour]}${fit >= 3 ? ", and that's what this is." : fit === 2 ? '. This is the closest match for your setup.' : ". That's a tough ask for your setup, so this is as close as we'd trust."}`;
+}
+
+// Why this fermentation suits what they said about going wild. What the process does is on the coffee itself.
+function fermentLine(c, a, others) {
+  const f = funkOf(c);
+  if (a.funk === 'wild') return f === 2 ? "You said go wild, and this is where the wild comes from." : 'Nothing wild suits your setup and taste, so this is the closest sensible one.';
+  if (a.funk === 'fruity') {
+    if (c.process === 'natural') return "You wanted a bit fruity, and that's what a natural does best.";
+    if (c.process === 'honey') return "You wanted a bit fruity. Honey gets you there, with a cleaner finish.";
+    if (c.process === 'mixed') return f === 1 ? 'You wanted a bit fruity, and part of this blend is fermented for that.' : 'Part of the blend is natural, so you get some of that fruity sweetness.';
+    return others.some(o => funkOf(o) === 1) ? "You wanted a bit fruity. This isn't a natural or honey coffee, but there's one below." : 'You wanted a bit fruity, but this one fits everything else better.';
+  }
+  if (a.funk === 'classic') {
+    if (f === 1) return "You like it classic. This isn't all washed, but it's the best fit for everything else you told us.";
+    if (c.process === 'washed') return 'You like it classic, and washed is as classic as it gets.';
+    return c.process === 'mixed' ? 'You like it classic, and this blend keeps the fruit in the background.' : 'You like it classic, and nothing in this blend is wild.';
+  }
+  return {
+    washed: 'You left it to us. Washed keeps things clean and clear.',
+    natural: 'You left it to us. Natural adds some easy fruit.',
+    honey: 'You left it to us. Honey adds sweetness without getting weird.',
+    mixed: 'You left it to us. A mix gives you clean and sweet in one bag.'
+  }[c.process] || "You left it to us, so we've kept it classic.";
+}
+
+// What the bag's fermentation is called, and what it does. A coffee's own note beats the general one.
+function fermentOf(c) {
+  const tanks = c.process === 'mixed' && /tanks/.test(c.processNote || '');
+  return { name: tanks ? 'Mixed, part anaerobic' : PROCESS[c.process][0], text: c.processNote || PROCESS[c.process][1] };
 }
 
 // Speaks to the cup they're drinking today, and only claims what's true of this coffee.
@@ -323,4 +348,4 @@ function setupLine(a, s) {
   return [brew, grinder].filter(Boolean).join(' · ');
 }
 
-if (typeof module !== 'undefined') module.exports = { matchCoffee, isMismatch, setupOf, brewTip, brewTitle, setupLine, PROCESS, LEVEL_WORDS };
+if (typeof module !== 'undefined') module.exports = { matchCoffee, isMismatch, setupOf, brewTip, brewTitle, setupLine, PROCESS, fermentOf, LEVEL_WORDS };

@@ -29,7 +29,7 @@ Answers and session IDs are kept in `localStorage`/`sessionStorage`, so a refres
 `quiz.js` talks to Supabase (the JS client loads from jsDelivr) using the public anon key. It only inserts rows:
 
 - `quiz_events`: funnel events (start, view_question, answer, nav_next/prev, complete, roaster_click, share, email_*) along with the answers and match details.
-- `email_signups`: emails from the result-screen signup form, with session/submission IDs and the matched style.
+- `email_signups`: emails from the result-screen signup form, with session/submission IDs, the matched style and coffee, the quiz answers, and what they agreed to.
 
 ## Analytics
 
