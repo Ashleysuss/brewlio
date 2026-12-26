@@ -764,3 +764,6 @@ h1, h2, h3, p, ol, ul, dl, dd { margin: 0; }
 .result__link { display: inline-block; margin-top: 12px; font-size: 15px; font-weight: 700; }
 .result__honest { font-size: 14px; color: var(--muted); }
 #matches { scroll-margin-top: 16px; }
+
+/* ---------- Footer: three links need room on small phones ---------- */
+@media (max-width: 959.98px) { .site-footer__meta { flex-wrap: wrap; } .site-footer__meta > span { white-space: nowrap; } }
