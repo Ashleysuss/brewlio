@@ -882,6 +882,7 @@ notifyForm.addEventListener('submit', async (e) => {
     if (result.error && !already) throw result.error;
     localStorage.setItem(signedUpKey, runId);
     showSignedUp();
+    window.brewlioAskMore?.(document.getElementById('notify'));
     const title = document.getElementById('notify-title');
     title.setAttribute('tabindex', '-1');
     title.style.outline = 'none';
