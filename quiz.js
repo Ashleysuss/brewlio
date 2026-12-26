@@ -28,6 +28,7 @@ const nowMs = () => Date.now();
 const runIdKey = "brewlio_runId";
 const startKey = "brewlio_quizStartMs";
 const answersKey = "brewlio_answers";
+const doneKey = "brewlio_done";
 
 let runId = sessionStorage.getItem(runIdKey);
 if (!runId) {
@@ -705,7 +706,7 @@ function givenAnswers() {
   return given;
 }
 
-function finishQuiz() {
+function finishQuiz(restored) {
   const result = matchCoffee(answers);
   const c = result.main;
   lastResult = result;
@@ -737,6 +738,10 @@ function finishQuiz() {
   styleTitle.setAttribute('tabindex', '-1');
   styleTitle.focus({ preventScroll: true });
   window.scrollTo(0, 0);
+
+  // Coming back to a result isn't a new one, so don't count it twice.
+  if (restored) return;
+  sessionStorage.setItem(doneKey, runId);
 
   const given = givenAnswers();
   logFunnelEvent('complete', {
@@ -875,13 +880,23 @@ notifyForm.addEventListener('submit', async (e) => {
 
 retakeLink.addEventListener('click', () => {
   sessionStorage.removeItem(answersKey);
+  sessionStorage.removeItem(doneKey);
   sessionStorage.removeItem(runIdKey);
   sessionStorage.removeItem(startKey);
 });
 
 /* ---------- Init ---------- */
 
+// Back button or refresh after finishing: show their result again, not the last question.
+const cameBack = ['back_forward', 'reload'].includes(performance.getEntriesByType('navigation')[0]?.type)
+  && sessionStorage.getItem(doneKey) === runId;
+
 rebuildActiveQuestions();
-currentIndex = firstUnansweredIndex();
-render(currentIndex, { skipFocus: true });
-logFunnelEvent('start', { question_index: currentIndex, total_questions: activeQuestions.length });
+if (cameBack) {
+  finishQuiz(true);
+} else {
+  sessionStorage.removeItem(doneKey);
+  currentIndex = firstUnansweredIndex();
+  render(currentIndex, { skipFocus: true });
+  logFunnelEvent('start', { question_index: currentIndex, total_questions: activeQuestions.length });
+}
