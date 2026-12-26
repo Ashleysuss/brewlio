@@ -47,7 +47,7 @@
   }
 
   const QUESTIONS = [
-    { field: 'area', label: 'Where are you?', options: [['melbourne', 'Melbourne'], ['victoria', 'Elsewhere in Victoria'], ['interstate', 'Another state']] },
+    { field: 'area', label: 'Where are you?', options: [['melbourne', 'Melbourne'], ['victoria', 'Elsewhere in Victoria'], ['interstate', 'Another state'], ['overseas', 'Outside Australia']] },
     { field: 'bags', label: 'Bags of coffee a month?', options: [['1', 'One'], ['2', 'Two'], ['3+', 'Three or more']] }
   ];
 

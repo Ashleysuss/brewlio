@@ -825,9 +825,9 @@ h1, h2, h3, p, ol, ul, dl, dd { margin: 0; }
 .space-both { padding-block: 24px; }
 
 /* Two optional questions after a sign-up */
-.more { grid-column: 1 / -1; display: grid; gap: 14px; margin-top: 8px; }
-.more__intro, .more__status { font-size: 12px; }
-.more__set { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; border: 0; }
-.more__set legend { margin-bottom: 8px; padding: 0; font-size: 16px; }
-.more__chip { min-height: 44px; padding: 8px 14px; border: 1px solid currentColor; background: transparent; color: inherit; font: inherit; font-size: 15px; cursor: pointer; }
+.more { grid-column: 1 / -1; display: grid; gap: 10px; margin-top: 4px; }
+.more__intro, .more__status { font-size: 11px; }
+.more__set { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; border: 0; }
+.more__set legend { margin-bottom: 6px; padding: 0; font-size: 14px; }
+.more__chip { min-height: 32px; padding: 4px 10px; border: 1px solid currentColor; background: transparent; color: inherit; font: inherit; font-size: 13px; cursor: pointer; }
 .more__chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--ink); }
