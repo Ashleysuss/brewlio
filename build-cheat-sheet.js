@@ -7,7 +7,7 @@ const { LEVELS, GRINDERS, MACHINES } = require('./gear.js');
 const file = process.argv[2] || path.join(__dirname, 'cheat-sheet.html');
 const find = (x) => `${x.name} ${x.also || ''} ${x.type || ''}`.normalize('NFD').replace(/[\u0300-\u036f']/g, '').toLowerCase().trim();
 const bars = (n) => `<svg class="level__bars" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.25" aria-hidden="true">${[0, 1, 2, 3].map(i => `<rect x="${3 + i * 4.7}" y="${15 - i * 3.6}" width="3.2" height="${5 + i * 3.6}" fill="${i < n ? 'currentColor' : 'none'}"/>`).join('')}</svg>`;
-const row = (attrs, x) => `          <button type="button" class="gear" ${attrs} data-find="${find(x)}" aria-pressed="false"><span class="gear__text"><span class="gear__name">${x.name}</span><span class="gear__best">${x.best}</span></span><span class="gear__box" aria-hidden="true"></span></button>`;
+const row = (attrs, x) => `          <button type="button" class="gear" ${attrs} data-find="${find(x)}" aria-pressed="false"><span class="gear__text"><span class="gear__name">${x.name}</span><span class="gear__best">Best for ${x.best}</span></span><span class="gear__box" aria-hidden="true"></span></button>`;
 const grinder = (g) => row(`data-grinder="${g.id}" data-use="${g.use}"`, g);
 const machine = (m) => row(`data-machine="${m.id}"${m.builtin ? ' data-builtin' : ''}`, m);
 
