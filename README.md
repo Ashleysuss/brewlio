@@ -5,6 +5,8 @@ Brewlio matches people to a coffee style that suits their gear and taste. It's a
 ## Pages
 
 - `index.html`: landing page. The first quiz question (how do you brew?) is shown as a list of links to `quiz.html?brew=…` so the answer carries over.
+- `vendor/supabase.js`: our own copy of supabase-js 2.119.2. To update it, copy `dist/umd/supabase.js` from the npm package and change the `?v=` in `quiz.html` and `signup.js`.
+- `analytics.js`, `site.js`: starts Plausible; copyright year and campaign links.
 - `signup.js`: the "first dibs" sign-up on the home page.
 - `quiz.html` + `quiz.js`: the quiz and the result screen.
 - `coffees.js`: the coffees we can recommend. Edit this when a bag changes.

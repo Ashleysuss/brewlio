@@ -2,6 +2,8 @@
 <html lang="en-AU">
 <head>
   <meta charset="UTF-8" />
+  <!-- Only lets the browser load code and data from the places listed here. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://plausible.io; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://opledkjivawysybvbqxe.supabase.co https://plausible.io; object-src 'none'; base-uri 'none'; form-action 'self'" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light dark" />
 
@@ -39,17 +41,12 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="preconnect" href="https://opledkjivawysybvbqxe.supabase.co" />
-  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="vendor/supabase.js?v=2.119.2"></script>
 
   <link rel="preconnect" href="https://plausible.io" />
+  <script src="analytics.js?v=1"></script>
   <script async src="https://plausible.io/js/pa-sYqUjMWqd6veCxOqVKPQ8.js"></script>
-  <script>
-    window.plausible = window.plausible || function () {
-      (window.plausible.q = window.plausible.q || []).push(arguments);
-    };
-  </script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to question</a>
