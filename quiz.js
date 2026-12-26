@@ -56,7 +56,7 @@ async function logFunnelEvent(eventType, data, overrides) {
       submission_id: runId,
       session_id: sessionId,
       page: location.pathname,
-      quiz_version: "v5.3-grinder-level",
+      quiz_version: "v5.4-every-grinder-level",
       duration_ms: duration,
       brew: answers.brew || null,
       grinder: LEGACY_GRINDER[answers.grinder] || null,
@@ -121,8 +121,14 @@ const ICONS = {
 // sub: a follow-up that shares its parent's number. It's only asked when it changes the answer.
 
 const LEVEL_EXAMPLES = {
-  electric: { starter: 'Breville Smart Grinder Pro, Baratza Encore ESP', keen: 'DF54, Eureka Mignon, Varia VS3', serious: 'Niche Zero, DF64, Timemore 078S', filter: 'Baratza Encore, Fellow Ode, Timemore 078' },
-  hand: { starter: 'Timemore C3 ESP', keen: 'Kingrinder K6, 1Zpresso J-Ultra', serious: '1Zpresso K-Ultra, Comandante with Red Clix', filter: 'Timemore C2 or C3, 1Zpresso ZP6' }
+  espresso: {
+    electric: { basic: "Sunbeam GrindFresh, De'Longhi Dedica", starter: 'Breville Smart Grinder Pro, Encore ESP', keen: 'DF54, Eureka Mignon, Varia VS3', serious: 'Niche Zero, DF64, Timemore 078S', filter: 'Baratza Encore, Fellow Ode, Timemore 078' },
+    hand: { basic: 'Hario Skerton or Mini', starter: 'Timemore C3 ESP', keen: 'Kingrinder K6, 1Zpresso J-Ultra', serious: '1Zpresso K-Ultra, Comandante with Red Clix', filter: 'Timemore C2 or C3, 1Zpresso ZP6' }
+  },
+  filter: {
+    electric: { basic: "Sunbeam GrindFresh, De'Longhi Dedica", starter: 'Baratza Encore, Breville Smart Grinder Pro', keen: 'Fellow Ode, Lagom Casa, DF54', serious: 'Timemore 078, Mazzer Philos' },
+    hand: { basic: 'Hario Skerton or Mini', starter: 'Timemore C2 or C3, 1Zpresso Q Air', keen: 'Kingrinder K6, 1Zpresso ZP6', serious: 'Comandante C40, 1Zpresso K-Ultra' }
+  }
 };
 
 const QUESTIONS = [
@@ -154,15 +160,18 @@ const QUESTIONS = [
   {
     id: 'level',
     sub: true,
-    when: (a) => a.brew === 'espresso' && (a.grinder === 'electric' || a.grinder === 'hand') && !a.grinder_id,
-    legend: 'What level is it?',
+    when: (a) => (a.grinder === 'electric' || a.grinder === 'hand') && !a.grinder_id,
+    legend: 'How good is it?',
     help: 'The names are examples. Pick whichever sounds closest.',
     skipValue: 'unsure',
-    options: (a) => LEVELS.map((l, i) => ({ value: l.id, title: l.name, sub: LEVEL_EXAMPLES[a.grinder]?.[l.id], icon: tierIcon(i + 1, 3) }))
-      .concat(
-        { value: 'filter', title: 'Made for filter', sub: LEVEL_EXAMPLES[a.grinder]?.filter, icon: ICONS.manual },
+    options: (a) => {
+      const eg = LEVEL_EXAMPLES[a.brew === 'espresso' ? 'espresso' : 'filter'][a.grinder];
+      return [
+        ...LEVELS.map((l, i) => ({ value: l.id, title: l.name, sub: eg[l.id], icon: tierIcon(i + 1, 4) })),
+        a.brew === 'espresso' && { value: 'filter', title: 'Made for filter', sub: eg.filter, icon: ICONS.manual },
         { value: 'unsure', title: 'Not sure', sub: "We'll play it safe", icon: ICONS.notSure }
-      )
+      ].filter(Boolean);
+    }
   },
   {
     id: 'mismatch',
@@ -173,7 +182,9 @@ const QUESTIONS = [
       const g = findGrinder(a.grinder_id);
       const m = findMachine(a.machine);
       if (g && g.espresso === 'dual') return `The ${g.name} is often too coarse for a ${m.name}. What would you like?`;
-      return `${g ? `The ${g.name}` : 'It'} won't go fine enough for espresso. What would you like?`;
+      if (a.level === 'basic' && a.grinder === 'electric') return `Basic grinders are often too coarse for a ${m.name}. What would you like?`;
+      if (a.level === 'basic') return 'Basic hand grinders are too uneven for espresso. What would you like?';
+      return `${g ? `The ${g.name}` : 'It'} isn't made for espresso. What would you like?`;
     },
     skipValue: 'ground',
     options: [

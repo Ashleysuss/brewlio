@@ -5,8 +5,15 @@
 
 if (typeof require !== 'undefined') Object.assign(globalThis, require('./gear.js'));
 
-// The lightest espresso roast that's easy at each grinder level. Light beans are hard work by hand.
-const LEVEL_EASE = { electric: { starter: 2, keen: 1, serious: 0 }, hand: { starter: 2, keen: 1, serious: 1 } };
+// The lightest roast that's easy at each grinder level (0 light, 1 medium-light, 2 medium).
+// Light beans are hard, so basic grinders leave them uneven, and hand grinders make you work for it.
+const LEVEL_EASE = {
+  espresso: {
+    electric: { basic: 2, starter: 2, keen: 1, serious: 0, unsure: 2 },
+    hand: { basic: 2, starter: 2, keen: 1, serious: 1, unsure: 2 }
+  },
+  filter: { basic: 1, starter: 0, keen: 0, serious: 0, filter: 0, unsure: 1 }
+};
 
 // Espresso on a grinder that can't go fine enough. The quiz stops and says so.
 // A dual wall basket forgives a rough grind, so some grinders only work with those.
@@ -14,8 +21,10 @@ function isMismatch(a) {
   if (a.brew !== 'espresso') return false;
   const g = findGrinder(a.grinder_id);
   const m = findMachine(a.machine);
-  if (!g) return a.level === 'filter' && (a.grinder === 'electric' || a.grinder === 'hand');
-  return g.espresso === 'no' || (g.espresso === 'dual' && Boolean(m) && !m.basket);
+  if (g) return g.espresso === 'no' || (g.espresso === 'dual' && Boolean(m) && !m.basket);
+  if (a.grinder === 'hand') return a.level === 'filter' || a.level === 'basic';
+  if (a.grinder === 'electric') return a.level === 'filter' || (a.level === 'basic' && Boolean(m) && !m.basket);
+  return false;
 }
 
 function setupOf(a) {
@@ -27,16 +36,23 @@ function setupOf(a) {
   const machine = espresso ? findMachine(a.machine) : null;
   const type = a.grinder;
   const ground = !type || type === 'ground' || (espresso && (type === 'blade' || mismatch));
+  const level = grinder ? grinder.level : a.level;
+  const own = type === 'electric' || type === 'hand';
   let ease = 0;
   let limit = 'grinder';
   if (espresso) {
     if (ground) ease = 2;
     else if (type === 'builtin') ease = machine ? machine.burr : 2;
-    else ease = grinder ? grinder.ease : (LEVEL_EASE[type][a.level] ?? 2);
+    else ease = grinder ? grinder.ease : (LEVEL_EASE.espresso[type][level] ?? 2);
     if (machine && machine.ease > ease) { ease = machine.ease; limit = 'machine'; }
   } else if (type === 'blade') ease = 1;
+  else if (own) ease = LEVEL_EASE.filter[level] ?? 1;
+  // Decent hand grinders can do very light filter roasts, but it's a workout, so it takes a better match.
+  const workout = !espresso && type === 'hand' && level === 'starter';
+  // Basic electric grinders only do espresso with a dual wall basket.
+  const dual = espresso && !ground && (grinder ? grinder.espresso === 'dual' : type === 'electric' && level === 'basic');
   if (type === 'builtin' && machine) limit = 'machine';
-  return { style, espresso, ground, grinder, machine, ease, limit, swapped, unsure: espresso && a.level === 'unsure', type };
+  return { style, espresso, ground, grinder, machine, ease, limit, swapped, unsure: espresso && a.level === 'unsure', workout, dual, type };
 }
 
 /* ---------- Scoring ---------- */
@@ -52,7 +68,8 @@ function scoreCoffee(c, a, s) {
   const taste = a.flavour ? c.taste[a.flavour] : c.taste.balanced;
   const tang = Math.abs(c.tang - TANG[a.tang || 'unsure']);
   const milk = c.milk * ({ always: 1.5, sometimes: 0.5 }[a.milk] || 0);
-  return taste * 4 - tang * 1.5 + milk + problemNudge(c, a.problem) + funkNudge(c, a.funk);
+  const effort = s.workout && c.level === 0 ? -3 : 0;
+  return taste * 4 - tang * 1.5 + milk + effort + problemNudge(c, a.problem) + funkNudge(c, a.funk);
 }
 
 function funkNudge(c, funk) {
@@ -152,10 +169,10 @@ function whyFor(c, a, s, others = []) {
   const grindFor = `Ask ${c.roaster} to grind it for ${s.espresso ? 'espresso' : a.brew === 'body' ? 'your plunger or moka pot' : 'filter'}.`;
   if (s.unsure) out.push('First, check your grinder is made for espresso.');
   else if (s.swapped) out.push(`Your ${s.grinder ? s.grinder.name : 'grinder'} is made for filter, so this suits it.`);
-  else if (s.espresso && !s.ground && s.grinder && s.grinder.espresso === 'dual') out.push(`Use a dual wall basket, because the ${s.grinder.name} can be too coarse for others.`);
+  else if (s.dual) out.push(`Use a dual wall basket, the forgiving kind, because ${s.grinder ? `the ${s.grinder.name}` : 'your grinder'} can be too coarse for others.`);
   else if (s.ground && s.espresso && wantsLight(a) && fit >= 2) out.push(`You can't adjust coffee that's already ground, so we've gone a little darker. ${grindFor}`);
   else if (s.ground) out.push(grindFor);
-  else if (s.ease >= 1 && wantsLight(a) && !milky && (s.espresso ? s.ease >= 2 : true)) out.push(s.espresso ? `Very light espresso is hard to get right on your ${s.limit === 'machine' ? s.machine.name : s.grinder ? s.grinder.name : 'grinder'}, so this one sits a little darker.` : 'Very light coffee needs an even grind, so this one sits a little darker.');
+  else if (s.ease >= 1 && wantsLight(a) && !milky && (s.espresso ? s.ease >= 2 : true)) out.push(s.espresso ? `Very light espresso is hard to get right on your ${s.limit === 'machine' ? s.machine.name : s.grinder ? s.grinder.name : 'grinder'}, so this one sits a little darker.` : s.type === 'hand' && a.level !== 'unsure' ? 'Very light beans are hard work on a basic hand grinder, so this one sits a little darker.' : 'Very light coffee needs an even grind, so this one sits a little darker.');
   if (s.style === 'filter' && c.roast.startsWith('Espresso,')) out.push("It's an espresso roast, but it makes a big, heavy filter too.");
   if (a.funk === 'wild' && funkOf(c) < 2) out.push('Nothing wild suits your setup and taste, so this is the closest sensible one.');
   if (a.funk === 'fruity' && c.process === 'mixed') out.push('Part of the blend is natural, so you get some of that fruity sweetness.');
@@ -220,7 +237,7 @@ function brewTip(c, a, s) {
     start = can === true ? `Set your ${s.machine.name} to about ${temp}°C, or as close as it goes.`
       : can === false ? `Aim for about ${temp}°C. You can't set it on a ${s.machine.name}, so give it time to warm up.`
       : `Aim for about ${temp}°C, if your machine lets you set it.`;
-    if (s.ground && s.machine && s.machine.basket === 'both') start += ' Use the dual wall basket, because the coffee comes ground.';
+    if (s.ground && s.machine && s.machine.basket === 'both') start += ' Use the dual wall basket. It forgives coffee that comes ground.';
   } else if (a.brew === 'batch') start = 'Your filter machine looks after the water temperature.';
   else if (a.brew === 'body') start = `Plunger: water at about ${temp}°C. Moka pot: keep the heat low.`;
 
