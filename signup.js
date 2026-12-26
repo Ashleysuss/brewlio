@@ -1,7 +1,7 @@
 // The "first dibs" box on the home page. It saves to the same list as the box on the result page.
 const SUPABASE_URL = "https://opledkjivawysybvbqxe.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_FxH-YkKnC8mZD8R0hSgXEg_mgrR20K_";
-const SUPABASE_JS = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+const SUPABASE_JS = "vendor/supabase.js?v=2.119.2"; // our own copy, so nobody else can change it
 const SIGNED_UP_KEY = "brewlio_signedUp"; // shared with quiz.js, so nobody is asked twice
 const SESSION_KEY = "brewlio_sid"; // shared with quiz.js, so a sign-up can be matched to that visitor's answers
 
