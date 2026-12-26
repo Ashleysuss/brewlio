@@ -29,6 +29,7 @@ const runIdKey = "brewlio_runId";
 const startKey = "brewlio_quizStartMs";
 const answersKey = "brewlio_answers";
 const doneKey = "brewlio_done";
+const signedUpKey = "brewlio_signedUp";
 
 let runId = sessionStorage.getItem(runIdKey);
 if (!runId) {
@@ -725,6 +726,7 @@ function finishQuiz(restored) {
   brewTips.textContent = brewTip(c, answers, result.setup);
 
   notifyStatus.textContent = 'FREE. NO SPAM. UNSUBSCRIBE ANYTIME.';
+  if (isSignedUp()) showSignedUp();
   shareStatus.textContent = '';
   shareBtn.dataset.shareUrl = `${location.origin}${location.pathname}`;
   shareBtn.dataset.shareText = `My coffee style is ${result.style.name}. Brewlio matched me with ${c.name} by ${c.roaster}. What would you get?`;
@@ -823,6 +825,19 @@ if (!MATCH_EMAILS_ON) {
   document.getElementById('notifyTick').hidden = true;
 }
 
+// Once they've signed up, the form goes away, so nobody can send it twice.
+// A new match can be emailed each time, but the waitlist only needs them once.
+function isSignedUp() {
+  const saved = localStorage.getItem(signedUpKey);
+  return MATCH_EMAILS_ON ? saved === runId : Boolean(saved);
+}
+
+function showSignedUp() {
+  document.getElementById('notify-title').textContent = MATCH_EMAILS_ON ? "It's on its way" : "You're on the list";
+  document.getElementById('notifyText').textContent = MATCH_EMAILS_ON ? 'Check your inbox for your match.' : "We'll tell you when there's a bag that fits you.";
+  notifyForm.hidden = true;
+}
+
 // Exactly what they agreed to, saved with their email.
 function consentText() {
   const lines = ['notify-title', 'notifyText'].map(id => document.getElementById(id).textContent.trim());
@@ -865,8 +880,12 @@ notifyForm.addEventListener('submit', async (e) => {
     // 23505 means this email is already saved, which is good news, not an error.
     const already = result.error?.code === '23505';
     if (result.error && !already) throw result.error;
-    notifyStatus.textContent = already ? "You're already on the list." : MATCH_EMAILS_ON ? "It's on its way." : "You're on the list.";
-    notifyForm.reset();
+    localStorage.setItem(signedUpKey, runId);
+    showSignedUp();
+    const title = document.getElementById('notify-title');
+    title.setAttribute('tabindex', '-1');
+    title.style.outline = 'none';
+    title.focus({ preventScroll: true });
     logFunnelEvent(already ? 'email_exists' : 'email_success', {});
   } catch (err) {
     console.warn('Email signup failed:', err);
