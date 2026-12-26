@@ -635,7 +635,7 @@ function renderMatches(result) {
         <div><dt>PROCESS</dt><dd>${PROCESS[c.process][0]}</dd></div>
         <div><dt>PRICE</dt><dd>About ${money(c.price)}<span>${c.size}</span></dd></div>
       </dl>
-      <p class="match__why">${TICK_ICON}<span>${how}. ${/^An? /.test(c.from) ? c.from : `From ${c.from}`}.</span></p>
+      <p class="match__why">${TICK_ICON}<span>${how}. ${/^An? /.test(c.from) ? c.from : /^Not /.test(c.from) ? 'Origin not listed by the roaster' : `From ${c.from}`}.</span></p>
       <a class="match__cta" href="${c.url}" target="_blank" rel="noopener noreferrer" data-coffee="${c.id}" data-match="${i}">See it at ${c.roaster}${GO_ICON}</a>
     </article>`).join('');
 }
