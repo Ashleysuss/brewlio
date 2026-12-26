@@ -122,12 +122,12 @@ const ICONS = {
 
 const LEVEL_EXAMPLES = {
   espresso: {
-    electric: { basic: "Sunbeam GrindFresh, De'Longhi Dedica", starter: 'Breville Smart Grinder Pro, Encore ESP', keen: 'DF54, Eureka Mignon, Varia VS3', serious: 'Niche Zero, DF64, Timemore 078S', filter: 'Baratza Encore, Fellow Ode, Timemore 078' },
-    hand: { basic: 'Hario Skerton or Mini', starter: 'Timemore C3 ESP', keen: 'Kingrinder K6, 1Zpresso J-Ultra', serious: '1Zpresso K-Ultra, Comandante with Red Clix', filter: 'Timemore C2 or C3, 1Zpresso ZP6' }
+    electric: { basic: "Sunbeam GrindFresh, De'Longhi Dedica", starter: 'Breville Smart Grinder Pro, Encore ESP', keen: 'DF54, DF64, Eureka Mignon', serious: 'Niche Zero, Timemore 078S, Mazzer Philos', filter: 'Baratza Encore, Fellow Ode, Timemore 078' },
+    hand: { basic: 'Hario Skerton or Mini', starter: 'Timemore C3 ESP', keen: 'Kingrinder K6', serious: '1Zpresso J-Ultra or K-Ultra', filter: 'Timemore C2 or C3, 1Zpresso ZP6' }
   },
   filter: {
-    electric: { basic: "Sunbeam GrindFresh, De'Longhi Dedica", starter: 'Baratza Encore, Breville Smart Grinder Pro', keen: 'Fellow Ode, Lagom Casa, DF54', serious: 'Timemore 078, Mazzer Philos' },
-    hand: { basic: 'Hario Skerton or Mini', starter: 'Timemore C2 or C3, 1Zpresso Q Air', keen: 'Kingrinder K6, 1Zpresso ZP6', serious: 'Comandante C40, 1Zpresso K-Ultra' }
+    electric: { basic: "Sunbeam GrindFresh, De'Longhi Dedica", starter: 'Baratza Encore, Fellow Opus', keen: 'Fellow Ode, Lagom Casa', serious: 'Timemore 078, Mazzer Philos' },
+    hand: { basic: 'Hario Skerton or Mini', starter: 'Timemore C2 or C3, 1Zpresso Q Air', keen: 'Kingrinder K6', serious: '1Zpresso ZP6, Comandante C40' }
   }
 };
 
