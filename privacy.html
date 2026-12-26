@@ -92,7 +92,7 @@
 
     <section class="legal__section" aria-labelledby="storage-title">
       <h2 class="display display--sm" id="storage-title">Local storage</h2>
-      <p>Brewlio uses your browser's <strong>sessionStorage</strong> to keep your quiz answers and run ID, so a refresh doesn't lose your progress and we can time how long the quiz takes. It uses <strong>localStorage</strong> to keep a random session ID.</p>
+      <p>Brewlio uses your browser's <strong>sessionStorage</strong> to keep your quiz answers and run ID, so a refresh doesn't lose your progress and we can time how long the quiz takes. It uses <strong>localStorage</strong> to keep a random session ID and to remember that you've signed up, so we don't ask you again.</p>
       <p class="muted">You can clear this at any time via your browser's site data settings.</p>
     </section>
 
@@ -131,7 +131,7 @@
         <p class="muted">Brewlio — coffee that just makes sense.</p>
       </div>
       <div class="site-footer__meta mono">
-        <span>MELBOURNE, AUSTRALIA</span>
+        <span>© <span id="year">2026</span> BREWLIO · MELBOURNE, AUSTRALIA</span>
         <span class="site-footer__links">
           <a href="https://www.instagram.com/brewlio_coffee/" target="_blank" rel="noopener noreferrer">INSTAGRAM</a>
           <a href="https://www.youtube.com/@Brewlio_Coffee" target="_blank" rel="noopener noreferrer">YOUTUBE</a>
@@ -140,5 +140,7 @@
       </div>
     </div>
   </footer>
+<!-- Keeps the copyright year current. -->
+<script>document.getElementById('year').textContent = new Date().getFullYear();</script>
 </body>
 </html>
