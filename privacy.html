@@ -8,7 +8,7 @@
   <title>Privacy Policy — Brewlio</title>
   <meta name="description" content="Brewlio privacy policy. What we collect, why we collect it, and how to request deletion." />
   <meta name="robots" content="index,follow" />
-  <meta name="theme-color" content="#F1F0EA" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#F1F0EB" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#141414" media="(prefers-color-scheme: dark)" />
 
   <link rel="preconnect" href="https://plausible.io" />
@@ -36,8 +36,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="brewlio.css" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>☕</text></svg>">
+  <link rel="stylesheet" href="brewlio.css?v=6" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1080 1080'><rect width='1080' height='1080' fill='%23FF5B1E'/><g transform='translate(540 540) scale(1.4) translate(-552 -540)'><path fill='%23141414' d='M350 260H570C672 260 735 320 735 405C735 465 705 508 658 530C725 550 765 603 765 672C765 760 692 820 585 820H350Z'/><g transform='translate(535 398) rotate(-22)'><ellipse rx='98' ry='66' fill='%23FF5B1E'/><path d='M-110 14C-44 -40 39 40 110 -14' fill='none' stroke='%23141414' stroke-width='18'/></g><g transform='translate(555 665) rotate(-22)'><ellipse rx='120' ry='80' fill='%23FF5B1E'/><path d='M-132 14C-54 -48 48 48 132 -14' fill='none' stroke='%23141414' stroke-width='18'/></g></g></svg>">
 </head>
 
 <body>
@@ -47,8 +47,10 @@
     <div class="wrap site-header__inner">
       <a class="brand" href="index.html">Brewlio</a>
       <nav class="nav" aria-label="Main">
-        <a href="quiz.html">TAKE THE QUIZ</a>
-        <a class="btn btn--ink btn--sm nav__cta" href="index.html">BACK HOME</a>
+        <a class="nav__secondary" href="index.html#how">HOW IT WORKS</a>
+        <a href="cheat-sheet.html">CHEAT SHEET</a>
+        <a href="index.html#roasters"><span class="desktop-only">FOR </span>ROASTERS</a>
+        <a class="btn btn--ink btn--sm nav__cta" href="quiz.html">FIND MY COFFEE →</a>
       </nav>
     </div>
   </header>
@@ -56,14 +58,14 @@
   <main id="main" class="wrap legal">
     <p class="mono muted" style="margin-top:32px;">[ PRIVACY POLICY ]</p>
     <h1 class="display display--lg">Privacy policy</h1>
-    <p class="lede">Effective date: 5 January 2026. Brewlio is based in Australia.</p>
+    <p class="lede">Effective date: 26 December 2026. Brewlio is based in Australia.</p>
 
     <section class="legal__section" aria-labelledby="collect-title">
       <h2 class="display display--sm" id="collect-title">What we collect</h2>
       <ul>
-        <li><strong>Quiz answers</strong> (brew method, grinder tier, taste preferences) to generate your result.</li>
-        <li><strong>Basic usage events</strong> (e.g. view question, next/prev, completion timing) to improve Brewlio.</li>
-        <li><strong>Email address</strong> only if you choose to submit it for roaster match updates.</li>
+        <li><strong>Quiz answers</strong> (brew method, grinder type and model, taste preferences, what's wrong with your coffee now) to generate your result.</li>
+        <li><strong>Basic usage events</strong> (e.g. view question, next/prev, completion timing, which coffee link you tap) to improve Brewlio.</li>
+        <li><strong>Email address</strong> only if you choose to leave it. We save it with your quiz answers, your match and what you signed up for, so what we send fits you.</li>
       </ul>
       <p class="muted">We do not collect passwords, payment details, or sensitive personal information via the quiz.</p>
     </section>
@@ -73,19 +75,19 @@
       <ul>
         <li>To generate your coffee style match and show it to you.</li>
         <li>To understand what's working (or breaking) so we can improve the quiz.</li>
-        <li>If you provide your email on the result page: to let you know when matched roasters are ready.</li>
+        <li>If you leave your email on the result page: to send you what you asked for there, and nothing else.</li>
       </ul>
     </section>
 
     <section class="legal__section" aria-labelledby="store-title">
       <h2 class="display display--sm" id="store-title">How we store it</h2>
-      <p>Brewlio uses a hosted database (Supabase) to store quiz events and, if you sign up, your email address. We store a random session and submission ID so we can connect events to one quiz run.</p>
+      <p>Brewlio uses a hosted database (Supabase) to store quiz events and, if you sign up, your email address and match. We store a random session and submission ID so we can connect events to one quiz run.</p>
       <p class="muted">We only access this data to operate and improve Brewlio.</p>
     </section>
 
     <section class="legal__section" aria-labelledby="storage-title">
       <h2 class="display display--sm" id="storage-title">Local storage</h2>
-      <p>Brewlio uses your browser's <strong>sessionStorage</strong> to keep your quiz answers and run ID, so a refresh doesn't lose your progress and we can time how long the quiz takes.</p>
+      <p>Brewlio uses your browser's <strong>sessionStorage</strong> to keep your quiz answers and run ID, so a refresh doesn't lose your progress and we can time how long the quiz takes. It uses <strong>localStorage</strong> to keep a random session ID.</p>
       <p class="muted">You can clear this at any time via your browser's site data settings.</p>
     </section>
 
@@ -127,6 +129,7 @@
         <span>MELBOURNE, AUSTRALIA</span>
         <span class="site-footer__links">
           <a href="https://www.instagram.com/brewlio_coffee/" target="_blank" rel="noopener noreferrer">INSTAGRAM</a>
+          <a href="https://www.youtube.com/@Brewlio_Coffee" target="_blank" rel="noopener noreferrer">YOUTUBE</a>
           <a href="index.html">HOME</a>
         </span>
       </div>
