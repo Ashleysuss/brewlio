@@ -797,10 +797,12 @@ notifyForm.addEventListener('submit', async (e) => {
       source: 'quiz_result',
       style: notifyStyleField.value
     });
-    if (result.error) throw result.error;
-    notifyStatus.textContent = "You're on the list.";
+    // 23505 means this email is already saved, which is good news, not an error.
+    const already = result.error?.code === '23505';
+    if (result.error && !already) throw result.error;
+    notifyStatus.textContent = already ? "You're already on the list." : "You're on the list.";
     notifyForm.reset();
-    logFunnelEvent('email_success', {});
+    logFunnelEvent(already ? 'email_exists' : 'email_success', {});
   } catch (err) {
     console.warn('Email signup failed:', err);
     notifyStatus.textContent = 'Something went wrong. Try again in a moment.';
