@@ -72,6 +72,7 @@ form.addEventListener('submit', async (e) => {
     if (error && error.code !== '23505') throw error; // 23505: already on the list, which is fine
     store.set(SIGNED_UP_KEY, 'home');
     showSignedUp();
+    window.brewlioAskMore?.(document.getElementById('interest'));
     title.setAttribute('tabindex', '-1');
     title.style.outline = 'none';
     title.focus({ preventScroll: true });
