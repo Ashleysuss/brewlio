@@ -5,6 +5,7 @@ Brewlio matches people to a coffee style that suits their gear and taste. It's a
 ## Pages
 
 - `index.html`: landing page. The first quiz question (how do you brew?) is shown as a list of links to `quiz.html?brew=…` so the answer carries over.
+- `signup.js`: the "first dibs" sign-up on the home page.
 - `quiz.html` + `quiz.js`: the quiz and the result screen.
 - `coffees.js`: the coffees we can recommend. Edit this when a bag changes.
 - `match.js`: the matching rules.

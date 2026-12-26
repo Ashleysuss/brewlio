@@ -742,3 +742,11 @@ h1, h2, h3, p, ol, ul, dl, dd { margin: 0; }
   .pack__body { padding: 24px; }
   .pack__cta { padding: 0 24px; }
 }
+
+/* Home: the "first dibs" sign-up, in the same panel as the one on the result page. */
+.interest { padding-top: var(--section-gap); }
+.interest__next { justify-self: start; margin-top: 4px; }
+@media (min-width: 960px) {
+  .interest .notify { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 56px; align-items: center; padding: 40px; }
+  .interest .notify__row { grid-template-columns: minmax(0, 1fr) auto; }
+}

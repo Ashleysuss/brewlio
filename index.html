@@ -194,6 +194,24 @@
       </div>
     </section>
   </div>
+
+  <div class="wrap interest" id="first-dibs">
+    <section class="notify" id="interest" aria-labelledby="interest-title">
+      <div class="notify__copy">
+        <h2 class="display display--sm" id="interest-title">First dibs on our own beans</h2>
+        <p class="notify__text" id="interestText">We're working on our own beans, for real setups like yours. Leave your email and you'll hear first and get first pick. The more of us there are, the better our chances of getting a great roaster on board.</p>
+        <a class="btn btn--accent interest__next" id="interestNext" href="quiz.html" hidden>Find my coffee</a>
+      </div>
+      <form class="notify__form" id="interestForm" novalidate>
+        <div class="notify__row">
+          <label class="visually-hidden" for="interest-email">Email</label>
+          <input class="notify__input" id="interest-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+          <button class="btn btn--accent btn--center" type="submit" id="interestBtn">Count me in</button>
+        </div>
+        <p class="mono notify__fine" id="interestStatus" role="status" aria-live="polite">FREE. NO OBLIGATION. UNSUBSCRIBE ANYTIME.</p>
+      </form>
+    </section>
+  </div>
 </main>
 
 <footer class="site-footer" id="roasters">
@@ -248,5 +266,6 @@
 </script>
 <!-- Keeps the copyright year current. -->
 <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+<script defer src="signup.js?v=1"></script>
 </body>
 </html>
