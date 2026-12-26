@@ -43,6 +43,7 @@ No outside service. Page views go to `visits` and funnel events go to `quiz_even
 
 ## Other files
 
+- `ig/`, `tt/`, `yt/`: short links for social profiles. Each goes to the home page with its `utm_source`.
 - `CNAME`: custom domain for GitHub Pages.
 - `robots.txt`, `sitemap.xml`: crawler and sitemap info.
 
