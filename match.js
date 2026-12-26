@@ -154,7 +154,7 @@ function matchCoffee(a) {
     style: styleFor(main, a, s),
     fits: fitsFor(main, a, s, others.map(o => o.coffee)),
     tradeOffs: tradeOffsFor(main, a, s),
-    adjusted: isDarker(main, a, s) || Boolean(a.flavour && main.taste[a.flavour] < 2)
+    adjusted: isDarker(main, a, s)
   };
 }
 
@@ -204,6 +204,8 @@ function milkLine(c, a) {
 function tasteLine(c, a, others) {
   if (!a.flavour) return "You skipped the taste question, so here's an easy all-rounder.";
   const fit = c.taste[a.flavour];
+  const wildWon = a.funk === 'wild' && funkOf(c) === 2 && fit < 3;
+  if (wildWon) return `You wanted ${FLAVOUR_WORDS[a.flavour]}, and you said go wild. Wild won, so expect the fermentation to lead.`;
   const out = [`You wanted ${FLAVOUR_WORDS[a.flavour]}${fit >= 3 ? ", and that's what this is." : fit === 2 ? '. This is the closest match for your setup.' : ". That's a tough ask for your setup, so this is as close as we'd trust."}`];
   if (a.funk === 'wild' && funkOf(c) < 2) out.push('Nothing wild suits your setup and taste, so this is the closest sensible one.');
   if (a.funk === 'fruity' && c.process === 'mixed') out.push('Part of the blend is natural, so you get some of that fruity sweetness.');
