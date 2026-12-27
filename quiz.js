@@ -905,7 +905,10 @@ function showSignedUp() {
 // Exactly what they agreed to, saved with their email.
 function consentText() {
   const lines = ['notify-title', 'notifyText'].map(id => document.getElementById(id).textContent.trim());
-  if (interest) lines.push(EMAIL_PROMISE);
+  if (interest) {
+    lines.unshift("We're looking into our own roasts too");
+    lines.push(EMAIL_PROMISE);
+  }
   if (notifyMonthly.checked) lines.push(document.getElementById('notifyTick').textContent.trim());
   return lines.join(' | ');
 }
