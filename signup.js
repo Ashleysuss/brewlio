@@ -29,7 +29,7 @@ function sessionId() {
 
 function showSignedUp() {
   title.textContent = "You're on the list";
-  text.textContent = "We'll tell you when there's a bag that fits you. Until then, let's find you a good one.";
+  text.textContent = "If we make one that suits you, you'll be the first to know. Until then, let's find you a good one.";
   form.hidden = true;
   document.getElementById('interestNext').hidden = false;
 }
