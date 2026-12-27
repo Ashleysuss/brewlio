@@ -863,7 +863,7 @@ notifyInterest.addEventListener('click', (e) => {
   const choice = e.target.closest('[data-interest]')?.dataset.interest;
   if (!choice) return;
   interest = choice;
-  logFunnelEvent('interest_answer', { interest });
+  logFunnelEvent('answer', { question: 'own_beans', value: interest });
   const [title, text, button] = EMAIL_ASK[choice];
   notifyTitle.textContent = title;
   notifyText.textContent = text;
@@ -883,7 +883,7 @@ if (!MATCH_EMAILS_ON && 'IntersectionObserver' in window) {
   new IntersectionObserver((entries) => {
     if (!entries.some(e => e.isIntersecting) || seenRun === runId || notifyInterest.hidden) return;
     seenRun = runId;
-    logFunnelEvent('interest_view', {});
+    logFunnelEvent('view_question', { question: 'own_beans' });
   }, { threshold: 0.5 }).observe(notifyBox);
 }
 
