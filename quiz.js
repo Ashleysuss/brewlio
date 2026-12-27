@@ -588,7 +588,7 @@ skipBtn.addEventListener('click', () => {
 let lastResult = null;
 
 // Turn this on only once an email service is sending the matches. Until then the box
-// offers the waitlist for our own beans, so we never promise an email we can't send.
+// asks if they'd like our own beans, so we never promise an email we can't send.
 const MATCH_EMAILS_ON = false;
 
 const styleTitle = document.getElementById('styleTitle');
@@ -607,6 +607,11 @@ const brewHeading = document.getElementById('brew-title');
 const brewTips = document.getElementById('brewTips');
 const shareBtn = document.getElementById('shareBtn');
 const shareStatus = document.getElementById('shareStatus');
+const notifyBox = document.getElementById('notify');
+const notifyTitle = document.getElementById('notify-title');
+const notifyText = document.getElementById('notifyText');
+const notifyAsk = document.getElementById('notifyAsk');
+const notifyInterest = document.getElementById('notifyInterest');
 const notifyForm = document.getElementById('notifyForm');
 const notifyStatus = document.getElementById('notifyStatus');
 const notifyMonthly = document.getElementById('notifyMonthly');
@@ -733,8 +738,8 @@ function finishQuiz(restored) {
   brewHeading.textContent = brewTitle(answers);
   brewTips.textContent = brewTip(c, answers, result.setup);
 
-  notifyStatus.textContent = 'FREE. NO OBLIGATION. UNSUBSCRIBE ANYTIME.';
   if (isSignedUp()) showSignedUp();
+  else if (!MATCH_EMAILS_ON) askInterest();
   shareStatus.textContent = '';
   shareBtn.dataset.shareUrl = `${location.origin}${location.pathname}?utm_source=share`;
   shareBtn.dataset.shareText = `My coffee style is ${result.style.name}. Brewlio matched me with ${c.name} by ${c.roaster}. What would you get?`;
@@ -826,11 +831,60 @@ shareBtn.addEventListener('click', async () => {
   }
 });
 
-if (!MATCH_EMAILS_ON) {
-  document.getElementById('notify-title').textContent = 'First dibs on our own beans';
-  document.getElementById('notifyText').textContent = "We're working on our own beans, for real setups like yours. Leave your email and you'll hear first and get first pick. The more of us there are, the better our chances of getting a great roaster on board.";
-  document.getElementById('notifyBtn').textContent = 'Count me in';
+/* ---------- Would they like our own beans? One tap, then the email. ---------- */
+
+const EMAIL_PROMISE = 'ONE EMAIL IF WE MAKE THEM.';
+let interest = null;
+
+// What they said they like, such as "chocolatey espresso with milk".
+function theirTaste() {
+  const flavour = { chocolate: 'chocolatey', fruity: 'fruity', clean: 'clean', balanced: 'balanced', bold: 'rich' }[answers.flavour];
+  const pot = { espresso: 'espresso', manual: 'filter coffee', batch: 'filter coffee', body: 'plunger or moka coffee' }[answers.brew] || 'coffee';
+  return [flavour, answers.milk === 'black' && 'black', pot, answers.milk === 'always' && 'with milk'].filter(Boolean).join(' ');
+}
+
+function askInterest() {
+  interest = null;
+  // Only says "great" when there's nothing under Trade-offs.
+  notifyTitle.textContent = lastResult.tradeOffs.length ? 'This is your best match' : "You've got a great match";
+  notifyText.innerHTML = `We're looking into our own roasts too, for people who like <b>${theirTaste()}</b>.`;
+  notifyAsk.hidden = false;
+  notifyInterest.hidden = false;
+  notifyForm.hidden = true;
   document.getElementById('notifyTick').hidden = true;
+}
+
+const EMAIL_ASK = {
+  yes: ['Great to hear', "Leave your email and we'll let you know if it happens. You'd get first pick.", 'Keep me posted'],
+  later: ['No rush', "If you'd like a heads-up if it happens, leave your email. If not, enjoy your match.", 'Let me know']
+};
+
+notifyInterest.addEventListener('click', (e) => {
+  const choice = e.target.closest('[data-interest]')?.dataset.interest;
+  if (!choice) return;
+  interest = choice;
+  logFunnelEvent('interest_answer', { interest });
+  const [title, text, button] = EMAIL_ASK[choice];
+  notifyTitle.textContent = title;
+  notifyText.textContent = text;
+  document.getElementById('notifyBtn').textContent = button;
+  notifyStatus.textContent = EMAIL_PROMISE;
+  notifyAsk.hidden = true;
+  notifyInterest.hidden = true;
+  notifyForm.hidden = false;
+  notifyTitle.setAttribute('tabindex', '-1');
+  notifyTitle.style.outline = 'none';
+  notifyTitle.focus({ preventScroll: true });
+});
+
+// Counts the box as seen once per result, so we can tell "missed it" from "not interested".
+if (!MATCH_EMAILS_ON && 'IntersectionObserver' in window) {
+  let seenRun = null;
+  new IntersectionObserver((entries) => {
+    if (!entries.some(e => e.isIntersecting) || seenRun === runId || notifyInterest.hidden) return;
+    seenRun = runId;
+    logFunnelEvent('interest_view', {});
+  }, { threshold: 0.5 }).observe(notifyBox);
 }
 
 // Once they've signed up, the form goes away, so nobody can send it twice.
@@ -842,13 +896,16 @@ function isSignedUp() {
 
 function showSignedUp() {
   document.getElementById('notify-title').textContent = MATCH_EMAILS_ON ? "It's on its way" : "You're on the list";
-  document.getElementById('notifyText').textContent = MATCH_EMAILS_ON ? 'Check your inbox for your match.' : "We'll tell you when there's a bag that fits you.";
+  document.getElementById('notifyText').textContent = MATCH_EMAILS_ON ? 'Check your inbox for your match.' : "If we make one that suits you, you'll be the first to know.";
+  notifyAsk.hidden = true;
+  notifyInterest.hidden = true;
   notifyForm.hidden = true;
 }
 
 // Exactly what they agreed to, saved with their email.
 function consentText() {
   const lines = ['notify-title', 'notifyText'].map(id => document.getElementById(id).textContent.trim());
+  if (interest) lines.push(EMAIL_PROMISE);
   if (notifyMonthly.checked) lines.push(document.getElementById('notifyTick').textContent.trim());
   return lines.join(' | ');
 }
@@ -857,7 +914,7 @@ notifyForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   const input = document.getElementById('notify-email');
   const email = input.value.trim();
-  logFunnelEvent('email_submit', {});
+  logFunnelEvent('email_submit', interest ? { interest } : {});
 
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     notifyStatus.textContent = "That email doesn't look right. Check it and try again.";

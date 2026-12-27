@@ -764,6 +764,13 @@ h1, h2, h3, p, ol, ul, dl, dd { margin: 0; }
 .notify { display: flex; flex-direction: column; gap: 12px; padding: 24px 20px; background: var(--ink); color: var(--paper); }
 .notify__copy { display: grid; gap: 12px; }
 .notify__text { font-size: 16px; line-height: 1.45; color: var(--muted-inverse); }
+.notify__text b { color: var(--paper); }
+.notify__ask { font-size: 19px; line-height: 1.35; font-weight: 700; }
+.ask { display: grid; gap: 10px; }
+.ask__btn { min-height: 56px; padding: 8px 16px; border: 1.5px solid currentColor; border-radius: 0; background: transparent; font-size: 16px; font-weight: 700; text-align: left; }
+.ask__btn--accent { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.ask__btn:focus-visible { outline-color: var(--accent); }
+.ask__btn--accent:focus-visible { outline-color: var(--paper); }
 .notify__form { display: flex; flex-direction: column; gap: 12px; }
 .notify__row { display: grid; gap: 10px; }
 .notify__input {
@@ -783,6 +790,8 @@ h1, h2, h3, p, ol, ul, dl, dd { margin: 0; }
   .pack { border-top-color: var(--line-soft); }
   .notify { background: var(--cell); color: var(--ink); border: var(--line); }
   .notify__text, .notify__fine, .notify__input::placeholder { color: var(--muted); }
+  .notify__text b { color: var(--ink); }
+  .ask__btn--accent:focus-visible { outline-color: var(--ink); }
   .notify__input { background: var(--paper); color: var(--ink); border-color: var(--ink); }
 }
 
