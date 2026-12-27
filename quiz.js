@@ -653,7 +653,7 @@ function renderBag(c) {
 }
 
 function renderOthers(others) {
-  matchesTitle.textContent = others.length === 1 ? 'One more on the shelf' : 'Two more on the shelf';
+  matchesTitle.textContent = others.length === 1 ? 'One more worth trying' : 'Two more worth trying';
   matchesList.innerHTML = others.map(({ coffee: c, how }, i) => {
     const ferment = fermentOf(c);
     return `
