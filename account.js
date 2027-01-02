@@ -170,6 +170,11 @@ const Account = (() => {
     await signOut('Deleted. Your profile is gone.');
   }
 
+  // Whether Google sign-in is switched on in Supabase. If we can't tell, carry on as if it is.
+  let googleOn;
+  const googleReady = () => googleOn = googleOn || fetch(`${DB_URL}/auth/v1/settings`, { headers: { apikey: DB_KEY } })
+    .then((r) => r.json()).then((s) => s.external?.google !== false).catch(() => true);
+
   /* ---------- Counting, with nothing that says who they are ---------- */
   function step(value, type = 'answer') {
     const id = local.get('brewlio_sid') || 'no-storage';
@@ -249,6 +254,7 @@ const Account = (() => {
           <input type="text" id="linkOut" aria-label="Your link" readonly hidden>
         </div>
       </div>
+      <p id="notYet" role="status" hidden></p>
       <p class="sheet__error sheet__error--flat" id="signinError" role="alert" hidden></p>
       <div class="sheet__foot"><a href="privacy.html">Privacy</a><button type="button" data-act="close">Not now</button></div>`;
     document.body.append(sheet, toastBox);
@@ -270,6 +276,7 @@ const Account = (() => {
     tell.checked = false;
     tell.removeAttribute('aria-invalid');
     $('signinError').hidden = true;
+    $('notYet').hidden = true;
     sheet.querySelector('[data-act="google"]').hidden = mode === 'finish' || away;
     sheet.querySelector('[data-act="finish"]').hidden = mode !== 'finish';
     $('sheetApp').hidden = !away;
@@ -278,7 +285,20 @@ const Account = (() => {
     keep();
     sheet.showModal();
     $('signin-title').focus();
+    if (mode !== 'finish' && !away) checkOpen();
     step({ new: 'open', back: 'sign_in', finish: 'finish' }[mode] + (away ? '_in_app' : ''));
+  }
+  // Until Google is switched on, say so instead of showing a button that fails.
+  async function checkOpen() {
+    const on = await googleReady();
+    if (on) return true;
+    $('tellBox').hidden = true;
+    sheet.querySelector('[data-act="google"]').hidden = true;
+    $('notYet').textContent = Taste.st.base
+      ? 'Sign-up opens shortly. Your match is kept on this device, so come back soon and save it.'
+      : 'Sign-up opens shortly. Come back soon.';
+    $('notYet').hidden = false;
+    return false;
   }
   // Opting in to emails is part of signing up, so the tick is required.
   function optedIn() {
@@ -315,6 +335,7 @@ const Account = (() => {
       if (!optedIn()) return;
       step('google');
       busy(button, async () => {
+        if (!await checkOpen()) return;
         const db = await connect();
         ok(await db.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${location.origin}/profile.html` } }));
         await new Promise((r) => setTimeout(r, 6000)); // the page is on its way to Google
