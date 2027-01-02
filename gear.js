@@ -88,7 +88,19 @@ const MACHINES = [
   { id: 'linea-mini', level: 'serious', name: 'La Marzocco Linea Mini', ease: 0, temp: true, best: 'milk drinks for a crowd' }
 ];
 
+// Well-known grinders at each level, for anyone who can't find theirs.
+const LEVEL_EXAMPLES = {
+  espresso: {
+    electric: { basic: "Sunbeam GrindFresh, De'Longhi Dedica", starter: 'Breville Smart Grinder Pro, Encore ESP', keen: 'DF54, DF64, Eureka Mignon', serious: 'Niche Zero, Timemore 078S, Mazzer Philos', filter: 'Baratza Encore, Fellow Ode, Timemore 078' },
+    hand: { basic: 'Hario Skerton or Mini', starter: 'Timemore C3 ESP', keen: 'Kingrinder K6', serious: '1Zpresso J-Ultra or K-Ultra', filter: 'Timemore C2 or C3, 1Zpresso ZP6' }
+  },
+  filter: {
+    electric: { basic: "Sunbeam GrindFresh, De'Longhi Dedica", starter: 'Baratza Encore, Fellow Opus', keen: 'Fellow Ode, Lagom Casa', serious: 'Timemore 078, Mazzer Philos' },
+    hand: { basic: 'Hario Skerton or Mini', starter: 'Timemore C2 or C3, 1Zpresso Q Air', keen: 'Kingrinder K6', serious: '1Zpresso ZP6, Comandante C40' }
+  }
+};
+
 const findGrinder = (id) => GRINDERS.find(g => g.id === id) || null;
 const findMachine = (id) => MACHINES.find(m => m.id === id) || null;
 
-if (typeof module !== 'undefined') module.exports = { LEVELS, GRINDERS, MACHINES, findGrinder, findMachine };
+if (typeof module !== 'undefined') module.exports = { LEVELS, LEVEL_EXAMPLES, GRINDERS, MACHINES, findGrinder, findMachine };

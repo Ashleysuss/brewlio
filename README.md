@@ -5,12 +5,16 @@ Brewlio matches people to a coffee style that suits their gear and taste. It's a
 ## Pages
 
 - `index.html`: landing page. The first quiz question (how do you brew?) is shown as a list of links to `quiz.html?brew=…` so the answer carries over.
-- `vendor/supabase.js`: our own copy of supabase-js 2.119.2. To update it, copy `dist/umd/supabase.js` from the npm package and change the `?v=` in `quiz.html` and `signup.js`.
+- `vendor/supabase.js`: our own copy of supabase-js 2.119.2. To update it, copy `dist/umd/supabase.js` from the npm package and change the `?v=` in `quiz.html` and `account.js`.
 - `site.js`: copyright year and campaign links.
 - `vendor/fonts/`: our own copy of Archivo and IBM Plex Mono.
-- `signup.js`: the "first dibs" sign-up on the home page.
+- `wheel.js`: the flavour wheel.
+- `taste.js`: the taste profile rules: where the wheel starts, how ratings move it, what someone's gear allows and which coffee to try next. No page code.
+- `account.js`: signing in with Google, saving profiles, the sign-up sheet and the panel under a match.
+- `home.js`: the taste profile section on the home page.
+- `profile.html` + `profile.js`: My profile, with the wheel, gear, coffee log and account.
 - `quiz.html` + `quiz.js`: the quiz and the result screen.
-- `coffees.js`: the coffees we can recommend. Edit this when a bag changes.
+- `coffees.js`: the coffees we can recommend. Edit this when a bag changes, but keep its `id`: people's coffee logs point to it.
 - `match.js`: the matching rules.
 - `gear.js`: 30 grinders and 30 espresso machines, in four levels. The quiz and cheat sheet both use it.
 - `cheat-sheet.html`: the gear lists, plus water temperature, a fermentation guide and coffee debugging. People can pick their grinder and machine and take them to the quiz (`quiz.html?machine=…&grinder=…`). After editing `gear.js`, run `node build-cheat-sheet.js`.
@@ -32,10 +36,17 @@ Answers and session IDs are kept in `localStorage`/`sessionStorage`, so a refres
 
 `quiz.js` talks to Supabase (the JS client is in `vendor/`) using the public anon key. It only inserts rows:
 
-- `quiz_events`: funnel events (start, view_question, answer, nav_next/prev, complete, roaster_click, share, email_*; the "own beans" question is a view_question and an answer with question `own_beans`) along with the answers and match details.
-- `email_signups`: emails from the result-screen signup form, with session/submission IDs, the matched style and coffee, the quiz answers, and what they agreed to.
+- `quiz_events`: funnel events (start, view_question, answer, nav_next/prev, complete, roaster_click, share, email_*; the taste profile panel and sign-up use question `profile`) along with the answers and match details.
 - `visits`: page views and where they came from (`visits.js`).
-- `signup_details`: the two optional questions after a sign-up (`visits.js`).
+- `email_signups` and `signup_details`: from before accounts. Nothing writes to them now.
+
+`account.js` uses Supabase Auth and two tables that only their owner can read or change:
+
+- `profiles`: answers, wheel, and the email wording they agreed to and when (`agreed_to`, `agreed_at`). The database refuses a profile without it.
+- `coffee_log`: the coffees they've rated, bought and noted.
+- `delete_my_account()`: deletes the signed-in person's account, and both tables' rows go with it.
+
+Until someone signs up, their profile stays in `localStorage`. Google blocks sign-in inside apps like Instagram, so there they get a link (`profile.html#mine=…`) that rebuilds their match in a normal browser.
 
 ## Analytics
 

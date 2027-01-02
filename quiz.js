@@ -1,5 +1,5 @@
 // Brewlio quiz: seven questions, one per screen, then one coffee and two alternatives.
-// The matching rules are in match.js, the coffees in coffees.js and the grinders and machines in gear.js.
+// The matching rules are in match.js, the coffees in coffees.js, the grinders and machines in gear.js and the taste profile in account.js.
 
 const SUPABASE_URL = "https://opledkjivawysybvbqxe.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_FxH-YkKnC8mZD8R0hSgXEg_mgrR20K_";
@@ -9,7 +9,9 @@ try {
   const ok =
     typeof SUPABASE_URL === "string" && SUPABASE_URL.startsWith("http") && SUPABASE_URL.includes("supabase.co") &&
     typeof SUPABASE_ANON_KEY === "string" && SUPABASE_ANON_KEY.length > 10;
-  if (ok && window.supabase?.createClient) sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  if (ok && window.supabase?.createClient) sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'brewlio-events' } // never tied to an account
+  });
 } catch (err) {
   console.warn("Supabase init failed:", err);
 }
@@ -29,7 +31,6 @@ const runIdKey = "brewlio_runId";
 const startKey = "brewlio_quizStartMs";
 const answersKey = "brewlio_answers";
 const doneKey = "brewlio_done";
-const signedUpKey = "brewlio_signedUp";
 
 let runId = sessionStorage.getItem(runIdKey);
 if (!runId) {
@@ -121,17 +122,6 @@ const ICONS = {
 
 /* ---------- Question data ---------- */
 // sub: a follow-up that shares its parent's number. It's only asked when it changes the answer.
-
-const LEVEL_EXAMPLES = {
-  espresso: {
-    electric: { basic: "Sunbeam GrindFresh, De'Longhi Dedica", starter: 'Breville Smart Grinder Pro, Encore ESP', keen: 'DF54, DF64, Eureka Mignon', serious: 'Niche Zero, Timemore 078S, Mazzer Philos', filter: 'Baratza Encore, Fellow Ode, Timemore 078' },
-    hand: { basic: 'Hario Skerton or Mini', starter: 'Timemore C3 ESP', keen: 'Kingrinder K6', serious: '1Zpresso J-Ultra or K-Ultra', filter: 'Timemore C2 or C3, 1Zpresso ZP6' }
-  },
-  filter: {
-    electric: { basic: "Sunbeam GrindFresh, De'Longhi Dedica", starter: 'Baratza Encore, Fellow Opus', keen: 'Fellow Ode, Lagom Casa', serious: 'Timemore 078, Mazzer Philos' },
-    hand: { basic: 'Hario Skerton or Mini', starter: 'Timemore C2 or C3, 1Zpresso Q Air', keen: 'Kingrinder K6', serious: '1Zpresso ZP6, Comandante C40' }
-  }
-};
 
 const QUESTIONS = [
   {
@@ -587,10 +577,6 @@ skipBtn.addEventListener('click', () => {
 
 let lastResult = null;
 
-// Turn this on only once an email service is sending the matches. Until then the box
-// asks if they'd like our own beans, so we never promise an email we can't send.
-const MATCH_EMAILS_ON = false;
-
 const styleTitle = document.getElementById('styleTitle');
 const styleDesc = document.getElementById('styleDesc');
 const styleAdjusted = document.getElementById('styleAdjusted');
@@ -607,19 +593,7 @@ const brewHeading = document.getElementById('brew-title');
 const brewTips = document.getElementById('brewTips');
 const shareBtn = document.getElementById('shareBtn');
 const shareStatus = document.getElementById('shareStatus');
-const notifyBox = document.getElementById('notify');
-const notifyTitle = document.getElementById('notify-title');
-const notifyText = document.getElementById('notifyText');
-const notifyAsk = document.getElementById('notifyAsk');
-const notifyInterest = document.getElementById('notifyInterest');
-const notifyForm = document.getElementById('notifyForm');
-const notifyStatus = document.getElementById('notifyStatus');
-const notifyMonthly = document.getElementById('notifyMonthly');
 const retakeLink = document.getElementById('retakeLink');
-
-const GO_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>';
-
-const money = (n) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`;
 
 const originOf = (c) => /^Not /.test(c.from) ? 'Not listed' : c.from;
 const FIT_LABELS = { gear: 'Gear', milk: 'Milk', taste: 'Taste', ferment: 'Fermentation', now: 'Right now' };
@@ -706,14 +680,6 @@ resultView.addEventListener('click', (e) => {
   if (link) logFunnelEvent('roaster_click', { coffee: link.dataset.coffee, main: link.dataset.match === '0' });
 });
 
-// Tags the link, so roasters can see in their own stats that Brewlio sent someone.
-function roasterLink(c) {
-  const url = new URL(c.url);
-  url.searchParams.set('utm_source', 'brewlio');
-  url.searchParams.set('utm_medium', 'referral');
-  return url.href.replace(/&/g, '&amp;');
-}
-
 function givenAnswers() {
   const given = {};
   [...QUESTIONS.map(q => q.id), 'grinder_id', 'machine'].forEach(id => { if (answers[id]) given[id] = answers[id]; });
@@ -738,8 +704,7 @@ function finishQuiz(restored) {
   brewHeading.textContent = brewTitle(answers);
   brewTips.textContent = brewTip(c, answers, result.setup);
 
-  if (isSignedUp()) showSignedUp();
-  else if (!MATCH_EMAILS_ON) askInterest();
+  Account.matched(givenAnswers(), restored);
   shareStatus.textContent = '';
   shareBtn.dataset.shareUrl = `${location.origin}${location.pathname}?utm_source=share`;
   shareBtn.dataset.shareText = `My coffee style is ${result.style.name}. Brewlio matched me with ${c.name} by ${c.roaster}. What would you get?`;
@@ -831,141 +796,6 @@ shareBtn.addEventListener('click', async () => {
   }
 });
 
-/* ---------- Would they like our own beans? One tap, then the email. ---------- */
-
-const EMAIL_PROMISE = 'ONE EMAIL IF WE MAKE THEM.';
-let interest = null;
-
-// What they said they like, such as "chocolatey espresso with milk".
-function theirTaste() {
-  const flavour = { chocolate: 'chocolatey', fruity: 'fruity', clean: 'clean', balanced: 'balanced', bold: 'rich' }[answers.flavour];
-  const pot = { espresso: 'espresso', manual: 'filter coffee', batch: 'filter coffee', body: 'plunger or moka coffee' }[answers.brew] || 'coffee';
-  return [flavour, answers.milk === 'black' && 'black', pot, answers.milk === 'always' && 'with milk'].filter(Boolean).join(' ');
-}
-
-function askInterest() {
-  interest = null;
-  // Only says "great" when there's nothing under Trade-offs.
-  notifyTitle.textContent = lastResult.tradeOffs.length ? 'This is your best match' : "You've got a great match";
-  notifyText.innerHTML = `We're looking into our own roasts too, for people who like <b>${theirTaste()}</b>.`;
-  notifyAsk.hidden = false;
-  notifyInterest.hidden = false;
-  notifyForm.hidden = true;
-  document.getElementById('notifyTick').hidden = true;
-}
-
-const EMAIL_ASK = {
-  yes: ['Great to hear', "Leave your email and we'll let you know if it happens. You'd get first pick.", 'Keep me posted'],
-  later: ['No rush', "If you'd like a heads-up if it happens, leave your email. If not, enjoy your match.", 'Let me know']
-};
-
-notifyInterest.addEventListener('click', (e) => {
-  const choice = e.target.closest('[data-interest]')?.dataset.interest;
-  if (!choice) return;
-  interest = choice;
-  logFunnelEvent('answer', { question: 'own_beans', value: interest });
-  const [title, text, button] = EMAIL_ASK[choice];
-  notifyTitle.textContent = title;
-  notifyText.textContent = text;
-  document.getElementById('notifyBtn').textContent = button;
-  notifyStatus.textContent = EMAIL_PROMISE;
-  notifyAsk.hidden = true;
-  notifyInterest.hidden = true;
-  notifyForm.hidden = false;
-  notifyTitle.setAttribute('tabindex', '-1');
-  notifyTitle.style.outline = 'none';
-  notifyTitle.focus({ preventScroll: true });
-});
-
-// Counts the box as seen once per result, so we can tell "missed it" from "not interested".
-if (!MATCH_EMAILS_ON && 'IntersectionObserver' in window) {
-  let seenRun = null;
-  new IntersectionObserver((entries) => {
-    if (!entries.some(e => e.isIntersecting) || seenRun === runId || notifyInterest.hidden) return;
-    seenRun = runId;
-    logFunnelEvent('view_question', { question: 'own_beans' });
-  }, { threshold: 0.5 }).observe(notifyBox);
-}
-
-// Once they've signed up, the form goes away, so nobody can send it twice.
-// A new match can be emailed each time, but the waitlist only needs them once.
-function isSignedUp() {
-  const saved = localStorage.getItem(signedUpKey);
-  return MATCH_EMAILS_ON ? saved === runId : Boolean(saved);
-}
-
-function showSignedUp() {
-  document.getElementById('notify-title').textContent = MATCH_EMAILS_ON ? "It's on its way" : "You're on the list";
-  document.getElementById('notifyText').textContent = MATCH_EMAILS_ON ? 'Check your inbox for your match.' : "If we make one that suits you, you'll be the first to know.";
-  notifyAsk.hidden = true;
-  notifyInterest.hidden = true;
-  notifyForm.hidden = true;
-}
-
-// Exactly what they agreed to, saved with their email.
-function consentText() {
-  const lines = ['notify-title', 'notifyText'].map(id => document.getElementById(id).textContent.trim());
-  if (interest) {
-    lines.unshift("We're looking into our own roasts too");
-    lines.push(EMAIL_PROMISE);
-  }
-  if (notifyMonthly.checked) lines.push(document.getElementById('notifyTick').textContent.trim());
-  return lines.join(' | ');
-}
-
-notifyForm.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const input = document.getElementById('notify-email');
-  const email = input.value.trim();
-  logFunnelEvent('email_submit', interest ? { interest } : {});
-
-  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    notifyStatus.textContent = "That email doesn't look right. Check it and try again.";
-    input.setAttribute('aria-invalid', 'true');
-    logFunnelEvent('email_fail', { reason: 'invalid_email' });
-    return;
-  }
-  input.removeAttribute('aria-invalid');
-
-  const btn = notifyForm.querySelector('button[type="submit"]');
-  const original = btn.textContent;
-  btn.disabled = true;
-  btn.textContent = 'Saving…';
-
-  try {
-    if (!sb) throw new Error('no backend configured');
-    const result = await sb.from('email_signups').insert({
-      email,
-      session_id: sessionId,
-      submission_id: runId,
-      source: 'quiz_result',
-      style: lastResult.style.name,
-      coffee: lastResult.main.id,
-      answers: givenAnswers(),
-      consent_text: consentText(),
-      wants_monthly: notifyMonthly.checked
-    });
-    // 23505 means this email is already saved, which is good news, not an error.
-    const already = result.error?.code === '23505';
-    if (result.error && !already) throw result.error;
-    localStorage.setItem(signedUpKey, runId);
-    showSignedUp();
-    window.brewlioAskMore?.(document.getElementById('notify'));
-    const title = document.getElementById('notify-title');
-    title.setAttribute('tabindex', '-1');
-    title.style.outline = 'none';
-    title.focus({ preventScroll: true });
-    logFunnelEvent(already ? 'email_exists' : 'email_success', {});
-  } catch (err) {
-    console.warn('Email signup failed:', err);
-    notifyStatus.textContent = 'Something went wrong. Try again in a moment.';
-    logFunnelEvent('email_fail', { reason: 'insert_failed' });
-  } finally {
-    btn.disabled = false;
-    btn.textContent = original;
-  }
-});
-
 retakeLink.addEventListener('click', () => {
   sessionStorage.removeItem(answersKey);
   sessionStorage.removeItem(doneKey);
@@ -979,8 +809,17 @@ retakeLink.addEventListener('click', () => {
 const cameBack = ['back_forward', 'reload'].includes(performance.getEntriesByType('navigation')[0]?.type)
   && sessionStorage.getItem(doneKey) === runId;
 
+// "See my match" on their profile comes here.
+const showMine = linked.get('match') === 'mine' && Taste.st.answers;
+if (showMine) {
+  answers = { ...Taste.st.answers };
+  persistAnswers();
+  sessionStorage.setItem(doneKey, runId);
+  history.replaceState(null, '', location.pathname);
+}
+
 rebuildActiveQuestions();
-if (cameBack) {
+if (cameBack || showMine) {
   finishQuiz(true);
 } else {
   sessionStorage.removeItem(doneKey);

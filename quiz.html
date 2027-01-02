@@ -8,7 +8,7 @@
   <meta name="color-scheme" content="light dark" />
 
   <title>Find the right coffee for your gear and taste | Brewlio</title>
-  <meta name="description" content="Tell us your grinder, brewer, milk and taste. Get one coffee to start with and two more to try. No sign-up, about a minute." />
+  <meta name="description" content="Tell us your grinder, brewer, milk and taste. Get one coffee to start with and two more to try. No sign-up to get a match." />
   <meta name="robots" content="index,follow" />
   <meta name="theme-color" content="#F1F0EB" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#141414" media="(prefers-color-scheme: dark)" />
@@ -34,7 +34,7 @@
   <meta name="twitter:image" content="https://brewlio.com.au/Assets/brewlio-share.png" />
 
   <link rel="preload" href="vendor/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="brewlio.css?v=12" />
+  <link rel="stylesheet" href="brewlio.css?v=13" />
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -61,7 +61,8 @@
   <div class="wrap site-header__inner">
     <a class="brand" href="index.html">Brewlio</a>
     <nav class="nav" aria-label="Main">
-      <a href="cheat-sheet.html">CHEAT SHEET</a>
+      <a class="desktop-only" href="cheat-sheet.html">CHEAT SHEET</a>
+      <a href="profile.html">MY PROFILE</a>
       <a href="quiz.html" id="retakeLink">START AGAIN</a>
     </nav>
   </div>
@@ -130,29 +131,7 @@
         <dl class="why" id="fitsList"></dl>
       </section>
 
-      <section class="notify" id="notify" aria-labelledby="notify-title">
-        <div class="notify__copy">
-        <h2 class="display display--sm" id="notify-title">Email me my match</h2>
-        <p class="notify__text" id="notifyText">Your coffee, how it's fermented and how hot to brew it. Handy when you're standing in the shop.</p>
-        <p class="notify__ask" id="notifyAsk" hidden>Is that something you'd be interested in?</p>
-        </div>
-        <div class="notify__form" id="notifyInterest" hidden>
-          <div class="ask" role="group" aria-labelledby="notifyAsk">
-            <button type="button" class="ask__btn ask__btn--accent" data-interest="yes">Yes, I'm interested</button>
-            <button type="button" class="ask__btn" data-interest="later">Maybe later</button>
-          </div>
-          <p class="mono notify__fine">NOTHING TO BUY YET.</p>
-        </div>
-        <form class="notify__form" id="notifyForm">
-          <div class="notify__row">
-            <label class="visually-hidden" for="notify-email">Email</label>
-            <input class="notify__input" id="notify-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
-            <button class="btn btn--accent btn--center" type="submit" id="notifyBtn">Send it</button>
-          </div>
-          <label class="notify__tick" id="notifyTick"><input type="checkbox" id="notifyMonthly"><span>Also send me one good bag a month, picked for my setup.</span></label>
-          <p class="mono notify__fine" id="notifyStatus" role="status" aria-live="polite">FREE. NO OBLIGATION. UNSUBSCRIBE ANYTIME.</p>
-        </form>
-      </section>
+      <section class="notify unlock" id="unlock" aria-labelledby="unlock-title"></section>
     </div>
 
     <section id="matches" aria-labelledby="matches-title">
@@ -185,10 +164,13 @@
   </div>
 </main>
 
-<script defer src="visits.js?v=1"></script>
+<script defer src="visits.js?v=2"></script>
 <script defer src="coffees.js?v=6"></script>
-<script defer src="gear.js?v=6"></script>
-<script defer src="match.js?v=7"></script>
-<script defer src="quiz.js?v=12"></script>
+<script defer src="gear.js?v=7"></script>
+<script defer src="match.js?v=8"></script>
+<script defer src="wheel.js?v=1"></script>
+<script defer src="taste.js?v=1"></script>
+<script defer src="account.js?v=1"></script>
+<script defer src="quiz.js?v=13"></script>
 </body>
 </html>

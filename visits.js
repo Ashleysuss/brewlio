@@ -1,5 +1,4 @@
 // Counts page views and where they came from. No names or cookies.
-// Also asks the two optional questions after a sign-up.
 (function () {
   const URL_BASE = 'https://opledkjivawysybvbqxe.supabase.co/rest/v1/';
   const KEY = 'sb_publishable_FxH-YkKnC8mZD8R0hSgXEg_mgrR20K_';
@@ -18,7 +17,7 @@
   function write(box, key, value) { try { window[box].setItem(key, value); } catch (e) {} }
 
   function sessionId() {
-    let id = read('localStorage', 'brewlio_sid'); // shared with quiz.js and signup.js
+    let id = read('localStorage', 'brewlio_sid'); // shared with quiz.js and account.js
     if (!id) {
       id = crypto.randomUUID?.() || (Date.now().toString(36) + Math.random().toString(36).slice(2));
       write('localStorage', 'brewlio_sid', id);
@@ -33,7 +32,8 @@
     let host = null;
     try {
       const h = new URL(document.referrer).hostname;
-      if (h !== location.hostname) host = clean(h);
+      // Coming back from signing in isn't a visit from somewhere else.
+      if (h !== location.hostname && !/^accounts\.google\.|\.supabase\.co$/.test(h)) host = clean(h);
     } catch (e) {}
     return { utm_source: clean(params.get('utm_source')), utm_campaign: clean(params.get('utm_campaign')), referrer_host: host };
   }
@@ -45,47 +45,4 @@
     write('sessionStorage', seen, '1');
     send('visits', { session_id: sessionId(), page, ...source() }).catch(() => {});
   }
-
-  const QUESTIONS = [
-    { field: 'area', label: 'Where are you?', options: [['melbourne', 'Melbourne'], ['victoria', 'Elsewhere in Victoria'], ['interstate', 'Another state'], ['overseas', 'Outside Australia']] },
-    { field: 'bags', label: 'Bags of coffee a month?', options: [['1', 'One'], ['2', 'Two'], ['3+', 'Three or more']] }
-  ];
-
-  window.brewlioAskMore = function (section) {
-    if (section.querySelector('.more')) return;
-    const box = document.createElement('div');
-    box.className = 'more';
-    box.innerHTML = '<p class="mono more__intro">TWO QUICK ONES. OPTIONAL.</p>';
-    QUESTIONS.forEach((q) => {
-      const set = document.createElement('fieldset');
-      set.className = 'more__set';
-      const legend = document.createElement('legend');
-      legend.textContent = q.label;
-      set.appendChild(legend);
-      q.options.forEach(([value, text]) => {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'more__chip';
-        button.textContent = text;
-        button.setAttribute('aria-pressed', 'false');
-        button.addEventListener('click', () => {
-          if (button.getAttribute('aria-pressed') === 'true') return;
-          set.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
-          send('signup_details', { session_id: sessionId(), [q.field]: value })
-            .then(() => { status.textContent = 'Saved. Thanks.'; })
-            .catch(() => {
-              button.setAttribute('aria-pressed', 'false');
-              status.textContent = "That didn't save. Tap it again.";
-            });
-        });
-        set.appendChild(button);
-      });
-      box.appendChild(set);
-    });
-    const status = document.createElement('p');
-    status.className = 'mono more__status';
-    status.setAttribute('role', 'status');
-    box.appendChild(status);
-    section.appendChild(box);
-  };
 })();
