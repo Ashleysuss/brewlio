@@ -1,6 +1,6 @@
 // Signing up, signing in and saving taste profiles. The home page, the result page and My profile all use it.
-// The taste rules are in taste.js. Signing up with an email opens someone's profile and keeps it in this browser.
-// Signing in with Google saves it to an account in Supabase, so it's on every device. Google only shows once it's switched on there.
+// The taste rules are in taste.js. Google, Facebook, X and Apple each show once they're switched on in Supabase, and so do email sign-in links.
+// Those save a profile to an account, so it's on every device. Until email links are on, an email opens the profile in this browser only.
 const Account = (() => {
   const DB_URL = 'https://opledkjivawysybvbqxe.supabase.co';
   const DB_KEY = 'sb_publishable_FxH-YkKnC8mZD8R0hSgXEg_mgrR20K_';
@@ -151,7 +151,12 @@ const Account = (() => {
       return;
     }
     // Signed in, with nothing saved yet.
-    Taste.st = { ...(mine.member ? Taste.blank() : mine), ...who, member: false, synced: null };
+    Taste.st = { ...(mine.member ? Taste.blank() : mine), ...who, member: false, device: false, synced: null };
+    // They opened their email link in another browser, so the match they signed up with comes from their account.
+    const { answers, agreed_to: agreed } = session.user.user_metadata || {};
+    const carried = !Taste.st.base && knownAnswers(answers);
+    if (carried) Object.assign(Taste.st, Taste.begin(carried));
+    if (!Taste.st.agreed && typeof agreed === 'string') Taste.st.agreed = agreed.slice(0, 300);
     keep();
     if (Taste.st.base && Taste.st.agreed) await createProfile();
   }
@@ -173,10 +178,13 @@ const Account = (() => {
     await signOut('Deleted. Your profile is gone.');
   }
 
-  // Whether Google sign-in is switched on in Supabase. If we can't tell, leave it out.
-  let googleOn;
-  const googleReady = () => googleOn = googleOn || fetch(`${DB_URL}/auth/v1/settings`, { headers: { apikey: DB_KEY } })
-    .then((r) => r.json()).then((s) => s.external?.google === true).catch(() => false);
+  // Which ways to sign in are switched on in Supabase. If we can't tell, leave them out.
+  // These apps block sign-in from inside another app, so there it's email only.
+  const NAMES = { google: 'Google', facebook: 'Facebook', x: 'X', apple: 'Apple' };
+  let asked;
+  const waysOn = () => asked = asked || Promise.race([new Promise((_, no) => setTimeout(no, 3000)), fetch(`${DB_URL}/auth/v1/settings`, { headers: { apikey: DB_KEY } })
+    .then((r) => r.json())]).then(({ external = {} }) => ({ apps: APP ? [] : Object.keys(NAMES).filter((id) => external[id] === true), link: external.email === true }))
+    .catch(() => ({ apps: [], link: false }));
 
   /* ---------- Counting, with nothing that says who they are ---------- */
   function step(value, type = 'answer') {
@@ -216,24 +224,29 @@ const Account = (() => {
     const a = Taste.st.member ? null : Taste.st.answers;
     return `${location.origin}/profile.html${a ? `#mine=${CARRY.filter((k) => a[k]).map((k) => `${k}.${a[k]}`).join('~')}` : ''}`;
   };
+  // Keeps only answers we know, because these can come from a link or an account.
+  function knownAnswers(from) {
+    const a = {};
+    Object.entries(from || {}).forEach(([k, v]) => {
+      if (CHOICES[k]?.includes(v) || (k === 'grinder_id' && findGrinder(v)) || (k === 'machine' && findMachine(v))) a[k] = v;
+    });
+    return a.brew || a.grinder_id ? a : null;
+  }
   const CHOICES = { brew: ['espresso', 'manual', 'batch', 'body'], grinder: ['ground', 'builtin', 'electric', 'hand', 'blade'], level: ['basic', 'starter', 'keen', 'serious', 'filter', 'unsure'], mismatch: ['filter', 'ground'], milk: ['black', 'sometimes', 'always'], flavour: ['chocolate', 'fruity', 'clean', 'balanced', 'bold'], tang: ['love', 'little', 'no', 'unsure'], funk: ['classic', 'fruity', 'wild', 'any'], problem: ['sour', 'bitter', 'weak', 'different', 'bored'] };
   function readLink() {
     const text = location.hash.match(/^#mine=([a-z0-9_.~-]{1,600})$/)?.[1];
     if (!text) return;
     history.replaceState(null, '', location.pathname);
     if (Taste.st.user) return;
-    const a = {};
-    text.split('~').forEach((part) => {
-      const [k, v] = part.split('.');
-      if (CHOICES[k]?.includes(v) || (k === 'grinder_id' && findGrinder(v)) || (k === 'machine' && findMachine(v))) a[k] = v;
-    });
-    if (!a.brew && !a.grinder_id) return;
+    const a = knownAnswers(Object.fromEntries(text.split('~').map((part) => part.split('.'))));
+    if (!a) return;
     Taste.st = { ...Taste.blank(), ...Taste.begin(a) };
     keep();
   }
 
   let sheet, tell;
-  let mode = 'new'; // new: signing up. back: signing in again. finish: signed in, but hasn't said yes to emails.
+  let mode = 'new'; // new: signing up. back: signing in again. every: moving a profile from this browser to an account. finish: signed in, but hasn't said yes to emails.
+  let link = false; // whether an email gets a sign-in link
   function build() {
     toastBox = document.createElement('div');
     toastBox.className = 'toast';
@@ -249,7 +262,7 @@ const Account = (() => {
         <p class="sheet__error" id="tellError" role="alert" hidden>Tick this to sign up.</p>
       </div>
       <div class="sheet__ways">
-        <button type="button" class="sheet__main" data-act="google">Continue with Google</button>
+        <div class="sheet__apps" id="sheetApps"></div>
         <button type="button" class="sheet__main" data-act="finish">Save my profile</button>
         <form class="sheet__email" id="emailForm" novalidate>
           <label for="emailIn">Your email</label>
@@ -263,44 +276,55 @@ const Account = (() => {
           <input type="text" id="linkOut" aria-label="Your link" readonly hidden>
         </div>
       </div>
+      <div class="sheet__sent" id="sent" hidden>
+        <p>Nothing there after a minute? Check your spam folder.</p>
+        <button type="button" class="sheet__second" data-act="resend">Send it again</button>
+        <button type="button" class="sheet__second" data-act="changeemail">Use a different email</button>
+      </div>
       <p class="sheet__error sheet__error--flat" id="signinError" role="alert" hidden></p>
       <div class="sheet__foot"><a href="privacy.html">Privacy</a><button type="button" data-act="close">Not now</button></div>`;
     document.body.append(sheet, toastBox);
     tell = $('tell');
-    $('emailForm').addEventListener('submit', (e) => { e.preventDefault(); emailSignUp(); });
+    $('emailForm').addEventListener('submit', (e) => { e.preventDefault(); useEmail(); });
     tell.addEventListener('change', () => { if (tell.checked) { $('tellError').hidden = true; tell.removeAttribute('aria-invalid'); } });
   }
 
-  function openSheet(how) {
+  async function openSheet(how) {
     mode = Taste.st.user && !Taste.st.member ? 'finish' : how;
-    const away = Boolean(APP) && mode !== 'finish';
-    $('signin-title').textContent = { new: 'Save your taste profile', back: 'Welcome back', finish: 'One last thing' }[mode];
+    if (mode !== 'every') Taste.st.agreed = ''; // a yes from an earlier try doesn't count
+    keep();
+    const on = mode === 'finish' ? { apps: [], link: false } : await waysOn();
+    link = on.link;
+    const names = on.apps.map((id) => NAMES[id]);
+    const any = names.length > 1 ? `${names.slice(0, -1).join(', ')} or ${names.at(-1)}` : names[0];
+    $('signin-title').textContent = { new: 'Save your taste profile', back: 'Welcome back', every: 'Save to every device', finish: 'One last thing' }[mode];
     $('sheetLead').textContent = {
-      new: 'Signing up opens the full profile and keeps it on this device. It gets better with every coffee you rate.',
-      back: 'Sign in with Google, and your profile is right where you left it.',
+      new: link ? 'Signing up opens the full profile and saves it, on any device. It gets better with every coffee you rate.'
+        : any ? `Signing up opens the full profile. ${any} keeps it on every device, email keeps it on this one.`
+          : 'Signing up opens the full profile and keeps it on this device. It gets better with every coffee you rate.',
+      back: `Sign in ${names.length + link === 1 && any ? `with ${any}` : 'the way you signed up'}, and your profile is right where you left it.`,
+      every: 'Sign in once, and your wheel, ratings and notes come with you.',
       finish: "You're signed in. Tick the box and your taste profile is saved."
     }[mode];
-    $('tellBox').hidden = mode === 'back'; // they already said yes when they signed up
+    $('sheetApps').innerHTML = on.apps.map((id, i) => `<button type="button" class="sheet__${i ? 'second' : 'main'}" data-act="app" data-way="${id}">Continue with ${NAMES[id]}</button>`).join('');
+    $('sheetApps').hidden = !on.apps.length;
+    $('tellBox').hidden = mode === 'back' || mode === 'every'; // they already said yes when they signed up
     $('tellError').hidden = true;
     tell.checked = false;
     tell.removeAttribute('aria-invalid');
     $('signinError').hidden = true;
-    $('emailForm').hidden = mode !== 'new';
+    $('sent').hidden = true;
+    $('emailForm').hidden = mode === 'finish' || (mode !== 'new' && !link);
+    $('emailSend').textContent = link ? 'Email me a sign-in link' : 'Save my profile';
+    $('emailSend').className = on.apps.length && link ? 'sheet__second' : 'sheet__main';
     $('emailError').hidden = true;
-    const google = sheet.querySelector('[data-act="google"]');
-    google.hidden = true;
-    if (mode !== 'finish' && !away) googleReady().then((on) => {
-      google.hidden = !on;
-      if (on && mode === 'new') $('sheetLead').textContent = 'Signing up opens the full profile. Google keeps it on every device, email keeps it on this one.';
-    });
+    if (mode === 'every') $('emailIn').value = Taste.st.email;
     sheet.querySelector('[data-act="finish"]').hidden = mode !== 'finish';
-    $('sheetApp').hidden = !away || mode === 'back';
-    $('appMatch').hidden = mode === 'back' || !Taste.st.answers;
-    Taste.st.agreed = '';
-    keep();
-    sheet.showModal();
+    $('sheetApp').hidden = !APP || link || mode !== 'new'; // a sign-in link already opens in their own browser
+    $('appMatch').hidden = !Taste.st.answers;
+    if (!sheet.open) sheet.showModal();
     $('signin-title').focus();
-    step({ new: 'open', back: 'sign_in', finish: 'finish' }[mode] + (away ? '_in_app' : ''));
+    step({ new: 'open', back: 'sign_in', every: 'every_device', finish: 'finish' }[mode] + (APP && mode !== 'finish' ? '_in_app' : ''));
   }
   // Opting in to emails is part of signing up, so the tick is required.
   function optedIn() {
@@ -311,8 +335,7 @@ const Account = (() => {
     tell.focus();
     return false;
   }
-  // Keeps their email and their yes, then opens the profile in this browser. There's no account, so nothing to sign in to.
-  function emailSignUp() {
+  function useEmail() {
     if (!optedIn()) return;
     const input = $('emailIn');
     const email = input.value.trim();
@@ -321,22 +344,50 @@ const Account = (() => {
     input.toggleAttribute('aria-invalid', !fine);
     if (!fine) { input.focus(); return; }
     step('email');
-    busy($('emailSend'), async () => {
-      const st = Taste.st;
-      const { main, style } = Taste.match();
-      const id = local.get('brewlio_sid') || 'no-storage';
-      const r = await fetch(`${DB_URL}/rest/v1/email_signups`, {
-        method: 'POST',
-        headers: { apikey: DB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-        body: JSON.stringify({ email, session_id: id, submission_id: tab.get('brewlio_runId') || id, source: 'quiz_result', style: style.name, coffee: main.id, answers: st.answers, consent_text: st.agreed, wants_monthly: false })
-      });
-      if (!r.ok && r.status !== 409) throw new Error(r.status); // 409: already on the list, which is fine
-      Object.assign(st, { device: true, email });
-      keep();
-      step('saved_email');
-      sheet.close();
-      if (acts.saved) acts.saved(); else location.href = 'profile.html';
+    busy($('emailSend'), () => link ? sendLink(email) : saveHere(email));
+  }
+  // Emails a link that signs them in on any device. Their match goes with it, in case they open it in another browser.
+  async function sendLink(email) {
+    const st = Taste.st;
+    const r = await fetch(`${DB_URL}/auth/v1/otp`, {
+      method: 'POST',
+      headers: { apikey: DB_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, create_user: mode !== 'back', data: mode === 'back' ? {} : { answers: st.answers, agreed_to: st.agreed } })
     });
+    const problem = r.ok ? '' : JSON.stringify(await r.json().catch(() => ({})));
+    const unknown = mode === 'back' && /otp_disabled|not allowed/i.test(problem); // no account with that email, and we don't say so
+    const again = /only request this after/i.test(problem);
+    if (!r.ok && !unknown && !again) {
+      // Out of emails for now. Don't lose the sign-up: open it on this device instead.
+      if (mode === 'new') { step('link_failed'); return saveHere(email); }
+      throw new Error(problem);
+    }
+    step(again ? 'link_again' : 'link_sent');
+    $('signin-title').textContent = 'Check your email';
+    $('sheetLead').textContent = again ? `We've just sent a link to ${email}. Give it a minute.`
+      : mode === 'back' ? `If there's a profile for ${email}, a link is on its way. It works once, for an hour.`
+        : mode === 'every' ? `We've sent a link to ${email}. Open it in this browser first, so your ratings come with you. It works once, for an hour.`
+          : `We've sent a link to ${email}. Open it on any device to see your profile. It works once, for an hour.`;
+    ['sheetApps', 'tellBox', 'emailForm', 'sheetApp'].forEach((id) => { $(id).hidden = true; });
+    $('sent').hidden = false;
+    $('signin-title').focus();
+  }
+  // Keeps their email and their yes, then opens the profile in this browser. There's no account, so nothing to sign in to.
+  async function saveHere(email) {
+    const st = Taste.st;
+    const { main, style } = Taste.match();
+    const id = local.get('brewlio_sid') || 'no-storage';
+    const r = await fetch(`${DB_URL}/rest/v1/email_signups`, {
+      method: 'POST',
+      headers: { apikey: DB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify({ email, session_id: id, submission_id: tab.get('brewlio_runId') || id, source: 'quiz_result', style: style.name, coffee: main.id, answers: st.answers, consent_text: st.agreed, wants_monthly: false })
+    });
+    if (!r.ok && r.status !== 409) throw new Error(r.status); // 409: already on the list, which is fine
+    Object.assign(st, { device: true, email });
+    keep();
+    step('saved_email');
+    sheet.close();
+    if (acts.saved) acts.saved(); else location.href = 'profile.html';
   }
   async function busy(button, job) {
     const was = button.textContent;
@@ -361,14 +412,24 @@ const Account = (() => {
     signin: () => openSheet('back'),
     later: () => { Taste.st.later = true; keep(); step('later'); drawPanel(); $('unlock-title').focus({ preventScroll: true }); },
     close: () => sheet.close(),
-    google: (button) => {
+    every: () => openSheet('every'),
+    app: (button) => {
       if (!optedIn()) return;
-      step('google');
+      const provider = button.dataset.way;
+      step(provider);
       busy(button, async () => {
         const db = await connect();
-        ok(await db.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${location.origin}/profile.html` } }));
-        await new Promise((r) => setTimeout(r, 6000)); // the page is on its way to Google
+        ok(await db.auth.signInWithOAuth({ provider, options: { redirectTo: `${location.origin}/profile.html` } }));
+        await new Promise((r) => setTimeout(r, 6000)); // the page is on its way there
       });
+    },
+    resend: (button) => busy(button, () => sendLink($('emailIn').value.trim())),
+    changeemail: () => {
+      $('sent').hidden = true;
+      $('emailForm').hidden = false;
+      $('sheetApps').hidden = false;
+      $('sheetLead').textContent = "We'll send the link there instead.";
+      $('emailIn').focus();
     },
     finish: (button) => {
       if (!optedIn()) return;
@@ -406,6 +467,7 @@ const Account = (() => {
       <div><dt>Ask for</dt><dd>${covered('xl')}</dd></div>
       <div><dt>Try next</dt><dd>${covered('l')}</dd></div></dl><p class="visually-hidden">The rest opens when you sign up.</p>`;
   function teaserInto(el, id, heading, canWait) {
+    waysOn(); // so the sign-up box opens straight away
     const t = homeTaste(), top = ranked(t)[0];
     el.innerHTML = `<div class="notify__copy">
         <${heading} class="display" id="${id}" tabindex="-1">Your personal taste profile</${heading}>
@@ -499,5 +561,5 @@ const Account = (() => {
     location.href = 'index.html';
   }
 
-  return { acts, opened, googleReady, clearDevice, connect, settle, save, keep, signOut, deleteAccount, step, toast, readLink, matched, profileCard, teaserInto, goLink };
+  return { acts, opened, waysOn, clearDevice, connect, settle, save, keep, signOut, deleteAccount, step, toast, readLink, matched, profileCard, teaserInto, goLink };
 })();

@@ -47,7 +47,7 @@ Answers and session IDs are kept in `localStorage`/`sessionStorage`, so a refres
 - `coffee_log`: the coffees they've rated, bought and noted.
 - `delete_my_account()`: deletes the signed-in person's account, and both tables' rows go with it.
 
-Google sign-in only shows once it's switched on in Supabase. The pages check this themselves. Google blocks sign-in inside apps like Instagram, so there they get a link (`profile.html#mine=…`) that rebuilds their match in a normal browser.
+Google, Facebook, X and Apple each show once they're switched on in Supabase, and the pages check this themselves. Email sign-in links turn on with Supabase's email provider, which needs a sending service, "Confirm email" on, and both email templates linking to `{{ .SiteURL }}/profile.html?token_hash={{ .TokenHash }}&type=email`. Until then an email opens the profile on one device. Google blocks sign-in inside apps like Instagram, so there they get a link (`profile.html#mine=…`) that rebuilds their match in a normal browser.
 
 ## Analytics
 

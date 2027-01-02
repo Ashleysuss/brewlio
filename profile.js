@@ -3,7 +3,7 @@
 {
   const T = Taste;
   const { nameOf, coffee, clamp, words, low, cap, moved, taste, reach, capsFor, caps, homeTaste, heldBack, upgradeFor, tasteName, bestFit, whyFit } = T;
-  const { opened, googleReady, clearDevice, save, toast, signOut, deleteAccount, profileCard, teaserInto, goLink } = Account;
+  const { opened, waysOn, clearDevice, save, toast, signOut, deleteAccount, profileCard, teaserInto, goLink } = Account;
   const $ = (id) => document.getElementById(id);
   const esc = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   const SURE = `<div class="acct__sure" id="sure" role="alert" hidden><p><b>Delete your account, wheel, ratings and notes?</b> This can't be undone.</p>
@@ -43,23 +43,23 @@
         </section>
         <section class="acct" aria-labelledby="acct-title">
           ${T.st.member ? `<h2 id="acct-title">Saved to your account</h2>
-          <p>Signed in with Google${T.st.email ? ` as ${esc(T.st.email)}` : ''}. Your profile, ratings and notes are private.</p>
+          <p>Signed in${T.st.email ? ` as ${esc(T.st.email)}` : ''}. Your profile, ratings and notes are private.</p>
           <div><a href="quiz.html?match=mine">See my match</a><button type="button" data-act="signout">Sign out</button><button type="button" data-act="askdelete">Delete my account</button></div>
           ${SURE}` : `<h2 id="acct-title">Saved on this device</h2>
           <p>Signed up as ${esc(T.st.email)}. Your wheel, ratings and notes stay in this browser. Some browsers clear them if you don't visit for a week.</p>
-          <div><a href="quiz.html?match=mine">See my match</a><button type="button" data-act="google" data-google hidden>Save to every device with Google</button><button type="button" data-act="askdelete">Delete my profile</button></div>
+          <div><a href="quiz.html?match=mine">See my match</a><button type="button" data-act="every" data-account hidden>Save to every device</button><button type="button" data-act="askdelete">Delete my profile</button></div>
           ${SURE_DEVICE}`}
         </section>
       </div>`;
-    showGoogle();
+    showAccount();
     logWheel = makeWheel($('logWheel'), { hint: 'Tap', onChange: setLevel });
     drawTaste();
     drawGear();
     drawEntries();
   }
 
-  // Anything that needs Google waits until it's switched on.
-  const showGoogle = () => googleReady().then((on) => logView.querySelectorAll('[data-google]').forEach((el) => { el.hidden = !on; }));
+  // Anything that needs an account waits until there's a way to sign in.
+  const showAccount = () => waysOn().then((on) => logView.querySelectorAll('[data-account]').forEach((el) => { el.hidden = !on.apps.length && !on.link; }));
 
   // The profile tab for someone who hasn't signed up: their own preview if they have a match, or an example.
   function drawSignedOut() {
@@ -68,18 +68,18 @@
     const foot = user
       ? `<div class="acct"><p>You're signed in${email ? ` as ${esc(email)}` : ''}, but nothing is saved yet. ${base ? 'Save your profile to finish.' : 'Find your match to finish.'}</p>
           <div><button type="button" data-act="signout">Sign out</button><button type="button" data-act="askdelete">Delete my account</button></div>${SURE}</div>`
-      : '<p class="log__signin" data-google hidden>Already have a profile? <button type="button" data-act="signin">Sign in</button></p>';
+      : '<p class="log__signin" data-account hidden>Already have a profile? <button type="button" data-act="signin">Sign in</button></p>';
     if (base) {
       logView.innerHTML = `<section class="notify unlock" id="tabTeaser" aria-labelledby="log-title"></section><div><a class="log__link" href="quiz.html?match=mine">Back to my match</a>${foot}</div>`;
       teaserInto($('tabTeaser'), 'log-title', 'h1');
-      showGoogle();
+      showAccount();
       return;
     }
     logView.innerHTML = `<div class="log__pitch"><h1 class="display" id="log-title" tabindex="-1">Get your personal taste profile</h1>
         <p>Made from your gear, your answers and every coffee you rate. Find your match, then sign up free. Signing up saves your profile.</p>${goLink('quiz.html', 'Get my taste profile')}${foot}</div>
       <div class="taste__card" id="tabCard"></div>`;
     profileCard($('tabCard'), false, 'h2');
-    showGoogle();
+    showAccount();
   }
 
   function drawTaste() {
@@ -330,13 +330,42 @@
 
   /* ---------- Opening the page ---------- */
   const shown = () => JSON.stringify([T.st.member, T.st.user, T.st.answers, T.st.base, T.st.picks, T.st.log]);
+  function askToOpen(token) {
+    logView.classList.add('log--out');
+    logView.innerHTML = `<div class="log__pitch"><h1 class="display" id="log-title" tabindex="-1">Your profile is ready</h1>
+        <p>Tap to sign in and open it on this device.</p><button type="button" class="unlock__go" id="openIt"><span>Open my profile</span>${GO_ICON}</button></div>`;
+    $('openIt').addEventListener('click', async () => {
+      logView.innerHTML = '<p class="log__wait" role="status">Opening your profile.</p>';
+      try {
+        const db = await Account.connect();
+        const { error } = await db.auth.verifyOtp({ token_hash: token, type: 'email' });
+        if (error) throw error;
+        await arrive();
+      } catch (err) {
+        console.warn(err);
+        drawProfile();
+        toast('That link has expired or been used. Get a new one.');
+      }
+    });
+  }
+  // Just signed in: open their profile, or finish what's missing.
+  async function arrive() {
+    await Account.settle();
+    drawProfile();
+    $('log-title').focus({ preventScroll: true });
+    if (T.st.member) toast('Signed in. Your profile is saved.');
+    else if (T.st.base) Account.acts.ask();
+  }
   async function open() {
     Account.readLink();
     const back = new URLSearchParams(location.search);
     const code = back.get('code');
+    const token = back.get('token_hash');
     const failed = back.has('error') || /error=/.test(location.hash);
-    if (code || failed) history.replaceState(null, '', location.pathname);
+    if (code || failed || token) history.replaceState(null, '', location.pathname);
     if (failed) { drawProfile(); toast("That sign-in didn't finish. Try again."); return; }
+    // Some email apps open links to check them, and each link works once. So it waits for a tap.
+    if (token) { askToOpen(token); return; }
     if (!code) {
       drawProfile();
       if (!T.st.user) return; // nobody's signed in here, so there's nothing to fetch
@@ -347,13 +376,11 @@
         const db = await Account.connect();
         const { error } = await db.auth.exchangeCodeForSession(code);
         if (error) throw error;
+        await arrive();
+        return;
       }
       await Account.settle();
-      if (!code && shown() === before) return;
-      drawProfile();
-      if (code) $('log-title').focus({ preventScroll: true });
-      if (code && T.st.member) toast('Signed in. Your profile is saved.');
-      if (code && !T.st.member && T.st.base) Account.acts.ask();
+      if (shown() !== before) drawProfile();
     } catch (err) {
       if (code) drawProfile();
       oops(err);

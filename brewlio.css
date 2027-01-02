@@ -946,7 +946,8 @@ h1, h2, h3, p, ol, ul, dl, dd { margin: 0; }
 .sheet__main:focus-visible { outline-color: var(--ink); }
 .sheet__error--flat { padding: 0; }
 .sheet__email { display: grid; gap: 8px; }
-.sheet__main + .sheet__main + .sheet__email { margin-top: 8px; }
+.sheet__apps, .sheet__sent { display: grid; gap: 8px; }
+.sheet__apps:not([hidden]) ~ .sheet__email { margin-top: 8px; }
 .sheet__email label { font-weight: 700; }
 .sheet__email input { width: 100%; min-height: 52px; padding: 0 14px; border: var(--line); border-radius: 0; background: var(--cell); font-size: 16px; }
 .sheet__second { min-height: 52px; border: var(--line); background: var(--cell); font-weight: 700; }
