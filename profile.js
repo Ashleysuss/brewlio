@@ -3,11 +3,13 @@
 {
   const T = Taste;
   const { nameOf, coffee, clamp, words, low, cap, moved, taste, reach, capsFor, caps, homeTaste, heldBack, upgradeFor, tasteName, bestFit, whyFit } = T;
-  const { save, toast, signOut, deleteAccount, profileCard, teaserInto, goLink } = Account;
+  const { opened, googleReady, clearDevice, save, toast, signOut, deleteAccount, profileCard, teaserInto, goLink } = Account;
   const $ = (id) => document.getElementById(id);
   const esc = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   const SURE = `<div class="acct__sure" id="sure" role="alert" hidden><p><b>Delete your account, wheel, ratings and notes?</b> This can't be undone.</p>
             <div><button type="button" data-act="delete">Yes, delete it</button><button type="button" data-act="keep">Keep it</button></div></div>`;
+  const SURE_DEVICE = `<div class="acct__sure" id="sure" role="alert" hidden><p><b>Delete your wheel, ratings and notes from this device?</b> This can't be undone. To stop emails too, write to <a href="mailto:hello@brewlio.com.au">hello@brewlio.com.au</a>.</p>
+            <div><button type="button" data-act="cleardevice">Yes, delete it</button><button type="button" data-act="keep">Keep it</button></div></div>`;
 
   /* ---------- My profile: the wheel, the coffee log and their account ---------- */
   const RATES = [['loved', 'Loved it'], ['fine', 'It was fine'], ['no', 'Not for me']];
@@ -17,8 +19,8 @@
   function drawProfile() {
     picked = '';
     gearOpen = false;
-    logView.classList.toggle('log--out', !T.st.member);
-    if (!T.st.member) { drawSignedOut(); return; }
+    logView.classList.toggle('log--out', !opened());
+    if (!opened()) { drawSignedOut(); return; }
     logView.innerHTML = `
       <div class="log__taste">
         <p class="mono log__label">MY PROFILE</p>
@@ -40,17 +42,24 @@
           </label>
         </section>
         <section class="acct" aria-labelledby="acct-title">
-          <h2 id="acct-title">Saved to your account</h2>
+          ${T.st.member ? `<h2 id="acct-title">Saved to your account</h2>
           <p>Signed in with Google${T.st.email ? ` as ${esc(T.st.email)}` : ''}. Your profile, ratings and notes are private.</p>
           <div><a href="quiz.html?match=mine">See my match</a><button type="button" data-act="signout">Sign out</button><button type="button" data-act="askdelete">Delete my account</button></div>
-          ${SURE}
+          ${SURE}` : `<h2 id="acct-title">Saved on this device</h2>
+          <p>Signed up as ${esc(T.st.email)}. Your wheel, ratings and notes stay in this browser. Some browsers clear them if you don't visit for a week.</p>
+          <div><a href="quiz.html?match=mine">See my match</a><button type="button" data-act="google" data-google hidden>Save to every device with Google</button><button type="button" data-act="askdelete">Delete my profile</button></div>
+          ${SURE_DEVICE}`}
         </section>
       </div>`;
+    showGoogle();
     logWheel = makeWheel($('logWheel'), { hint: 'Tap', onChange: setLevel });
     drawTaste();
     drawGear();
     drawEntries();
   }
+
+  // Anything that needs Google waits until it's switched on.
+  const showGoogle = () => googleReady().then((on) => logView.querySelectorAll('[data-google]').forEach((el) => { el.hidden = !on; }));
 
   // The profile tab for someone who hasn't signed up: their own preview if they have a match, or an example.
   function drawSignedOut() {
@@ -59,16 +68,18 @@
     const foot = user
       ? `<div class="acct"><p>You're signed in${email ? ` as ${esc(email)}` : ''}, but nothing is saved yet. ${base ? 'Save your profile to finish.' : 'Find your match to finish.'}</p>
           <div><button type="button" data-act="signout">Sign out</button><button type="button" data-act="askdelete">Delete my account</button></div>${SURE}</div>`
-      : '<p class="log__signin">Already have a profile? <button type="button" data-act="signin">Sign in</button></p>';
+      : '<p class="log__signin" data-google hidden>Already have a profile? <button type="button" data-act="signin">Sign in</button></p>';
     if (base) {
       logView.innerHTML = `<section class="notify unlock" id="tabTeaser" aria-labelledby="log-title"></section><div><a class="log__link" href="quiz.html?match=mine">Back to my match</a>${foot}</div>`;
       teaserInto($('tabTeaser'), 'log-title', 'h1');
+      showGoogle();
       return;
     }
     logView.innerHTML = `<div class="log__pitch"><h1 class="display" id="log-title" tabindex="-1">Get your personal taste profile</h1>
         <p>Made from your gear, your answers and every coffee you rate. Find your match, then sign up free. Signing up saves your profile.</p>${goLink('quiz.html', 'Get my taste profile')}${foot}</div>
       <div class="taste__card" id="tabCard"></div>`;
     profileCard($('tabCard'), false, 'h2');
+    showGoogle();
   }
 
   function drawTaste() {
@@ -306,6 +317,7 @@
     black: () => setGear({ ...T.st.answers, milk: 'sometimes' }),
     askdelete: () => { $('sure').hidden = false; $('sure').querySelector('button').focus(); },
     keep: () => { $('sure').hidden = true; logView.querySelector('[data-act="askdelete"]').focus(); },
+    cleardevice: clearDevice,
     delete: (b) => { b.disabled = true; deleteAccount().catch((err) => { b.disabled = false; oops(err); }); },
     saved: () => { drawProfile(); toast('Your profile is saved.'); }
   });

@@ -38,7 +38,8 @@ Answers and session IDs are kept in `localStorage`/`sessionStorage`, so a refres
 
 - `quiz_events`: funnel events (start, view_question, answer, nav_next/prev, complete, roaster_click, share, email_*; the taste profile panel and sign-up use question `profile`) along with the answers and match details.
 - `visits`: page views and where they came from (`visits.js`).
-- `email_signups` and `signup_details`: from before accounts. Nothing writes to them now.
+- `email_signups`: people who sign up with an email, with their answers, match and the wording they agreed to. Their wheel, ratings and notes stay in their browser. Rows from before 2 January 2027 agreed to other things, so check `consent_text` before emailing anyone.
+- `signup_details`: from before accounts. Nothing writes to it now.
 
 `account.js` uses Supabase Auth and two tables that only their owner can read or change:
 
@@ -46,7 +47,7 @@ Answers and session IDs are kept in `localStorage`/`sessionStorage`, so a refres
 - `coffee_log`: the coffees they've rated, bought and noted.
 - `delete_my_account()`: deletes the signed-in person's account, and both tables' rows go with it.
 
-Until someone signs up, their profile stays in `localStorage`. Google blocks sign-in inside apps like Instagram, so there they get a link (`profile.html#mine=…`) that rebuilds their match in a normal browser.
+Google sign-in only shows once it's switched on in Supabase. The pages check this themselves. Google blocks sign-in inside apps like Instagram, so there they get a link (`profile.html#mine=…`) that rebuilds their match in a normal browser.
 
 ## Analytics
 

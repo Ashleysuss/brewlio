@@ -6,7 +6,8 @@ const Taste = (() => {
   // answers: the last finished set. base: the wheel before ratings. lead: the flavour they turned up last. picks: finer flavours, newest last.
   // log: coffees they've tried. wasEase: how dark their last setup needed to go, set when they upgrade.
   // user: their account, once signed in. member: their profile is saved there. agreed: the email wording they ticked. synced: what the database has.
-  const blank = () => ({ user: '', email: '', member: false, agreed: '', later: false, synced: null, answers: null, wasEase: 0, base: null, lead: '', picks: [], log: [] });
+  // device: they signed up with an email, so their full profile is open and kept in this browser only.
+  const blank = () => ({ user: '', email: '', member: false, device: false, agreed: '', later: false, synced: null, answers: null, wasEase: 0, base: null, lead: '', picks: [], log: [] });
   let st = blank();
 
   let matched = {};

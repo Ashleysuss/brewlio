@@ -1,5 +1,6 @@
 // Signing up, signing in and saving taste profiles. The home page, the result page and My profile all use it.
-// The taste rules are in taste.js. Someone's profile is kept in their browser until they sign up, then in Supabase too.
+// The taste rules are in taste.js. Signing up with an email opens someone's profile and keeps it in this browser.
+// Signing in with Google saves it to an account in Supabase, so it's on every device. Google only shows once it's switched on there.
 const Account = (() => {
   const DB_URL = 'https://opledkjivawysybvbqxe.supabase.co';
   const DB_KEY = 'sb_publishable_FxH-YkKnC8mZD8R0hSgXEg_mgrR20K_';
@@ -19,6 +20,8 @@ const Account = (() => {
   const tab = box('sessionStorage');
 
   try { Taste.st = { ...Taste.blank(), ...JSON.parse(local.get(KEY)) }; } catch (e) {}
+  // Whether their full profile is open.
+  const opened = () => Taste.st.member || Taste.st.device;
   const keep = () => local.set(KEY, JSON.stringify(Taste.st));
 
   /* ---------- The database ---------- */
@@ -170,10 +173,10 @@ const Account = (() => {
     await signOut('Deleted. Your profile is gone.');
   }
 
-  // Whether Google sign-in is switched on in Supabase. If we can't tell, carry on as if it is.
+  // Whether Google sign-in is switched on in Supabase. If we can't tell, leave it out.
   let googleOn;
   const googleReady = () => googleOn = googleOn || fetch(`${DB_URL}/auth/v1/settings`, { headers: { apikey: DB_KEY } })
-    .then((r) => r.json()).then((s) => s.external?.google !== false).catch(() => true);
+    .then((r) => r.json()).then((s) => s.external?.google === true).catch(() => false);
 
   /* ---------- Counting, with nothing that says who they are ---------- */
   function step(value, type = 'answer') {
@@ -248,17 +251,23 @@ const Account = (() => {
       <div class="sheet__ways">
         <button type="button" class="sheet__main" data-act="google">Continue with Google</button>
         <button type="button" class="sheet__main" data-act="finish">Save my profile</button>
+        <form class="sheet__email" id="emailForm" novalidate>
+          <label for="emailIn">Your email</label>
+          <input type="email" id="emailIn" autocomplete="email" placeholder="you@example.com" aria-describedby="emailError">
+          <p class="sheet__error sheet__error--flat" id="emailError" role="alert" hidden>That email doesn't look right. Check it and try again.</p>
+          <button type="submit" class="sheet__main" id="emailSend">Save my profile</button>
+        </form>
         <div class="sheet__app" id="sheetApp">
-          <p>Google won't let you sign in from inside ${APP || 'an app'}. Copy your link, open it in Safari or Chrome, and sign up there. <span id="appMatch">Your match comes with you.</span></p>
-          <button type="button" class="sheet__main" data-act="copylink">Copy my link</button>
+          <p>You're inside ${APP || 'an app'}. To keep your profile in Safari or Chrome instead, copy this link and sign up there. <span id="appMatch">Your match comes with you.</span></p>
+          <button type="button" class="sheet__second" data-act="copylink">Copy my link</button>
           <input type="text" id="linkOut" aria-label="Your link" readonly hidden>
         </div>
       </div>
-      <p id="notYet" role="status" hidden></p>
       <p class="sheet__error sheet__error--flat" id="signinError" role="alert" hidden></p>
       <div class="sheet__foot"><a href="privacy.html">Privacy</a><button type="button" data-act="close">Not now</button></div>`;
     document.body.append(sheet, toastBox);
     tell = $('tell');
+    $('emailForm').addEventListener('submit', (e) => { e.preventDefault(); emailSignUp(); });
     tell.addEventListener('change', () => { if (tell.checked) { $('tellError').hidden = true; tell.removeAttribute('aria-invalid'); } });
   }
 
@@ -267,47 +276,67 @@ const Account = (() => {
     const away = Boolean(APP) && mode !== 'finish';
     $('signin-title').textContent = { new: 'Save your taste profile', back: 'Welcome back', finish: 'One last thing' }[mode];
     $('sheetLead').textContent = {
-      new: "Signing up saves it, so it's here next time, on any phone or computer. It gets better with every coffee you rate.",
+      new: 'Signing up opens the full profile and keeps it on this device. It gets better with every coffee you rate.',
       back: 'Sign in with Google, and your profile is right where you left it.',
       finish: "You're signed in. Tick the box and your taste profile is saved."
     }[mode];
-    $('tellBox').hidden = mode === 'back' || away; // they already said yes when they signed up
+    $('tellBox').hidden = mode === 'back'; // they already said yes when they signed up
     $('tellError').hidden = true;
     tell.checked = false;
     tell.removeAttribute('aria-invalid');
     $('signinError').hidden = true;
-    $('notYet').hidden = true;
-    sheet.querySelector('[data-act="google"]').hidden = mode === 'finish' || away;
+    $('emailForm').hidden = mode !== 'new';
+    $('emailError').hidden = true;
+    const google = sheet.querySelector('[data-act="google"]');
+    google.hidden = true;
+    if (mode !== 'finish' && !away) googleReady().then((on) => {
+      google.hidden = !on;
+      if (on && mode === 'new') $('sheetLead').textContent = 'Signing up opens the full profile. Google keeps it on every device, email keeps it on this one.';
+    });
     sheet.querySelector('[data-act="finish"]').hidden = mode !== 'finish';
-    $('sheetApp').hidden = !away;
+    $('sheetApp').hidden = !away || mode === 'back';
     $('appMatch').hidden = mode === 'back' || !Taste.st.answers;
     Taste.st.agreed = '';
     keep();
     sheet.showModal();
     $('signin-title').focus();
-    if (mode !== 'finish' && !away) checkOpen();
     step({ new: 'open', back: 'sign_in', finish: 'finish' }[mode] + (away ? '_in_app' : ''));
-  }
-  // Until Google is switched on, say so instead of showing a button that fails.
-  async function checkOpen() {
-    const on = await googleReady();
-    if (on) return true;
-    $('tellBox').hidden = true;
-    sheet.querySelector('[data-act="google"]').hidden = true;
-    $('notYet').textContent = Taste.st.base
-      ? 'Sign-up opens shortly. Your match is kept on this device, so come back soon and save it.'
-      : 'Sign-up opens shortly. Come back soon.';
-    $('notYet').hidden = false;
-    return false;
   }
   // Opting in to emails is part of signing up, so the tick is required.
   function optedIn() {
-    if (mode === 'back') return true;
+    if (mode === 'back' || Taste.st.device) return true;
     if (tell.checked) { Taste.st.agreed = $('tellText').textContent.trim(); keep(); return true; }
     $('tellError').hidden = false;
     tell.setAttribute('aria-invalid', 'true');
     tell.focus();
     return false;
+  }
+  // Keeps their email and their yes, then opens the profile in this browser. There's no account, so nothing to sign in to.
+  function emailSignUp() {
+    if (!optedIn()) return;
+    const input = $('emailIn');
+    const email = input.value.trim();
+    const fine = /^[a-z0-9_][a-z0-9._%+'&/=?^{|}~!#$*-]*@[a-z0-9.-]+\.[a-z]{2,}$/i.test(email) && email.length <= 254;
+    $('emailError').hidden = fine;
+    input.toggleAttribute('aria-invalid', !fine);
+    if (!fine) { input.focus(); return; }
+    step('email');
+    busy($('emailSend'), async () => {
+      const st = Taste.st;
+      const { main, style } = Taste.match();
+      const id = local.get('brewlio_sid') || 'no-storage';
+      const r = await fetch(`${DB_URL}/rest/v1/email_signups`, {
+        method: 'POST',
+        headers: { apikey: DB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify({ email, session_id: id, submission_id: tab.get('brewlio_runId') || id, source: 'quiz_result', style: style.name, coffee: main.id, answers: st.answers, consent_text: st.agreed, wants_monthly: false })
+      });
+      if (!r.ok && r.status !== 409) throw new Error(r.status); // 409: already on the list, which is fine
+      Object.assign(st, { device: true, email });
+      keep();
+      step('saved_email');
+      sheet.close();
+      if (acts.saved) acts.saved(); else location.href = 'profile.html';
+    });
   }
   async function busy(button, job) {
     const was = button.textContent;
@@ -320,6 +349,7 @@ const Account = (() => {
       console.warn('Sign-in failed:', err);
       $('signinError').textContent = 'Something went wrong. Try again in a moment.';
       $('signinError').hidden = false;
+      if (!sheet.open) toast('Something went wrong. Try again in a moment.');
     } finally {
       button.disabled = false;
       button.textContent = was;
@@ -335,7 +365,6 @@ const Account = (() => {
       if (!optedIn()) return;
       step('google');
       busy(button, async () => {
-        if (!await checkOpen()) return;
         const db = await connect();
         ok(await db.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${location.origin}/profile.html` } }));
         await new Promise((r) => setTimeout(r, 6000)); // the page is on its way to Google
@@ -419,8 +448,8 @@ const Account = (() => {
   const panel = $('unlock');
   function drawPanel() {
     const st = Taste.st;
-    panel.classList.toggle('unlock--slim', st.later && !st.member);
-    if (st.member) {
+    panel.classList.toggle('unlock--slim', st.later && !opened());
+    if (opened()) {
       panel.innerHTML = `<div class="notify__copy">
           <p class="mono tag">SAVED TO MY PROFILE</p>
           <h2 class="display" id="unlock-title" tabindex="-1">${tasteName(homeTaste())}</h2>
@@ -440,7 +469,7 @@ const Account = (() => {
     const st = Taste.st;
     if (!restored || !st.base) {
       const next = Taste.begin(answers);
-      if (st.member) {
+      if (opened()) {
         st.answers = next.answers;
         if (!st.log.some((e) => e.id === next.log[0].id)) st.log.push(next.log[0]);
       } else Taste.st = { ...st, ...next, later: false };
@@ -451,7 +480,7 @@ const Account = (() => {
   // Counts the panel as seen once per visit, so we can tell "missed it" from "not interested".
   if (panel && 'IntersectionObserver' in window) {
     const seen = new IntersectionObserver((entries) => {
-      if (Taste.st.member || !panel.childElementCount || !entries.some((e) => e.isIntersecting)) return;
+      if (opened() || !panel.childElementCount || !entries.some((e) => e.isIntersecting)) return;
       seen.disconnect();
       step('', 'view_question');
     }, { threshold: 0.4 });
@@ -462,5 +491,13 @@ const Account = (() => {
   const notice = tab.get(NOTICE);
   if (notice) { tab.remove(NOTICE); toast(notice); }
 
-  return { acts, connect, settle, save, keep, signOut, deleteAccount, step, toast, readLink, matched, profileCard, teaserInto, goLink };
+  // For people with no account: wipes what this browser holds.
+  function clearDevice() {
+    Taste.st = Taste.blank();
+    local.remove(KEY);
+    tab.set(NOTICE, 'Deleted from this device.');
+    location.href = 'index.html';
+  }
+
+  return { acts, opened, googleReady, clearDevice, connect, settle, save, keep, signOut, deleteAccount, step, toast, readLink, matched, profileCard, teaserInto, goLink };
 })();
