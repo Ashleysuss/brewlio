@@ -964,6 +964,9 @@ h1, h2, h3, p, ol, ul, dl, dd { margin: 0; }
 .acct h2 { margin: 0; font-size: 18px; }
 .acct div { display: flex; flex-wrap: wrap; gap: 4px 20px; }
 .acct button, .acct div > a { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; font-weight: 700; text-decoration: underline; }
+.acct .acct__more { display: grid; gap: 4px; justify-items: start; }
+.acct .acct__more[hidden], .acct .acct__sure[hidden] { display: none; }
+.acct__more a { font-weight: 700; }
 .acct .acct__sure { display: grid; gap: 4px; padding: 14px 16px; border: var(--line); background: var(--cell); }
 @media (min-width: 960px) {
   .log--out { max-width: none; }

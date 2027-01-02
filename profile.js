@@ -6,10 +6,14 @@
   const { opened, waysOn, clearDevice, save, toast, signOut, deleteAccount, profileCard, teaserInto, goLink } = Account;
   const $ = (id) => document.getElementById(id);
   const esc = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-  const SURE = `<div class="acct__sure" id="sure" role="alert" hidden><p><b>Delete your account, wheel, ratings and notes?</b> This can't be undone.</p>
-            <div><button type="button" data-act="delete">Yes, delete it</button><button type="button" data-act="keep">Keep it</button></div></div>`;
-  const SURE_DEVICE = `<div class="acct__sure" id="sure" role="alert" hidden><p><b>Delete your wheel, ratings and notes from this device?</b> This can't be undone. To stop emails too, write to <a href="mailto:hello@brewlio.com.au">hello@brewlio.com.au</a>.</p>
-            <div><button type="button" data-act="cleardevice">Yes, delete it</button><button type="button" data-act="keep">Keep it</button></div></div>`;
+  // Deleting sits inside account settings, so nobody does it by accident. It's still theirs to do, without asking us.
+  const settings = (what, act, stop) => `<div class="acct__more" id="acctMore" hidden><p>${stop}</p><button type="button" data-act="askdelete">Delete my ${what}</button></div>
+          <div class="acct__sure" id="sure" role="alert" hidden><p><b>Delete ${act === 'delete' ? 'your account, wheel, ratings and notes' : 'your wheel, ratings and notes from this device'}?</b> This can't be undone.</p>
+            <div><button type="button" data-act="keep">Keep it</button><button type="button" data-act="${act}">Yes, delete it</button></div></div>`;
+  const SETTINGS = '<button type="button" data-act="settings" aria-expanded="false" aria-controls="acctMore">Account settings</button>';
+  const STOP = 'To stop emails and keep your profile, write to <a href="mailto:hello@brewlio.com.au">hello@brewlio.com.au</a>.';
+  const MINE = settings('account', 'delete', STOP);
+  const MINE_DEVICE = settings('profile', 'cleardevice', `Deleting doesn't stop emails. For that, write to <a href="mailto:hello@brewlio.com.au">hello@brewlio.com.au</a>.`);
 
   /* ---------- My profile: the wheel, the coffee log and their account ---------- */
   const RATES = [['loved', 'Loved it'], ['fine', 'It was fine'], ['no', 'Not for me']];
@@ -44,11 +48,11 @@
         <section class="acct" aria-labelledby="acct-title">
           ${T.st.member ? `<h2 id="acct-title">Saved to your account</h2>
           <p>Signed in${T.st.email ? ` as ${esc(T.st.email)}` : ''}. Your profile, ratings and notes are private.</p>
-          <div><a href="quiz.html?match=mine">See my match</a><button type="button" data-act="signout">Sign out</button><button type="button" data-act="askdelete">Delete my account</button></div>
-          ${SURE}` : `<h2 id="acct-title">Saved on this device</h2>
+          <div><a href="quiz.html?match=mine">See my match</a><button type="button" data-act="signout">Sign out</button>${SETTINGS}</div>
+          ${MINE}` : `<h2 id="acct-title">Saved on this device</h2>
           <p>Signed up as ${esc(T.st.email)}. Your wheel, ratings and notes stay in this browser. Some browsers clear them if you don't visit for a week.</p>
-          <div><a href="quiz.html?match=mine">See my match</a><button type="button" data-act="every" data-account hidden>Save to every device</button><button type="button" data-act="askdelete">Delete my profile</button></div>
-          ${SURE_DEVICE}`}
+          <div><a href="quiz.html?match=mine">See my match</a><button type="button" data-act="every" data-account hidden>Save to every device</button>${SETTINGS}</div>
+          ${MINE_DEVICE}`}
         </section>
       </div>`;
     showAccount();
@@ -67,7 +71,7 @@
     // Signed in but never said yes to emails, so there's nothing saved yet.
     const foot = user
       ? `<div class="acct"><p>You're signed in${email ? ` as ${esc(email)}` : ''}, but nothing is saved yet. ${base ? 'Save your profile to finish.' : 'Find your match to finish.'}</p>
-          <div><button type="button" data-act="signout">Sign out</button><button type="button" data-act="askdelete">Delete my account</button></div>${SURE}</div>`
+          <div><button type="button" data-act="signout">Sign out</button>${SETTINGS}</div>${settings('account', 'delete', 'Deleting removes your sign-in and your email address.')}</div>`
       : '<p class="log__signin" data-account hidden>Already have a profile? <button type="button" data-act="signin">Sign in</button></p>';
     if (base) {
       logView.innerHTML = `<section class="notify unlock" id="tabTeaser" aria-labelledby="log-title"></section><div><a class="log__link" href="quiz.html?match=mine">Back to my match</a>${foot}</div>`;
@@ -315,6 +319,12 @@
     editgear: () => { gearOpen = true; drawGear(); $('gear-h').focus({ preventScroll: true }); },
     upgraded: () => { gearOpen = true; drawGear(); $('gear').scrollIntoView({ block: 'center' }); $('gGrind').focus({ preventScroll: true }); },
     black: () => setGear({ ...T.st.answers, milk: 'sometimes' }),
+    settings: (button) => {
+      const open = $('acctMore').hidden;
+      $('acctMore').hidden = !open;
+      $('sure').hidden = true;
+      button.setAttribute('aria-expanded', open);
+    },
     askdelete: () => { $('sure').hidden = false; $('sure').querySelector('button').focus(); },
     keep: () => { $('sure').hidden = true; logView.querySelector('[data-act="askdelete"]').focus(); },
     cleardevice: clearDevice,

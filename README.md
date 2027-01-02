@@ -47,7 +47,7 @@ Answers and session IDs are kept in `localStorage`/`sessionStorage`, so a refres
 - `coffee_log`: the coffees they've rated, bought and noted.
 - `delete_my_account()`: deletes the signed-in person's account, and both tables' rows go with it.
 
-Google, Facebook, X and Apple each show once they're switched on in Supabase, and the pages check this themselves. Email sign-in links turn on with Supabase's email provider. They're sent through Resend from hello@brewlio.com.au, and need "Confirm email" on, and both email templates linking to `{{ .SiteURL }}/profile.html?token_hash={{ .TokenHash }}&type=email`. If email links are off, or one can't be sent, an email opens the profile on one device. Google blocks sign-in inside apps like Instagram, so there they get a link (`profile.html#mine=…`) that rebuilds their match in a normal browser.
+Google, Facebook, X and Apple each show once they're switched on in Supabase, and the pages check this themselves. Email sign-in links turn on with Supabase's email provider. They're sent through Resend from hello@brewlio.com.au, and need "Confirm email" on, and both email templates linking to `{{ .SiteURL }}/profile.html?token_hash={{ .TokenHash }}&type=email`. Both emails use the pictures in `Assets/email`, so keep those files where they are. If email links are off, or one can't be sent, an email opens the profile on one device. Google blocks sign-in inside apps like Instagram, so there they get a link (`profile.html#mine=…`) that rebuilds their match in a normal browser.
 
 ## Analytics
 
